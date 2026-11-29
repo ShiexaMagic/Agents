@@ -97,7 +97,7 @@ for (let i = 1; i <= 2; i++) write(`gallery/video-${i}.svg`, frame({ w: 1280, h:
 for (const [file, title, dark] of [
   ["book-medea", "MEDEA", false],
   ["book-medea-2", "", false],
-  ["book-ten-years", "10 YEARS", false],
+  ["book-first-seasons", "SEASONS", false],
   ["book-new-plays", "NEW PLAYS", false],
   ["poster-medea", "MEDEA", true],
   ["poster-the-seagull", "SEAGULL", true],

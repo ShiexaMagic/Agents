@@ -107,7 +107,21 @@ export function CheckoutForm({ catalog, dict, locale, paymentMethods, courierFee
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
-      <form onSubmit={onSubmit} noValidate className="relative space-y-10" aria-busy={pending}>
+      <form
+        onSubmit={onSubmit}
+        onChange={(e) => {
+          // Clear a field's error as soon as the customer edits it.
+          const name = (e.target as unknown as HTMLInputElement).name as CheckoutField;
+          if (name && errors[name]) {
+            const next = { ...errors };
+            delete next[name];
+            setErrors(next);
+          }
+        }}
+        noValidate
+        className="relative space-y-10"
+        aria-busy={pending}
+      >
         <Honeypot />
         {(hasErrors || serverError) && (
           <ErrorSummary message={serverError ? s.errors[serverError] : f.fixErrors} />

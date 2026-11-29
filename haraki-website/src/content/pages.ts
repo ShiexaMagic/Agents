@@ -37,11 +37,12 @@ export const home = {
     },
     cta: { ka: "კურსების ნახვა", en: "Explore courses" },
   },
-  stats: [
-    { value: "14", label: { ka: "სეზონი", en: "seasons" } },
-    { value: "60+", label: { ka: "პრემიერა", en: "premieres" } },
-    { value: "900+", label: { ka: "კურსდამთავრებული", en: "graduates" } },
-  ] as { value: string; label: Localized }[],
+  /**
+   * Key figures shown next to the quote. Intentionally EMPTY until real numbers are confirmed
+   * (the column is hidden while the list is empty). Example:
+   *   { value: "7", label: { ka: "სეზონი", en: "seasons" } },
+   */
+  stats: [] as { value: string; label: Localized }[],
   quote: {
     text: {
       ka: "თეატრი სარკეა, რომელშიც საზოგადოება საკუთარ თავს ხედავს.",
@@ -102,21 +103,21 @@ export const aboutPage = {
   },
   history: {
     ka: [
-      "სანიმუშო ტექსტი: ჰარაკი დაარსდა 2012 წელს მსახიობებისა და რეჟისორების მცირე ჯგუფის მიერ, რომელთაც სურდათ შეექმნათ ღია, ექსპერიმენტული სივრცე თბილისში.",
-      "პირველი სპექტაკლი პატარა სარდაფის დარბაზში დაიდგა 40 მაყურებლისთვის. დღეს თეატრს ორი სცენა, მუდმივი დასი და საკუთარი სკოლა აქვს.",
+      "სანიმუშო ტექსტი: ჰარაკი დაარსდა 2019 წელს მსახიობებისა და რეჟისორების მცირე ჯგუფის მიერ, რომელთაც სურდათ შეექმნათ ღია, ექსპერიმენტული სივრცე თბილისში.",
+      "პირველი სპექტაკლი პატარა დარბაზში დაიდგა 40 მაყურებლისთვის. დღეს თეატრს მუდმივი დასი და საკუთარი სკოლა აქვს.",
       "ჩვენი რეპერტუარი აერთიანებს ქართულ და მსოფლიო კლასიკას, თანამედროვე დრამატურგიას და სპექტაკლებს ბავშვებისთვის.",
     ],
     en: [
-      "Placeholder text: Haraki was founded in 2012 by a small group of actors and directors who wanted to create an open, experimental space in Tbilisi.",
-      "The first performance was staged in a tiny basement hall for 40 spectators. Today the theatre has two stages, a permanent company and its own school.",
+      "Placeholder text: Haraki was founded in 2019 by a small group of actors and directors who wanted to create an open, experimental space in Tbilisi.",
+      "The first performance was staged in a tiny hall for 40 spectators. Today the theatre has a permanent company and its own school.",
       "Our repertoire brings together Georgian and world classics, contemporary drama and performances for children.",
     ],
   } satisfies Localized<string[]>,
   milestones: [
-    { year: "2012", text: { ka: "თეატრის დაარსება", en: "The theatre is founded" } },
-    { year: "2015", text: { ka: "თეატრალური სკოლის გახსნა", en: "The theatre school opens" } },
-    { year: "2019", text: { ka: "მეორე, მცირე სცენა", en: "A second, small stage" } },
-    { year: "2024", text: { ka: "საერთაშორისო ფესტივალის პრიზი", en: "International festival award" } },
+    // PLACEHOLDER milestones — only the founding year (2019) is confirmed.
+    { year: "2019", text: { ka: "თეატრის დაარსება", en: "The theatre is founded" } },
+    { year: "20XX", text: { ka: "თეატრალური სკოლის გახსნა (დროებითი)", en: "The theatre school opens (placeholder)" } },
+    { year: "20XX", text: { ka: "საკუთარი სცენა ღვინის ქარხანა N1-ში (დროებითი)", en: "Own stage at Wine Factory N1 (placeholder)" } },
   ] as { year: string; text: Localized }[],
   mission: {
     ka: "სანიმუშო ტექსტი: ჩვენი მისიაა, თეატრი ყველასთვის ხელმისაწვდომი გავხადოთ — ვიზრუნოთ ახალ თაობაზე, მხარი დავუჭიროთ ახალგაზრდა ავტორებს და შევქმნათ სივრცე, სადაც ხელოვნება და საზოგადოება ერთმანეთს ხვდება.",

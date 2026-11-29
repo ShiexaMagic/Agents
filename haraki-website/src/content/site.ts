@@ -25,7 +25,7 @@ export const site = {
     ka: "ჰარაკი — თეატრი და თეატრალური სკოლა თბილისში. სპექტაკლები, რეპერტუარი, სამსახიობო კურსები ბავშვებისა და მოზრდილებისთვის.",
     en: "Theatre Company Haraki — a theatre and theatre school in Tbilisi, Georgia. Performances, repertoire and acting courses for children and adults.",
   } satisfies Localized,
-  foundedYear: 2012, // PLACEHOLDER
+  foundedYear: 2019,
 };
 
 export const contact = {

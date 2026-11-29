@@ -85,11 +85,12 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       {/* QUOTE + STATS */}
       <section aria-label={home.quote.author[lang]} className="theme-paper py-20 sm:py-28">
-        <Container className="grid gap-14 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+        <Container className={`grid gap-14 lg:items-center ${home.stats.length ? "lg:grid-cols-[1.4fr_1fr]" : ""}`}>
           <Reveal as="figure">
             <blockquote className="font-display text-3xl leading-snug font-bold sm:text-5xl">“{home.quote.text[lang]}”</blockquote>
             <figcaption className="eyebrow mt-6">— {home.quote.author[lang]}</figcaption>
           </Reveal>
+          {home.stats.length > 0 && (
           <dl className="grid gap-6 border-t-2 sm:grid-cols-3 sm:gap-4 border-fg pt-8 lg:grid-cols-1 lg:border-t-0 lg:border-l-2 lg:pt-0 lg:pl-10">
             {home.stats.map((s, i) => (
               <Reveal key={s.value} delay={i * 120} className="flex min-w-0 flex-col">
@@ -98,6 +99,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               </Reveal>
             ))}
           </dl>
+          )}
         </Container>
       </section>
 

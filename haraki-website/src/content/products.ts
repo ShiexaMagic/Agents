@@ -42,18 +42,18 @@ export const products: Product[] = [
     ],
   },
   {
-    slug: "ten-years-of-haraki",
+    slug: "haraki-first-seasons",
     category: "books",
-    title: { ka: "ჰარაკის ათი წელი", en: "Ten Years of Haraki" },
+    title: { ka: "ჰარაკი: პირველი სეზონები", en: "Haraki: The First Seasons" },
     creator: { ka: "შემდგენელი: თამარ ლომიძე", en: "Edited by Tamar Lomidze" },
     description: {
-      ka: ["სანიმუშო ტექსტი: ფოტოალბომი და მოგონებები თეატრის პირველი ათი სეზონის შესახებ — სპექტაკლები, მსახიობები, კულისები."],
-      en: ["Placeholder text: a photo book and memoir of the theatre's first ten seasons — productions, actors and backstage moments."],
+      ka: ["სანიმუშო ტექსტი: ფოტოალბომი და მოგონებები თეატრის პირველი სეზონების შესახებ — სპექტაკლები, მსახიობები, კულისები."],
+      en: ["Placeholder text: a photo book and memoir of the theatre's first seasons — productions, actors and backstage moments."],
     },
     format: { ka: "მაგარი ყდა, 240 გვერდი, 24 × 30 სმ", en: "Hardcover, 240 pages, 24 × 30 cm" },
     price: 65,
     stock: 3,
-    images: [img("book-ten-years.svg", { ka: "წიგნის ყდა: ჰარაკის ათი წელი (დროებითი სურათი)", en: "Book cover: Ten Years of Haraki (placeholder image)" })],
+    images: [img("book-first-seasons.svg", { ka: "წიგნის ყდა: ჰარაკი — პირველი სეზონები (დროებითი სურათი)", en: "Book cover: Haraki — The First Seasons (placeholder image)" })],
   },
   {
     slug: "new-georgian-plays",

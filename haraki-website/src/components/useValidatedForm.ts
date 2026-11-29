@@ -40,7 +40,11 @@ export function useValidatedForm(action: Action, validate: Validate, fieldOrder:
   /** Clear a field's error as soon as the user edits it. */
   const onChange = (e: FormEvent<HTMLFormElement>) => {
     const name = (e.target as HTMLInputElement).name;
-    if (name && errors[name]) setClientErrors({ ...errors, [name]: undefined });
+    if (name && errors[name]) {
+      const next = { ...errors };
+      delete next[name];
+      setClientErrors(next);
+    }
   };
 
   const hasErrors = Object.values(errors).some(Boolean);
