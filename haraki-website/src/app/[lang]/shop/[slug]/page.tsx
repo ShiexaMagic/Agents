@@ -78,14 +78,14 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/shop/[s
         </div>
         <div>
           <p className="eyebrow">{p.category === "books" ? dict.shop.books : dict.shop.posters}</p>
-          <h1 className="mt-3 text-4xl font-black sm:text-5xl">{p.title[lang]}</h1>
+          <h1 className="mt-3 text-4xl font-bold sm:text-5xl">{p.title[lang]}</h1>
           <p className="mt-3 text-lg text-muted">{p.creator[lang]}</p>
-          <p className="mt-8 font-display text-4xl font-black">{formatGel(p.price)}</p>
+          <p className="mt-8 font-display text-4xl font-bold">{formatGel(p.price)}</p>
           <StockBadge stock={p.stock} dict={dict} className="mt-3 text-sm" />
           <div className="mt-8">
             <AddToCart slug={p.slug} maxQuantity={item.maxQuantity} dict={dict} cartHref={`/${lang}/shop/cart`} />
           </div>
-          <div className="mt-10 space-y-4 border-t border-line pt-8 text-lg">
+          <div className="measure mt-10 space-y-4 border-t border-line pt-8 text-lg">
             {p.description[lang].map((para, i) => (
               <p key={i}>{para}</p>
             ))}

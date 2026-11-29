@@ -39,7 +39,7 @@ export function PageHeader({ eyebrow, title, intro }: { eyebrow?: string; title:
         <div className="animate-fade-up">
           {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
           <h1 className="ink-underline text-4xl font-bold sm:text-5xl lg:text-6xl">{title}</h1>
-          {intro && <p className="mt-6 max-w-2xl text-lg text-muted sm:text-xl">{intro}</p>}
+          {intro && <p className="measure mt-6 text-lg text-muted sm:text-xl">{intro}</p>}
         </div>
       </Container>
     </header>

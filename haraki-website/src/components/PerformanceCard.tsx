@@ -38,7 +38,7 @@ export function PerformanceCard({ performance: p, locale, dict, headingLevel: H 
         />
         {d ? (
           <div className="absolute top-0 left-0 flex flex-col items-center bg-accent px-3 py-2 text-accent-fg">
-            <span className="font-display text-2xl leading-none font-black">{d.day}</span>
+            <span className="font-display text-2xl leading-none font-bold">{d.day}</span>
             <span className="text-xs font-semibold">{d.month}</span>
           </div>
         ) : (

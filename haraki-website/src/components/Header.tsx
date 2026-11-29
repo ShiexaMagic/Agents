@@ -89,7 +89,7 @@ export function Header({ locale, brand, brandSub, items, labels, switchLabels, a
         <Link href={`/${locale}`} className="group flex min-w-0 items-center gap-2 sm:gap-3" aria-label={`${brand} — ${brandSub}`}>
           <Logo className="h-10 transition-transform duration-500 group-hover:-rotate-6 sm:h-14" />
           <span className="flex flex-col leading-none">
-            <span className="font-display text-base font-black tracking-[0.14em] sm:text-xl sm:tracking-[0.18em]">{brand.toUpperCase()}</span>
+            <span className="font-display text-base font-bold tracking-[0.14em] sm:text-xl sm:tracking-[0.18em]">{brand.toUpperCase()}</span>
             <span className="mt-1 hidden text-[0.68rem] tracking-[0.08em] text-muted sm:block">{brandSub}</span>
           </span>
         </Link>

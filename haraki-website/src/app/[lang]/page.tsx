@@ -43,7 +43,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <Container className="relative grid items-center gap-10 py-12 sm:py-16 lg:min-h-[calc(100dvh-6rem)] lg:grid-cols-[1.25fr_1fr] lg:py-20">
           <div className="order-2 lg:order-1">
             <p className="eyebrow animate-fade-up mb-5">{home.hero.eyebrow[lang]}</p>
-            <h1 id="hero-title" className="animate-fade-up text-4xl font-black sm:text-6xl lg:text-7xl" style={{ animationDelay: "120ms" }}>
+            <h1 id="hero-title" className="animate-fade-up text-4xl font-bold sm:text-6xl lg:text-7xl" style={{ animationDelay: "120ms" }}>
               {home.hero.title[lang]}
             </h1>
             <p className="animate-fade-up mt-6 max-w-xl text-lg text-muted sm:text-xl" style={{ animationDelay: "240ms" }}>
@@ -90,14 +90,14 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <Container className={`grid gap-14 lg:items-center ${home.stats.length ? "lg:grid-cols-[1.4fr_1fr]" : ""}`}>
           <Reveal>
             <h2 className="eyebrow mb-6">{home.quote.author[lang]}</h2>
-            <p className="font-display text-4xl leading-tight font-black sm:text-6xl">{home.quote.text[lang]}</p>
+            <p className="font-display text-4xl leading-tight font-bold sm:text-6xl">{home.quote.text[lang]}</p>
           </Reveal>
           {home.stats.length > 0 && (
           <dl className="grid gap-6 border-t-2 sm:grid-cols-3 sm:gap-4 border-fg pt-8 lg:grid-cols-1 lg:border-t-0 lg:border-l-2 lg:pt-0 lg:pl-10">
             {home.stats.map((s, i) => (
               <Reveal key={s.value} delay={i * 120} className="flex min-w-0 flex-col">
                 <dt className="order-2 text-sm text-muted">{s.label[lang]}</dt>
-                <dd className="order-1 font-display text-4xl font-black sm:text-6xl">{s.value}</dd>
+                <dd className="order-1 font-display text-4xl font-bold sm:text-6xl">{s.value}</dd>
               </Reveal>
             ))}
           </dl>
@@ -132,7 +132,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <section aria-labelledby="cta-title" className="border-t border-line">
         <Container className="flex flex-col items-start justify-between gap-8 py-20 sm:py-24 lg:flex-row lg:items-center">
           <Reveal>
-            <h2 id="cta-title" className="text-4xl font-black sm:text-5xl">
+            <h2 id="cta-title" className="text-4xl font-bold sm:text-5xl">
               {home.cta.title[lang]}
             </h2>
             <p className="mt-4 max-w-xl text-lg text-muted">{home.cta.text[lang]}</p>

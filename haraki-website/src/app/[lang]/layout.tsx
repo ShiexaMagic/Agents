@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_Georgian, Noto_Serif_Georgian } from "next/font/google";
+import { Noto_Sans_Georgian, Oswald } from "next/font/google";
+import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { Footer } from "@/components/Footer";
@@ -10,15 +11,40 @@ import { hasLocale, locales, localeTags, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { siteUrl } from "@/lib/site-url";
 
-const sans = Noto_Sans_Georgian({
-  subsets: ["georgian", "latin", "latin-ext"],
-  variable: "--font-noto-sans-georgian",
+/*
+ * FONTS (see README → Fonts)
+ * - Headings: "LGV Anastasia 2025 Geo" Bold (typeface.ge, Lasha Giorgadze) — Georgian only,
+ *   so Latin headings fall back to Oswald (condensed) in the same stack.
+ * - Body: "Dachi The Lynx" Regular (typeface.ge, Mariam Chachanidze) — Georgian + caps-style Latin.
+ * - Noto Sans Georgian: fallback only, and used in form inputs for legible typed emails/phones.
+ */
+const anastasia = localFont({
+  src: "../../fonts/LGVAnastasia2025Geo-Bold.woff2",
+  weight: "700",
+  style: "normal",
   display: "swap",
+  variable: "--font-anastasia",
+  fallback: ["sans-serif"],
 });
-const serif = Noto_Serif_Georgian({
-  subsets: ["georgian", "latin", "latin-ext"],
-  variable: "--font-noto-serif-georgian",
+const dachi = localFont({
+  src: "../../fonts/DachiTheLynx-Regular.woff2",
+  weight: "400",
+  style: "normal",
   display: "swap",
+  variable: "--font-dachi",
+  fallback: ["sans-serif"],
+});
+const oswald = Oswald({
+  subsets: ["latin", "latin-ext"],
+  weight: ["500", "600", "700"],
+  display: "swap",
+  variable: "--font-oswald",
+});
+const notoSans = Noto_Sans_Georgian({
+  subsets: ["georgian", "latin", "latin-ext"],
+  display: "swap",
+  preload: false,
+  variable: "--font-noto-sans-georgian",
 });
 
 export function generateStaticParams() {
@@ -58,7 +84,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   ];
 
   return (
-    <html lang={localeTags[lang].html} className={`${sans.variable} ${serif.variable}`}>
+    <html lang={localeTags[lang].html} className={`${anastasia.variable} ${dachi.variable} ${oswald.variable} ${notoSans.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"

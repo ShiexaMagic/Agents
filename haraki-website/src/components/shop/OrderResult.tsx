@@ -29,7 +29,7 @@ export async function OrderResult({ locale, reference }: { locale: Locale; refer
   if (!order) {
     return (
       <Container className="py-20 text-center">
-        <h1 className="text-4xl font-black">{s.orderNotFound}</h1>
+        <h1 className="text-4xl font-bold">{s.orderNotFound}</h1>
         <ButtonLink href={`/${locale}/shop`} variant="outline" className="mt-8">
           {s.continueShopping}
         </ButtonLink>
@@ -46,7 +46,7 @@ export async function OrderResult({ locale, reference }: { locale: Locale; refer
       {accepted && <ClearCart />}
       <div>
         <p className="eyebrow">{s.title}</p>
-        <h1 className="ink-underline mt-3 text-4xl font-black sm:text-5xl">{title}</h1>
+        <h1 className="ink-underline mt-3 text-4xl font-bold sm:text-5xl">{title}</h1>
         <dl className="mt-8 grid gap-4 sm:grid-cols-2">
           <div className="border border-line p-4">
             <dt className="eyebrow">{s.orderRef}</dt>

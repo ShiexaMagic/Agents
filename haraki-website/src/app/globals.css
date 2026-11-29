@@ -58,9 +58,11 @@
   --color-accent-fg: var(--accent-fg);
   --color-danger: var(--danger);
 
-  /* Georgian-first font stacks (Latin glyphs are included in both Noto families) */
-  --font-sans: var(--font-noto-sans-georgian), system-ui, sans-serif;
-  --font-display: var(--font-noto-serif-georgian), Georgia, serif;
+  /* Font stacks — see src/app/[lang]/layout.tsx and README → Fonts.
+     Display: LGV Anastasia (Georgian) → Oswald (Latin). Body: Dachi The Lynx → Noto Sans Georgian. */
+  --font-sans: var(--font-dachi), var(--font-noto-sans-georgian), "Noto Sans Georgian", sans-serif;
+  --font-display: var(--font-anastasia), var(--font-oswald), sans-serif;
+  --font-input: var(--font-noto-sans-georgian), "Noto Sans Georgian", system-ui, sans-serif;
 }
 
 html {
@@ -77,7 +79,10 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
-  line-height: 1.65;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  /* Each custom face has a single weight: never fake bold/italic. */
+  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
@@ -85,10 +90,24 @@ body {
 h1,
 h2,
 h3,
-h4 {
+h4,
+.font-display {
   font-family: var(--font-display);
-  line-height: 1.15;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
   text-wrap: balance;
+}
+/* Oswald (Latin fallback of the display face) reads best in caps. */
+:lang(en) :is(h1, h2, h3, h4, .font-display) {
+  text-transform: uppercase;
+}
+/* Typed text (emails, phone numbers) stays legible in a mixed-case face. */
+input,
+textarea,
+select {
+  font-family: var(--font-input);
+  letter-spacing: normal;
 }
 
 ::selection {
@@ -106,15 +125,21 @@ h4 {
 /* Small caps-like label above headings. Uppercase only for Latin
    (CSS uppercase would turn Georgian into Mtavruli). */
 .eyebrow {
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  text-wrap: wrap;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
   color: var(--muted);
 }
 :lang(en) .eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+}
+
+/* Comfortable measure for long-form text */
+.measure {
+  max-width: 65ch;
 }
 
 /* The logo is rendered through a CSS mask so it always takes the current text color. */

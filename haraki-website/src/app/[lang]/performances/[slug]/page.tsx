@@ -83,7 +83,7 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
           <Link href={`/${lang}/performances`} className="eyebrow inline-flex min-h-11 items-center gap-2 hover:text-fg">
             <ArrowIcon className="rotate-180" /> {dict.common.backTo}
           </Link>
-          <h1 className="animate-fade-up mt-2 text-4xl font-black sm:text-6xl">{p.title[lang]}</h1>
+          <h1 className="animate-fade-up mt-2 text-4xl font-bold sm:text-6xl">{p.title[lang]}</h1>
           {p.summary && <p className="mt-5 max-w-2xl text-lg text-muted sm:text-xl">{p.summary[lang]}</p>}
         </Container>
       </header>
@@ -91,7 +91,7 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
       <Container className="grid gap-14 py-14 sm:py-20 lg:grid-cols-[1.6fr_1fr]">
         <div>
           {p.description && (
-            <div className="mb-14 space-y-5 text-lg">
+            <div className="measure mb-14 space-y-5 text-lg">
               {p.description[lang].map((para, i) => (
                 <p key={i}>{para}</p>
               ))}

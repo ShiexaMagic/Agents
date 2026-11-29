@@ -30,7 +30,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         <Container className="grid gap-12 lg:grid-cols-[2fr_1fr]">
           <div>
             <SectionHeading id="history" title={dict.about.history} />
-            <div className="space-y-5 text-lg">
+            <div className="measure space-y-5 text-lg">
               {aboutPage.history[lang].map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
@@ -40,7 +40,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             {aboutPage.milestones.map((m, i) => (
               <Reveal as="li" key={m.year} delay={i * 100} className="relative">
                 <span aria-hidden="true" className="absolute top-2 -left-[2.45rem] h-3 w-3 rotate-45 bg-fg" />
-                <p className="font-display text-3xl font-black">{m.year}</p>
+                <p className="font-display text-3xl font-bold">{m.year}</p>
                 <p className="text-muted">{m.text[lang]}</p>
               </Reveal>
             ))}
@@ -72,7 +72,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
                   <Image src={m.photo.src} alt={m.photo.alt[lang]} fill sizes="11rem" className="object-cover grayscale" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-black [overflow-wrap:anywhere] sm:text-3xl">{m.name[lang]}</h3>
+                  <h3 className="text-xl font-bold [overflow-wrap:anywhere] sm:text-3xl">{m.name[lang]}</h3>
                   <p className="eyebrow mt-2">{m.role[lang]}</p>
                   {m.bio && <p className="mt-4 text-muted">{m.bio[lang]}</p>}
                 </div>
