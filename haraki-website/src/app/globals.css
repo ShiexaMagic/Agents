@@ -1,26 +1,205 @@
 @import "tailwindcss";
 
+/* =====================================================================
+   BRAND THEME TOKENS — the ONLY place colors are defined.
+   The brand is strictly monochrome (black & white, grays for hierarchy).
+   To re-brand, change the values below; every component uses these tokens
+   through Tailwind classes such as bg-bg, text-fg, text-muted, border-line.
+   ===================================================================== */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Raw palette */
+  --ink: #0a0a0a;
+  --ink-2: #141414;
+  --ink-3: #1f1f1f;
+  --graphite: #2e2e2e;
+  --ash: #8f8f8f;
+  --mist: #bdbdbd;
+  --paper: #f6f5f2;
+  --paper-2: #e9e7e2;
+  --white: #ffffff;
+
+  /* Semantic tokens — default (dark "stage") surface */
+  --bg: var(--ink);
+  --surface: var(--ink-2);
+  --surface-2: var(--ink-3);
+  --fg: var(--white);
+  --muted: var(--mist);
+  --line: var(--graphite);
+  --accent: var(--white);
+  --accent-fg: var(--ink);
+  --focus: var(--white);
+  --danger: #ff8a80;
+}
+
+/* Inverted "paper" sections: wrap any block in .theme-paper */
+.theme-paper {
+  --bg: var(--paper);
+  --surface: var(--white);
+  --surface-2: var(--paper-2);
+  --fg: var(--ink);
+  --muted: #4a4a4a;
+  --line: #cfccc5;
+  --accent: var(--ink);
+  --accent-fg: var(--white);
+  --focus: var(--ink);
+  --danger: #b3261e;
+  background-color: var(--bg);
+  color: var(--fg);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+
+  /* Georgian-first font stacks (Latin glyphs are included in both Noto families) */
+  --font-sans: var(--font-noto-sans-georgian), system-ui, sans-serif;
+  --font-display: var(--font-noto-serif-georgian), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* Visible, high-contrast keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Small caps-like label above headings. Uppercase only for Latin
+   (CSS uppercase would turn Georgian into Mtavruli). */
+.eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  font-weight: 600;
+  color: var(--muted);
+}
+:lang(en) .eyebrow {
+  text-transform: uppercase;
+}
+
+/* The logo is rendered through a CSS mask so it always takes the current text color. */
+.logo-mask {
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask: url("/logo.svg") center / contain no-repeat;
+  mask: url("/logo.svg") center / contain no-repeat;
+  aspect-ratio: 385 / 881;
+}
+
+/* Hand-drawn ink underline for section titles */
+.ink-underline {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.35em;
+}
+.ink-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(9rem, 70%);
+  height: 0.38em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M2 9c18-5 40-7 62-6 20 1 36 4 58 3 24-1 46-5 76-4l-1 5c-30 0-52 4-76 5-22 1-38-2-58-3-22-1-43 1-61 5z'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M2 9c18-5 40-7 62-6 20 1 36 4 58 3 24-1 46-5 76-4l-1 5c-30 0-52 4-76 5-22 1-38-2-58-3-22-1-43 1-61 5z'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+
+/* ---------- Motion (all disabled for users who prefer reduced motion) ---------- */
+@keyframes ink-reveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-ink {
+  animation: ink-reveal 1.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.animate-fade-up {
+  animation: fade-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ink,
+  .animate-fade-up {
+    animation: none;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Native <dialog> lightbox backdrop */
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.92);
 }
