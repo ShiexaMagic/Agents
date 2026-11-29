@@ -29,18 +29,17 @@ export const site = {
 };
 
 export const contact = {
-  // PLACEHOLDER address
+  // Confirmed venue address
   address: {
-    ka: "რუსთაველის გამზირი 00, თბილისი 0108, საქართველო",
-    en: "00 Rustaveli Avenue, Tbilisi 0108, Georgia",
+    ka: "ვასილ პეტრიაშვილის ქ. 1, ღვინის ქარხანა N1, თბილისი",
+    en: "1 Vasil Petriashvili St, Wine Factory N1, Tbilisi",
   } satisfies Localized,
   phone: "+995 32 200 00 00", // PLACEHOLDER
   /** Used for tel: links — digits only with leading + */
   phoneHref: "+995322000000", // PLACEHOLDER
-  email: "info@haraki.ge", // PLACEHOLDER
-  schoolEmail: "school@haraki.ge", // PLACEHOLDER
-  /** Map pin (latitude / longitude). PLACEHOLDER: central Tbilisi. */
-  map: { lat: 41.6977, lng: 44.799, zoom: 16 },
+  email: "theatrecompanyharaki@gmail.com",
+  /** Map pin (latitude / longitude) — approximate position of Wine Factory N1; fine-tune if needed. */
+  map: { lat: 41.7066, lng: 44.7846, zoom: 17 },
   boxOffice: [
     // PLACEHOLDER hours
     { days: { ka: "სამშაბათი – პარასკევი", en: "Tuesday – Friday" }, hours: "12:00 – 19:00" },

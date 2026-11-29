@@ -1,6 +1,6 @@
 "use client";
 
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode, Ref, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 const control =
   "mt-2 block w-full min-h-12 rounded-none border border-line bg-bg px-4 py-3 text-base text-fg placeholder:text-muted/70 transition-colors hover:border-fg focus:border-fg aria-[invalid=true]:border-danger";
@@ -80,7 +80,7 @@ export function TextArea({ className, ...p }: Common & { className?: string } & 
   );
 }
 
-export function SelectField({ className, children, ...p }: Common & { className?: string; children: ReactNode } & Omit<SelectHTMLAttributes<HTMLSelectElement>, "id">) {
+export function SelectField({ className, children, ...p }: Common & { className?: string; children: ReactNode; ref?: Ref<HTMLSelectElement> } & Omit<SelectHTMLAttributes<HTMLSelectElement>, "id">) {
   const { id, label, error, hint, required, optionalLabel, requiredLabel, ...input } = p;
   return (
     <Wrapper {...{ id, label, error, hint, required, optionalLabel, requiredLabel, className }}>
