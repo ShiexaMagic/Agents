@@ -63,3 +63,23 @@ export type GalleryVideo = {
   /** Local preview image shown before the video is loaded. */
   poster: string;
 };
+
+export type ProductCategory = "books" | "posters";
+
+export type Product = {
+  /** URL part: /ka/shop/<slug>. Latin, lowercase, dashes. Also used as the product id in orders. */
+  slug: string;
+  category: ProductCategory;
+  title: Localized;
+  /** Author (books) or designer (posters). */
+  creator: Localized;
+  description: Localized<string[]>;
+  /** Size / format, e.g. "A2 (420 × 594 mm), matte paper" or "Paperback, 168 pages". */
+  format: Localized;
+  /** Price in GEL (₾). This server-side value is the ONLY price used for orders. */
+  price: number;
+  /** Units available. 0 = out of stock. Shown as "low stock" when 3 or fewer. */
+  stock: number;
+  /** First image is the cover / main image. */
+  images: Image[];
+};
