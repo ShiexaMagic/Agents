@@ -106,13 +106,15 @@ h4 {
 /* Small caps-like label above headings. Uppercase only for Latin
    (CSS uppercase would turn Georgian into Mtavruli). */
 .eyebrow {
-  font-size: 0.75rem;
-  letter-spacing: 0.22em;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
   font-weight: 600;
   color: var(--muted);
 }
 :lang(en) .eyebrow {
   text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.72rem;
 }
 
 /* The logo is rendered through a CSS mask so it always takes the current text color. */

@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Playwright / local verification artifacts (screenshots/ is intentionally kept)
 /test-results/
+
+# Local order storage (dev only, see src/lib/orders.ts)
+/.data/
