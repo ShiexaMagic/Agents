@@ -158,7 +158,7 @@ performances (when dates exist) and products. Set `SITE_URL` to the real domain.
    (adds `BLOB_READ_WRITE_TOKEN`).
 3. **Import the repo in Vercel** (framework: Next.js; root directory `haraki-website` if it is in a
    monorepo). Set **Build command: `npm run ci`** (runs migrations, then builds).
-4. **Environment variables** (Production + Preview): `DATABASE_URI`, `PAYLOAD_SECRET`
+4. **Environment variables** (Production + Preview): `DATABASE_URI` (not needed if the Neon integration is connected in Vercel Storage — its `DATABASE_URL` is used automatically), `PAYLOAD_SECRET`
    (`openssl rand -hex 32`), `SITE_URL` and `NEXT_PUBLIC_SITE_URL` (`https://your-domain`),
    `BLOB_READ_WRITE_TOKEN`; optional `RESEND_API_KEY`, `EMAIL_FROM_ADDRESS`, BOG variables.
 5. **First deploy, then fill the database once** from your computer with the production

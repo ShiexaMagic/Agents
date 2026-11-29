@@ -17,7 +17,7 @@
     "migrate:create": "payload migrate:create",
     "seed": "payload run src/seed/index.ts",
     "create-admin": "payload run src/seed/create-admin.ts",
-    "ci": "payload migrate && next build"
+    "ci": "payload migrate && (payload run src/seed/index.ts || echo '[seed] WARNING: seeding failed, continuing with build') && next build"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",

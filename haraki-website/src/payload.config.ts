@@ -76,7 +76,11 @@ export default buildConfig({
   },
   editor: lexicalEditorWithGeorgian(),
   db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URI || "" },
+    // DATABASE_URI is ours; DATABASE_URL / POSTGRES_URL are what the Neon integration on Vercel sets.
+    pool: {
+      connectionString:
+        process.env.DATABASE_URI || process.env.DATABASE_URL || process.env.POSTGRES_URL || "",
+    },
     // Schema changes are applied ONLY through committed migrations (src/migrations), never "push".
     push: false,
     migrationDir: path.resolve(dirname, "migrations"),
