@@ -58,11 +58,13 @@
   --color-accent-fg: var(--accent-fg);
   --color-danger: var(--danger);
 
-  /* Font stacks — see src/app/[lang]/layout.tsx and README → Fonts.
-     Display: LGV Anastasia (Georgian) → Oswald (Latin). Body: Dachi The Lynx → Noto Sans Georgian. */
-  --font-sans: var(--font-dachi), var(--font-noto-sans-georgian), "Noto Sans Georgian", sans-serif;
+  /* Font families — see src/app/[lang]/layout.tsx and README → Fonts.
+     font-display: headings  — LGV Anastasia 2025 Geo (Georgian) → Oswald (Latin)
+     font-accent:  short text — Dachi The Lynx (nav, buttons, labels, badges, meta lines)
+     font-sans:    reading text (default) — Noto Sans Georgian */
+  --font-sans: var(--font-noto-sans-georgian), "Noto Sans Georgian", system-ui, sans-serif;
   --font-display: var(--font-anastasia), var(--font-oswald), sans-serif;
-  --font-input: var(--font-noto-sans-georgian), "Noto Sans Georgian", system-ui, sans-serif;
+  --font-accent: var(--font-dachi), var(--font-noto-sans-georgian), sans-serif;
 }
 
 html {
@@ -79,10 +81,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
-  line-height: 1.6;
-  letter-spacing: 0.02em;
-  /* Each custom face has a single weight: never fake bold/italic. */
-  font-synthesis: none;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
@@ -94,6 +93,8 @@ h4,
 .font-display {
   font-family: var(--font-display);
   font-weight: 700;
+  /* Single-weight face: never fake bold/italic. */
+  font-synthesis: none;
   line-height: 1.1;
   letter-spacing: 0.01em;
   text-wrap: balance;
@@ -102,12 +103,14 @@ h4,
 :lang(en) :is(h1, h2, h3, h4, .font-display) {
   text-transform: uppercase;
 }
-/* Typed text (emails, phone numbers) stays legible in a mixed-case face. */
-input,
-textarea,
-select {
-  font-family: var(--font-input);
-  letter-spacing: normal;
+/* Short-text accent face (Dachi The Lynx, single weight, caps-style). */
+.font-accent,
+.eyebrow {
+  font-family: var(--font-accent);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
 }
 
 ::selection {
@@ -125,12 +128,9 @@ select {
 /* Small caps-like label above headings. Uppercase only for Latin
    (CSS uppercase would turn Georgian into Mtavruli). */
 .eyebrow {
-  font-family: var(--font-sans);
-  font-weight: 400;
   text-wrap: wrap;
   font-size: 0.8rem;
   letter-spacing: 0.06em;
-  line-height: 1.5;
   color: var(--muted);
 }
 :lang(en) .eyebrow {

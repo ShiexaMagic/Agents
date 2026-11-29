@@ -15,8 +15,9 @@ import { siteUrl } from "@/lib/site-url";
  * FONTS (see README → Fonts)
  * - Headings: "LGV Anastasia 2025 Geo" Bold (typeface.ge, Lasha Giorgadze) — Georgian only,
  *   so Latin headings fall back to Oswald (condensed) in the same stack.
- * - Body: "Dachi The Lynx" Regular (typeface.ge, Mariam Chachanidze) — Georgian + caps-style Latin.
- * - Noto Sans Georgian: fallback only, and used in form inputs for legible typed emails/phones.
+ * - Accent (short text: nav, buttons, labels, badges, meta lines): "Dachi The Lynx" Regular
+ *   (typeface.ge, Mariam Chachanidze) — Tailwind class `font-accent` / `.eyebrow`.
+ * - Reading text (default body, paragraphs, inputs): Noto Sans Georgian.
  */
 const anastasia = localFont({
   src: "../../fonts/LGVAnastasia2025Geo-Bold.woff2",
@@ -42,8 +43,8 @@ const oswald = Oswald({
 });
 const notoSans = Noto_Sans_Georgian({
   subsets: ["georgian", "latin", "latin-ext"],
+  weight: ["400", "500", "600"],
   display: "swap",
-  preload: false,
   variable: "--font-noto-sans-georgian",
 });
 
