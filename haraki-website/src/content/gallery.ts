@@ -1,31 +1,23 @@
 /**
  * GALLERY — photos and YouTube videos.
- * PLACEHOLDER images — put real photos in /public/images/gallery/ and list them here.
+ * PLACEHOLDER images — put real photos in /public/images/gallery/ and list them here with real captions.
  * width/height should match the real photo (used for layout; the grid crops thumbnails).
  */
 import type { GalleryPhoto, GalleryVideo, Localized } from "./types";
 
 const photo = (n: number, caption: Localized, width = 1200, height = 800): GalleryPhoto => ({
   src: `/images/gallery/photo-${n}.svg`,
-  alt: { ka: `${caption.ka} (დროებითი სურათი)`, en: `${caption.en} (placeholder image)` },
+  alt: caption,
   caption,
   width,
   height,
 });
 
-export const photos: GalleryPhoto[] = [
-  photo(1, { ka: "„მედეა“ — პრემიერა", en: "“Medea” — premiere" }),
-  photo(2, { ka: "რეპეტიცია დიდ სცენაზე", en: "Rehearsal on the main stage" }, 800, 1000),
-  photo(3, { ka: "„თოლია“ — მეორე მოქმედება", en: "“The Seagull” — act two" }),
-  photo(4, { ka: "სკოლის საახალწლო სპექტაკლი", en: "School New Year performance" }),
-  photo(5, { ka: "კულისებში", en: "Backstage" }, 800, 1000),
-  photo(6, { ka: "„ჰამლეტი“ — ფინალი", en: "“Hamlet” — finale" }),
-  photo(7, { ka: "მოზარდთა სტუდია", en: "Teen studio" }),
-  photo(8, { ka: "მაყურებელთან შეხვედრა", en: "Meeting the audience" }),
-  photo(9, { ka: "„ვეფხისტყაოსანი“", en: "“The Knight in the Panther's Skin”" }, 800, 1000),
-];
+export const photos: GalleryPhoto[] = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) =>
+  photo(n, { ka: `დროებითი ფოტო ${n}`, en: `Placeholder photo ${n}` }, ...((n === 2 || n === 5 || n === 9 ? [800, 1000] : [1200, 800]) as [number, number])),
+);
 
-// PLACEHOLDER video ids — replace with the theatre's own YouTube videos.
+// PLACEHOLDER videos (generic public YouTube videos) — replace with the theatre's own YouTube video ids.
 export const videos: GalleryVideo[] = [
   {
     youtubeId: "aqz-KE-bpKQ",

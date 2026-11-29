@@ -1,6 +1,6 @@
 export const en = {
   skipToContent: "Skip to main content",
-  placeholderNotice: "Demo version — all texts, photos and contact details are placeholders.",
+  placeholderNotice: "Preview version — photos, school courses, shop items, phone and opening hours are placeholders.",
   nav: {
     home: "Home",
     performances: "Performances",
@@ -17,6 +17,7 @@ export const en = {
     switchTo: "Switch language to English",
   },
   common: {
+    fromPrice: "from {price}",
     buyTickets: "Buy tickets",
     details: "Details",
     learnMore: "Learn more",
@@ -30,7 +31,13 @@ export const en = {
     free: "Free entry",
   },
   performances: {
-    upcoming: "Upcoming performances",
+    inRepertoire: "In repertoire",
+    datesOnline: "Dates on biletebi.ge",
+    allTickets: "All tickets on biletebi.ge",
+    goodToKnow: "Good to know",
+    alsoAtHaraki: "Also at Haraki",
+    opensNewTab: "(opens in a new tab)",
+    upcoming: "Repertoire",
     past: "Past performances (archive)",
     noUpcoming: "No upcoming performances are scheduled yet. Check back soon.",
     date: "Date & time",
@@ -57,7 +64,8 @@ export const en = {
   about: {
     history: "Our story",
     mission: "Mission",
-    director: "Artistic director",
+    director: "Founders",
+    guestDirectors: "Guest directors",
     actors: "Company",
     teachers: "Teachers",
   },

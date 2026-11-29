@@ -15,21 +15,35 @@ export type Performance = {
   /** URL part: /ka/performances/<slug>. Keep it latin, lowercase, dashes only. */
   slug: string;
   title: Localized;
-  /** One or two sentences for cards. */
-  summary: Localized;
-  /** Paragraphs for the detail page. */
-  description: Localized<string[]>;
-  /** Show dates in ISO format with the Tbilisi offset, e.g. "2026-12-12T19:00:00+04:00". */
-  dates: string[];
-  stage: Localized;
-  /** e.g. "12+", "16+", "0+" */
-  ageRating: string;
-  durationMinutes: number;
-  /** Price in GEL. Use a [min, max] pair for a range, 0 for free entry. */
-  price: number | [number, number];
-  /** External ticketing link (e.g. tkt.ge, biletebi.ge). Leave empty to hide the button. */
+  /** "repertoire" = currently playing (shown first); "archive" = past production. */
+  status: "repertoire" | "archive";
+  /** One or two factual sentences for cards. Optional. */
+  summary?: Localized;
+  /** Paragraphs for the detail page. Optional. */
+  description?: Localized<string[]>;
+  /**
+   * Exact show dates, ISO with the Tbilisi offset, e.g. "2026-12-12T19:00:00+04:00".
+   * OPTIONAL — when empty the site shows "In repertoire · dates on biletebi.ge" instead of a date.
+   * Future dates are listed automatically; past ones are ignored.
+   */
+  dates?: string[];
+  /** Premiere date "YYYY-MM-DD" (or just a year "2021"). */
+  premiere?: string;
+  stage?: Localized;
+  /** e.g. "18+" */
+  ageRating?: string;
+  durationMinutes?: number;
+  /** Extra info shown next to the duration, e.g. "no intermission". */
+  durationNote?: Localized;
+  /** Price in GEL. Use a [min, max] pair for a range. */
+  price?: number | [number, number];
+  /** true → shown as "from 30 ₾". */
+  priceFrom?: boolean;
+  /** Ticket page (biletebi.ge). Leave empty to hide the button. */
   ticketUrl?: string;
   soldOut?: boolean;
+  /** Short facts shown as a list, e.g. "Latecomers are not admitted", awards, festivals. */
+  notes?: Localized[];
   image: Image;
   credits: { role: Localized; name: Localized }[];
 };
@@ -50,7 +64,8 @@ export type TeamMember = {
   id: string;
   name: Localized;
   role: Localized;
-  bio: Localized;
+  /** Optional short bio — leave out rather than inventing one. */
+  bio?: Localized;
   photo: Image;
 };
 
@@ -82,4 +97,10 @@ export type Product = {
   stock: number;
   /** First image is the cover / main image. */
   images: Image[];
+};
+
+export type VenueEvent = {
+  id: string;
+  title: Localized;
+  text?: Localized;
 };

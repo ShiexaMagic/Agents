@@ -6,7 +6,7 @@ import { Reveal } from "@/components/Reveal";
 import { Container, PageHeader, SectionHeading } from "@/components/Section";
 import { TeamCard } from "@/components/TeamCard";
 import { aboutPage } from "@/content/pages";
-import { actors, director, teachers } from "@/content/team";
+import { actors, founders, guestDirectors, teachers } from "@/content/team";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildMetadata } from "@/lib/metadata";
@@ -62,19 +62,23 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         </Container>
       </section>
 
-      <section aria-labelledby="director" className="py-16 sm:py-24">
+      <section aria-labelledby="founders" className="py-16 sm:py-24">
         <Container>
-          <SectionHeading id="director" title={dict.about.director} />
-          <Reveal className="grid gap-8 md:grid-cols-[minmax(0,22rem)_1fr] md:items-end">
-            <div className="relative aspect-[4/5] overflow-hidden border border-line bg-surface">
-              <Image src={director.photo.src} alt={director.photo.alt[lang]} fill sizes="(min-width: 768px) 22rem, 100vw" className="object-cover grayscale" />
-            </div>
-            <div>
-              <h3 className="text-4xl font-black">{director.name[lang]}</h3>
-              <p className="eyebrow mt-2">{director.role[lang]}</p>
-              <p className="mt-6 max-w-2xl text-lg text-muted">{director.bio[lang]}</p>
-            </div>
-          </Reveal>
+          <SectionHeading id="founders" title={dict.about.director} />
+          <ul className="grid gap-10 sm:grid-cols-2">
+            {founders.map((m, i) => (
+              <Reveal as="li" key={m.id} delay={i * 120} className="grid grid-cols-[7rem_minmax(0,1fr)] items-end gap-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-5">
+                <div className="relative aspect-[4/5] overflow-hidden border border-line bg-surface">
+                  <Image src={m.photo.src} alt={m.photo.alt[lang]} fill sizes="11rem" className="object-cover grayscale" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-black [overflow-wrap:anywhere] sm:text-3xl">{m.name[lang]}</h3>
+                  <p className="eyebrow mt-2">{m.role[lang]}</p>
+                  {m.bio && <p className="mt-4 text-muted">{m.bio[lang]}</p>}
+                </div>
+              </Reveal>
+            ))}
+          </ul>
         </Container>
       </section>
 
@@ -83,6 +87,19 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           <SectionHeading id="actors" title={dict.about.actors} />
           <ul className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
             {actors.map((m, i) => (
+              <Reveal as="li" key={m.id} delay={(i % 4) * 100}>
+                <TeamCard member={m} locale={lang} />
+              </Reveal>
+            ))}
+          </ul>
+        </Container>
+      </section>
+
+      <section aria-labelledby="guest-directors" className="border-t border-line py-16 sm:py-24">
+        <Container>
+          <SectionHeading id="guest-directors" title={dict.about.guestDirectors} />
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
+            {guestDirectors.map((m, i) => (
               <Reveal as="li" key={m.id} delay={(i % 4) * 100}>
                 <TeamCard member={m} locale={lang} />
               </Reveal>

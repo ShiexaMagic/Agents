@@ -9,7 +9,7 @@ import { contact, site } from "@/content/site";
 import { performances } from "@/content/performances";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { formatDateTime, formatPrice } from "@/lib/format";
+import { formatDateTime, formatPremiere, formatPrice } from "@/lib/format";
 import { buildMetadata } from "@/lib/metadata";
 import { getPerformance, upcomingDates } from "@/lib/performances";
 import { siteUrl } from "@/lib/site-url";
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/performanc
     locale: lang,
     path: `/performances/${slug}`,
     title: p.title[lang],
-    description: p.summary[lang],
+    description: p.summary?.[lang] ?? p.title[lang],
     image: { src: p.image.src, alt: p.image.alt[lang] },
   });
 }
@@ -39,33 +39,35 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
   const p = getPerformance(slug);
   if (!hasLocale(lang) || !p) notFound();
   const dict = getDictionary(lang);
-  const next = upcomingDates(p);
-  const isPast = next.length === 0;
-  const shownDates = isPast ? [...p.dates].sort().reverse() : next;
+  const isPast = p.status === "archive";
+  const next = isPast ? [] : upcomingDates(p);
+  const ticketUrl = p.ticketUrl || (isPast ? undefined : site.ticketsUrl);
 
-  // Structured data for search engines (schema.org Event)
+  // Structured data for search engines (schema.org) — only for published dates.
   const jsonLd = next.map((date) => ({
     "@context": "https://schema.org",
     "@type": "TheaterEvent",
     name: p.title[lang],
-    description: p.summary[lang],
+    description: p.summary?.[lang],
     startDate: date,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     image: `${siteUrl}${p.image.src}`,
     location: { "@type": "PerformingArtsTheater", name: site.fullName[lang], address: contact.address[lang] },
     organizer: { "@type": "TheaterGroup", name: site.fullName[lang], url: siteUrl },
-    typicalAgeRange: p.ageRating,
-    ...(p.ticketUrl && {
-      offers: {
-        "@type": "Offer",
-        url: p.ticketUrl,
-        priceCurrency: "GEL",
-        price: Array.isArray(p.price) ? p.price[0] : p.price,
-        availability: p.soldOut ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
-      },
-    }),
+    ...(ticketUrl && { offers: { "@type": "Offer", url: ticketUrl, priceCurrency: "GEL", ...(p.price !== undefined && { price: Array.isArray(p.price) ? p.price[0] : p.price }) } }),
   }));
+
+  const facts: { label: string; value: string }[] = [];
+  if (p.premiere) facts.push({ label: dict.performances.premiere, value: formatPremiere(p.premiere, lang) });
+  if (p.stage) facts.push({ label: dict.performances.venue, value: p.stage[lang] });
+  if (p.durationMinutes)
+    facts.push({
+      label: dict.performances.duration,
+      value: `${p.durationMinutes} ${dict.common.minutes}${p.durationNote ? `, ${p.durationNote[lang]}` : ""}`,
+    });
+  if (p.ageRating) facts.push({ label: dict.performances.age, value: p.ageRating });
+  if (!isPast && p.price !== undefined) facts.push({ label: dict.performances.price, value: formatPrice(p.price, dict, p.priceFrom) });
 
   return (
     <article>
@@ -75,27 +77,29 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
       <header className="relative border-b border-line">
         <div className="relative h-[42vh] min-h-72 w-full overflow-hidden sm:h-[56vh]">
           <Image src={p.image.src} alt={p.image.alt[lang]} fill priority sizes="100vw" className={`object-cover ${isPast ? "grayscale" : ""}`} />
-          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-transparent" />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-transparent" />
         </div>
         <Container className="relative -mt-28 pb-12 sm:-mt-36">
           <Link href={`/${lang}/performances`} className="eyebrow inline-flex min-h-11 items-center gap-2 hover:text-fg">
             <ArrowIcon className="rotate-180" /> {dict.common.backTo}
           </Link>
-          <h1 className="animate-fade-up mt-2 text-5xl font-black sm:text-7xl">{p.title[lang]}</h1>
-          <p className="mt-5 max-w-2xl text-lg text-muted sm:text-xl">{p.summary[lang]}</p>
+          <h1 className="animate-fade-up mt-2 text-4xl font-black sm:text-6xl">{p.title[lang]}</h1>
+          {p.summary && <p className="mt-5 max-w-2xl text-lg text-muted sm:text-xl">{p.summary[lang]}</p>}
         </Container>
       </header>
 
       <Container className="grid gap-14 py-14 sm:py-20 lg:grid-cols-[1.6fr_1fr]">
         <div>
-          <div className="space-y-5 text-lg">
-            {p.description[lang].map((para, i) => (
-              <p key={i}>{para}</p>
-            ))}
-          </div>
+          {p.description && (
+            <div className="mb-14 space-y-5 text-lg">
+              {p.description[lang].map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+            </div>
+          )}
 
           {p.credits.length > 0 && (
-            <section aria-labelledby="credits" className="mt-14">
+            <section aria-labelledby="credits">
               <h2 id="credits" className="ink-underline text-2xl font-bold">
                 {dict.performances.credits}
               </h2>
@@ -109,60 +113,65 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
               </dl>
             </section>
           )}
+
+          {p.notes && p.notes.length > 0 && (
+            <section aria-labelledby="notes" className="mt-14">
+              <h2 id="notes" className="eyebrow mb-4">
+                {dict.performances.goodToKnow}
+              </h2>
+              <ul className="space-y-2">
+                {p.notes.map((n) => (
+                  <li key={n.en} className="flex gap-3">
+                    <span aria-hidden="true">—</span>
+                    {n[lang]}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
 
         <aside className="lg:sticky lg:top-28 lg:self-start">
           <div className="border border-line bg-surface p-6">
-            <dl className="space-y-4">
-              <div>
-                <dt className="eyebrow">{dict.performances.venue}</dt>
-                <dd className="mt-1 font-semibold">{p.stage[lang]}</dd>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <dt className="eyebrow">{dict.performances.age}</dt>
-                  <dd className="mt-1 font-semibold">{p.ageRating}</dd>
-                </div>
-                <div>
-                  <dt className="eyebrow">{dict.performances.duration}</dt>
-                  <dd className="mt-1 font-semibold">
-                    {p.durationMinutes} {dict.common.minutes}
-                  </dd>
-                </div>
-              </div>
-              {!isPast && (
-                <div>
-                  <dt className="eyebrow">{dict.performances.price}</dt>
-                  <dd className="mt-1 font-semibold">{formatPrice(p.price, dict)}</dd>
-                </div>
-              )}
-              <div>
-                <dt className="eyebrow">{isPast ? dict.performances.lastShown : dict.performances.nextDates}</dt>
-                <dd>
+            {!isPast && <p className="eyebrow mb-4">{dict.performances.inRepertoire}</p>}
+            {facts.length > 0 && (
+              <dl className="space-y-4">
+                {facts.map((f) => (
+                  <div key={f.label}>
+                    <dt className="eyebrow">{f.label}</dt>
+                    <dd className="mt-1 font-semibold">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {!isPast && (
+              <div className={facts.length ? "mt-6 border-t border-line pt-6" : ""}>
+                <p className="eyebrow">{dict.performances.nextDates}</p>
+                {next.length > 0 ? (
                   <ul className="mt-2 divide-y divide-line border-y border-line">
-                    {(isPast ? shownDates.slice(0, 1) : shownDates).map((date) => {
+                    {next.map((date) => {
                       const d = formatDateTime(date, lang);
                       return (
                         <li key={date} className="flex items-baseline justify-between gap-3 py-2">
                           <time dateTime={date} className="font-semibold">
                             {d.full}
                           </time>
-                          <span className="text-sm text-muted">
-                            {isPast ? "" : `${d.weekday}, ${d.time}`}
-                          </span>
+                          <span className="text-sm text-muted">{`${d.weekday}, ${d.time}`}</span>
                         </li>
                       );
                     })}
                   </ul>
-                </dd>
+                ) : (
+                  <p className="mt-1 font-semibold">{dict.performances.datesOnline}</p>
+                )}
               </div>
-            </dl>
-            {!isPast && p.ticketUrl && (
+            )}
+            {ticketUrl && (
               <div className="mt-6">
                 {p.soldOut ? (
                   <p className="border border-line py-3 text-center font-semibold text-muted">{dict.common.soldOut}</p>
                 ) : (
-                  <ButtonLink href={p.ticketUrl} external className="w-full">
+                  <ButtonLink href={ticketUrl} external className="w-full" aria-label={`${dict.common.buyTickets}: ${p.title[lang]} ${dict.performances.opensNewTab}`}>
                     {dict.common.buyTickets} <ArrowIcon />
                   </ButtonLink>
                 )}

@@ -1,7 +1,7 @@
 /**
  * SHOP PRODUCTS — books (plays, publications) and posters.
  * --------------------------------------------------------
- * PLACEHOLDER data — replace with the real products.
+ * PLACEHOLDER data — the theatre will provide the real products, prices and photos.
  * - `price` is in GEL and is the only price the server trusts when an order is placed.
  * - `stock`: number of units available (0 = sold out). Update it manually after sales,
  *   or connect an inventory system later (see README → Shop).
@@ -17,114 +17,112 @@ const img = (file: string, alt: Localized, width = 800, height = 1000) => ({
 });
 
 export const products: Product[] = [
-  // ---- Books ----
+  // ---- Books (PLACEHOLDERS) ----
   {
-    slug: "medea-play-text",
+    slug: "sample-book-1",
     category: "books",
-    title: { ka: "მედეა — სასცენო ვერსია", en: "Medea — Stage Version" },
-    creator: { ka: "ევრიპიდე / ადაპტაცია: ნინო ბერიძე", en: "Euripides / adapted by Nino Beridze" },
+    title: { ka: "სანიმუშო წიგნი 1", en: "Sample book 1" },
+    creator: { ka: "ავტორი (დროებითი)", en: "Author (placeholder)" },
     description: {
-      ka: [
-        "სანიმუშო ტექსტი: სპექტაკლ „მედეას“ სრული სასცენო ტექსტი რეჟისორის კომენტარებით და რეპეტიციების ფოტოებით.",
-        "ორენოვანი გამოცემა (ქართული / ინგლისური).",
-      ],
-      en: [
-        "Placeholder text: the full stage text of our production of “Medea”, with director's notes and rehearsal photos.",
-        "Bilingual edition (Georgian / English).",
-      ],
+      ka: ["სანიმუშო აღწერა: აქ განთავსდება ინფორმაცია წიგნის შესახებ — პიესა, გამოცემა ან ფოტოალბომი."],
+      en: ["Placeholder description: information about the book — a play text, publication or photo book — goes here."],
     },
-    format: { ka: "რბილი ყდა, 168 გვერდი, 14 × 21 სმ", en: "Paperback, 168 pages, 14 × 21 cm" },
+    format: { ka: "რბილი ყდა (დროებითი)", en: "Paperback (placeholder)" },
     price: 25,
     stock: 18,
     images: [
-      img("book-medea.svg", { ka: "წიგნის ყდა: მედეა (დროებითი სურათი)", en: "Book cover: Medea (placeholder image)" }),
-      img("book-medea-2.svg", { ka: "წიგნის გვერდები (დროებითი სურათი)", en: "Inside pages (placeholder image)" }),
+      img("book-1.svg", { ka: "წიგნის ყდა — დროებითი სურათი", en: "Book cover — placeholder image" }),
+      img("book-1-inside.svg", { ka: "წიგნის გვერდები — დროებითი სურათი", en: "Inside pages — placeholder image" }),
     ],
   },
   {
-    slug: "haraki-first-seasons",
+    slug: "sample-book-2",
     category: "books",
-    title: { ka: "ჰარაკი: პირველი სეზონები", en: "Haraki: The First Seasons" },
-    creator: { ka: "შემდგენელი: თამარ ლომიძე", en: "Edited by Tamar Lomidze" },
+    title: { ka: "სანიმუშო წიგნი 2", en: "Sample book 2" },
+    creator: { ka: "ავტორი (დროებითი)", en: "Author (placeholder)" },
     description: {
-      ka: ["სანიმუშო ტექსტი: ფოტოალბომი და მოგონებები თეატრის პირველი სეზონების შესახებ — სპექტაკლები, მსახიობები, კულისები."],
-      en: ["Placeholder text: a photo book and memoir of the theatre's first seasons — productions, actors and backstage moments."],
+      ka: ["სანიმუშო აღწერა: აქ განთავსდება ინფორმაცია წიგნის შესახებ — პიესა, გამოცემა ან ფოტოალბომი."],
+      en: ["Placeholder description: information about the book — a play text, publication or photo book — goes here."],
     },
-    format: { ka: "მაგარი ყდა, 240 გვერდი, 24 × 30 სმ", en: "Hardcover, 240 pages, 24 × 30 cm" },
+    format: { ka: "მაგარი ყდა (დროებითი)", en: "Hardcover (placeholder)" },
     price: 65,
     stock: 3,
-    images: [img("book-first-seasons.svg", { ka: "წიგნის ყდა: ჰარაკი — პირველი სეზონები (დროებითი სურათი)", en: "Book cover: Haraki — The First Seasons (placeholder image)" })],
+    images: [
+      img("book-2.svg", { ka: "წიგნის ყდა — დროებითი სურათი", en: "Book cover — placeholder image" }),
+    ],
   },
   {
-    slug: "new-georgian-plays",
+    slug: "sample-book-3",
     category: "books",
-    title: { ka: "ახალი ქართული პიესები", en: "New Georgian Plays" },
-    creator: { ka: "ანთოლოგია", en: "Anthology" },
+    title: { ka: "სანიმუშო წიგნი 3", en: "Sample book 3" },
+    creator: { ka: "ავტორი (დროებითი)", en: "Author (placeholder)" },
     description: {
-      ka: ["სანიმუშო ტექსტი: ახალგაზრდა ქართველი დრამატურგების ხუთი პიესა, რომლებიც ჰარაკის სცენაზე დაიდგა."],
-      en: ["Placeholder text: five plays by young Georgian playwrights, all staged at Haraki."],
+      ka: ["სანიმუშო აღწერა: აქ განთავსდება ინფორმაცია წიგნის შესახებ — პიესა, გამოცემა ან ფოტოალბომი."],
+      en: ["Placeholder description: information about the book — a play text, publication or photo book — goes here."],
     },
-    format: { ka: "რბილი ყდა, 312 გვერდი, 14 × 21 სმ", en: "Paperback, 312 pages, 14 × 21 cm" },
+    format: { ka: "რბილი ყდა (დროებითი)", en: "Paperback (placeholder)" },
     price: 30,
     stock: 0,
-    images: [img("book-new-plays.svg", { ka: "წიგნის ყდა: ახალი ქართული პიესები (დროებითი სურათი)", en: "Book cover: New Georgian Plays (placeholder image)" })],
+    images: [
+      img("book-3.svg", { ka: "წიგნის ყდა — დროებითი სურათი", en: "Book cover — placeholder image" }),
+    ],
   },
-  // ---- Posters ----
+  // ---- Posters (PLACEHOLDERS) ----
   {
-    slug: "poster-medea",
+    slug: "sample-poster-1",
     category: "posters",
-    title: { ka: "აფიშა „მედეა“", en: "“Medea” poster" },
-    creator: { ka: "დიზაინერი: ლევან ჯაფარიძე", en: "Designed by Levan Japaridze" },
+    title: { ka: "სანიმუშო აფიშა 1", en: "Sample poster 1" },
+    creator: { ka: "დიზაინერი (დროებითი)", en: "Designer (placeholder)" },
     description: {
-      ka: ["სანიმუშო ტექსტი: სპექტაკლის ოფიციალური აფიშა, დაბეჭდილი შეზღუდული ტირაჟით."],
-      en: ["Placeholder text: the official production poster, printed in a limited run."],
+      ka: ["სანიმუშო აღწერა: სპექტაკლის აფიშა, დაბეჭდილი შეზღუდული ტირაჟით."],
+      en: ["Placeholder description: a production poster printed in a limited run."],
     },
-    format: { ka: "A2 (420 × 594 მმ), მქრქალი ქაღალდი 200 გ/მ²", en: "A2 (420 × 594 mm), matte paper 200 g/m²" },
+    format: { ka: "A2 (420 × 594 მმ) — დროებითი", en: "A2 (420 × 594 mm) — placeholder" },
     price: 35,
     stock: 12,
-    images: [img("poster-medea.svg", { ka: "აფიშა: მედეა (დროებითი სურათი)", en: "Poster: Medea (placeholder image)" })],
+    images: [img("poster-1.svg", { ka: "აფიშა — დროებითი სურათი", en: "Poster — placeholder image" })],
   },
   {
-    slug: "poster-the-seagull",
+    slug: "sample-poster-2",
     category: "posters",
-    title: { ka: "აფიშა „თოლია“", en: "“The Seagull” poster" },
-    creator: { ka: "დიზაინერი: ეკა გელაშვილი", en: "Designed by Eka Gelashvili" },
+    title: { ka: "სანიმუშო აფიშა 2", en: "Sample poster 2" },
+    creator: { ka: "დიზაინერი (დროებითი)", en: "Designer (placeholder)" },
     description: {
-      ka: ["სანიმუშო ტექსტი: მინიმალისტური შავ-თეთრი აფიშა ჩეხოვის „თოლიისთვის“."],
-      en: ["Placeholder text: a minimalist black-and-white poster for Chekhov's “The Seagull”."],
+      ka: ["სანიმუშო აღწერა: სპექტაკლის აფიშა, დაბეჭდილი შეზღუდული ტირაჟით."],
+      en: ["Placeholder description: a production poster printed in a limited run."],
     },
-    format: { ka: "50 × 70 სმ, ოფსეტური ბეჭდვა", en: "50 × 70 cm, offset print" },
+    format: { ka: "A2 (420 × 594 მმ) — დროებითი", en: "A2 (420 × 594 mm) — placeholder" },
     price: 30,
     stock: 2,
-    images: [img("poster-the-seagull.svg", { ka: "აფიშა: თოლია (დროებითი სურათი)", en: "Poster: The Seagull (placeholder image)" })],
+    images: [img("poster-2.svg", { ka: "აფიშა — დროებითი სურათი", en: "Poster — placeholder image" })],
   },
   {
-    slug: "poster-haraki-logo",
+    slug: "sample-poster-3",
     category: "posters",
-    title: { ka: "ჰარაკის ლოგო — ტილოს ბეჭდვა", en: "Haraki logo — art print" },
-    creator: { ka: "ჰარაკი", en: "Haraki" },
+    title: { ka: "სანიმუშო აფიშა 3", en: "Sample poster 3" },
+    creator: { ka: "დიზაინერი (დროებითი)", en: "Designer (placeholder)" },
     description: {
-      ka: ["სანიმუშო ტექსტი: თეატრის ფუნჯით დახატული ლოგო მაღალი ხარისხის ბეჭდვით."],
-      en: ["Placeholder text: the theatre's brush-stroke logo as a high-quality art print."],
+      ka: ["სანიმუშო აღწერა: სპექტაკლის აფიშა, დაბეჭდილი შეზღუდული ტირაჟით."],
+      en: ["Placeholder description: a production poster printed in a limited run."],
     },
-    format: { ka: "30 × 70 სმ, ხელოვნების ქაღალდი", en: "30 × 70 cm, fine-art paper" },
+    format: { ka: "A2 (420 × 594 მმ) — დროებითი", en: "A2 (420 × 594 mm) — placeholder" },
     price: 45,
     stock: 20,
-    images: [img("poster-logo.svg", { ka: "ჰარაკის ლოგოს აფიშა (დროებითი სურათი)", en: "Haraki logo print (placeholder image)" })],
+    images: [img("poster-3.svg", { ka: "აფიშა — დროებითი სურათი", en: "Poster — placeholder image" })],
   },
   {
-    slug: "poster-season-2026",
+    slug: "sample-poster-4",
     category: "posters",
-    title: { ka: "სეზონის აფიშა 2026/27", en: "Season poster 2026/27" },
-    creator: { ka: "დიზაინერი: ლევან ჯაფარიძე", en: "Designed by Levan Japaridze" },
+    title: { ka: "სანიმუშო აფიშა 4", en: "Sample poster 4" },
+    creator: { ka: "დიზაინერი (დროებითი)", en: "Designer (placeholder)" },
     description: {
-      ka: ["სანიმუშო ტექსტი: მიმდინარე სეზონის ყველა პრემიერა ერთ აფიშაზე."],
-      en: ["Placeholder text: every premiere of the current season on a single poster."],
+      ka: ["სანიმუშო აღწერა: სპექტაკლის აფიშა, დაბეჭდილი შეზღუდული ტირაჟით."],
+      en: ["Placeholder description: a production poster printed in a limited run."],
     },
-    format: { ka: "A1 (594 × 841 მმ)", en: "A1 (594 × 841 mm)" },
+    format: { ka: "A2 (420 × 594 მმ) — დროებითი", en: "A2 (420 × 594 mm) — placeholder" },
     price: 40,
     stock: 9,
-    images: [img("poster-season.svg", { ka: "სეზონის აფიშა (დროებითი სურათი)", en: "Season poster (placeholder image)" })],
+    images: [img("poster-4.svg", { ka: "აფიშა — დროებითი სურათი", en: "Poster — placeholder image" })],
   },
 ];
 

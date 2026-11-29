@@ -13,7 +13,9 @@ import { site } from "@/content/site";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildMetadata } from "@/lib/metadata";
-import { getUpcomingPerformances, upcomingDates } from "@/lib/performances";
+import { getRepertoire } from "@/lib/performances";
+import { venueEvents } from "@/content/events";
+import { EventsStrip } from "@/components/EventsStrip";
 
 // Re-check hourly so past shows drop off the home page automatically.
 export const revalidate = 3600;
@@ -28,7 +30,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = getDictionary(lang);
-  const upcoming = getUpcomingPerformances().slice(0, 3);
+  const upcoming = getRepertoire().slice(0, 3);
 
   return (
     <>
@@ -73,7 +75,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {upcoming.map((p, i) => (
                 <Reveal as="li" key={p.slug} delay={i * 100}>
-                  <PerformanceCard performance={p} locale={lang} dict={dict} date={upcomingDates(p)[0]} />
+                  <PerformanceCard performance={p} locale={lang} dict={dict} />
                 </Reveal>
               ))}
             </ul>
@@ -86,9 +88,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       {/* QUOTE + STATS */}
       <section aria-label={home.quote.author[lang]} className="theme-paper py-20 sm:py-28">
         <Container className={`grid gap-14 lg:items-center ${home.stats.length ? "lg:grid-cols-[1.4fr_1fr]" : ""}`}>
-          <Reveal as="figure">
-            <blockquote className="font-display text-3xl leading-snug font-bold sm:text-5xl">“{home.quote.text[lang]}”</blockquote>
-            <figcaption className="eyebrow mt-6">— {home.quote.author[lang]}</figcaption>
+          <Reveal>
+            <h2 className="eyebrow mb-6">{home.quote.author[lang]}</h2>
+            <p className="font-display text-4xl leading-tight font-black sm:text-6xl">{home.quote.text[lang]}</p>
           </Reveal>
           {home.stats.length > 0 && (
           <dl className="grid gap-6 border-t-2 sm:grid-cols-3 sm:gap-4 border-fg pt-8 lg:grid-cols-1 lg:border-t-0 lg:border-l-2 lg:pt-0 lg:pl-10">
@@ -124,6 +126,8 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </Container>
       </section>
 
+      <EventsStrip events={venueEvents} locale={lang} title={dict.performances.alsoAtHaraki} />
+
       {/* CALL TO ACTION */}
       <section aria-labelledby="cta-title" className="border-t border-line">
         <Container className="flex flex-col items-start justify-between gap-8 py-20 sm:py-24 lg:flex-row lg:items-center">
@@ -134,7 +138,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             <p className="mt-4 max-w-xl text-lg text-muted">{home.cta.text[lang]}</p>
           </Reveal>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <ButtonLink href={`/${lang}/performances`}>{home.cta.primary[lang]}</ButtonLink>
+            <ButtonLink href={site.ticketsUrl} external aria-label={`${home.cta.primary[lang]} — biletebi.ge ${dict.performances.opensNewTab}`}>
+              {home.cta.primary[lang]} <ArrowIcon />
+            </ButtonLink>
             <ButtonLink href={`/${lang}/contact`} variant="outline">
               {home.cta.secondary[lang]}
             </ButtonLink>

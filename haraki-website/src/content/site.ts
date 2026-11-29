@@ -26,6 +26,8 @@ export const site = {
     en: "Theatre Company Haraki — a theatre and theatre school in Tbilisi, Georgia. Performances, repertoire and acting courses for children and adults.",
   } satisfies Localized,
   foundedYear: 2019,
+  /** General ticket page for all Haraki productions. */
+  ticketsUrl: "https://biletebi.ge/haraki-theatre",
 };
 
 export const contact = {

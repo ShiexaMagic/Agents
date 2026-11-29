@@ -2,7 +2,7 @@ import type { Dictionary } from "../dictionaries";
 
 export const ka: Dictionary = {
   skipToContent: "მთავარ შიგთავსზე გადასვლა",
-  placeholderNotice: "სადემონსტრაციო ვერსია — ყველა ტექსტი, ფოტო და საკონტაქტო მონაცემი დროებითია.",
+  placeholderNotice: "წინასწარი ვერსია — ფოტოები, სკოლის კურსები, მაღაზიის პროდუქცია, ტელეფონი და სამუშაო საათები დროებითია.",
   nav: {
     home: "მთავარი",
     performances: "სპექტაკლები",
@@ -19,6 +19,7 @@ export const ka: Dictionary = {
     switchTo: "ენის შეცვლა ქართულზე",
   },
   common: {
+    fromPrice: "{price}-დან",
     buyTickets: "ბილეთის ყიდვა",
     details: "დეტალურად",
     learnMore: "გაიგე მეტი",
@@ -32,7 +33,13 @@ export const ka: Dictionary = {
     free: "შესვლა უფასოა",
   },
   performances: {
-    upcoming: "მომავალი სპექტაკლები",
+    inRepertoire: "რეპერტუარშია",
+    datesOnline: "თარიღები biletebi.ge-ზე",
+    allTickets: "ყველა ბილეთი biletebi.ge-ზე",
+    goodToKnow: "სასარგებლო ინფორმაცია",
+    alsoAtHaraki: "ასევე ჰარაკიში",
+    opensNewTab: "(იხსნება ახალ ფანჯარაში)",
+    upcoming: "რეპერტუარი",
     past: "არქივი — წარსული სპექტაკლები",
     noUpcoming: "მომავალი სპექტაკლები ჯერ არ არის დაგეგმილი. გვესტუმრეთ მოგვიანებით.",
     date: "თარიღი და დრო",
@@ -59,7 +66,8 @@ export const ka: Dictionary = {
   about: {
     history: "ჩვენი ისტორია",
     mission: "მისია",
-    director: "სამხატვრო ხელმძღვანელი",
+    director: "დამფუძნებლები",
+    guestDirectors: "მოწვეული რეჟისორები",
     actors: "დასი",
     teachers: "პედაგოგები",
   },

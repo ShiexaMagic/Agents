@@ -15,11 +15,18 @@ export function formatDateTime(iso: string, locale: Locale) {
   };
 }
 
-export function formatPrice(price: number | [number, number], dict: Dictionary) {
+export function formatPrice(price: number | [number, number], dict: Dictionary, from = false) {
   if (price === 0) return dict.common.free;
   const unit = dict.common.gel;
   const fmt = (n: number) => `${n} ${unit}`;
-  return Array.isArray(price) ? `${price[0]}–${fmt(price[1])}` : fmt(price);
+  const text = Array.isArray(price) ? `${price[0]}–${fmt(price[1])}` : fmt(price);
+  return from ? dict.common.fromPrice.replace("{price}", text) : text;
+}
+
+/** "2025-09-10" → "10 September 2025"; "2021" → "2021". */
+export function formatPremiere(value: string, locale: Locale) {
+  if (/^\d{4}$/.test(value)) return value;
+  return formatDateTime(`${value}T12:00:00+04:00`, locale).full;
 }
 
 export function interpolate(template: string, values: Record<string, string | number>) {

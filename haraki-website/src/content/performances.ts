@@ -1,228 +1,204 @@
 /**
- * PERFORMANCES (repertoire + archive)
- * -----------------------------------
- * PLACEHOLDER data — replace with the real repertoire.
+ * PERFORMANCES — Haraki repertoire and archive
+ * --------------------------------------------
+ * Facts collected from biletebi.ge and festival listings (Nov 2026). Fields that were not
+ * published there (exact dates, durations, prices, synopses) are intentionally left out —
+ * add them when known. Nothing here is invented.
  *
- * - A performance is shown under "Upcoming" while at least one of its `dates` is in the future,
- *   otherwise it moves to the "Past performances" archive automatically (pages re-check hourly).
- * - Dates: ISO format with Tbilisi offset (+04:00), e.g. "2026-12-12T19:00:00+04:00".
- * - Images: put files in /public/images/performances/ and update `image.src`.
+ * NOTE: Georgian spellings of names that were only available in Latin script were
+ * transliterated — VERIFY them (marked "verify" below).
+ *
+ * - `status: "repertoire"` productions are listed under "In repertoire" (in the order below).
+ * - Add `dates: ["2027-01-15T19:00:00+04:00", ...]` to show exact upcoming dates on the site.
+ * - Images are monochrome placeholders: put real photos in /public/images/performances/.
  */
-import type { Performance } from "./types";
+import type { Localized, Performance } from "./types";
 
-const mainStage = { ka: "დიდი სცენა", en: "Main stage" };
-const smallStage = { ka: "მცირე სცენა", en: "Small stage" };
+// ---- People (ka / en) ----
+const p = (ka: string, en: string): Localized => ({ ka, en });
+const kalandadze = p("სანდრო კალანდაძე", "Sandro Kalandadze");
+const megvinetukhutsesi = p("მარიამ მეღვინეთუხუცესი", "Mariam Megvinetukhutsesi");
+const makharadze = p("ანანო მახარაძე", "Anano Makharadze"); // verify ka spelling
+const iashvili = p("ნინი იაშვილი", "Nini Iashvili"); // verify
+const enukidze = p("გვანცა ენუქიძე", "Gvantsa Enukidze"); // verify
+const nikolashvili = p("ანა ნიკოლაშვილი", "Ana Nikolashvili"); // verify
+const chanturaia = p("ანასტასია ჭანტურაია", "Anastasia Chanturaia"); // verify
+const jamburia = p("გიორგი ჯამბურია", "Giorgi Jamburia"); // verify
+const khidesheli = p("მათე ხიდეშელი", "Mate Khidesheli"); // verify
+
+// ---- Roles ----
+const r = {
+  text: p("ტექსტი", "Text"),
+  author: p("ავტორი", "Author"),
+  authorDirector: p("ავტორი და რეჟისორი", "Author & director"),
+  director: p("რეჟისორი", "Director"),
+  cast: p("მონაწილეობენ", "Cast"),
+  performer: p("შემსრულებელი", "Performer"),
+  set: p("სცენოგრაფია", "Set design"),
+  costumes: p("კოსტიუმები", "Costumes"),
+  music: p("მუსიკა", "Music"),
+  sound: p("ხმის რეჟისურა", "Sound"),
+};
+const names = (...people: Localized[]): Localized => ({
+  ka: people.map((x) => x.ka).join(", "),
+  en: people.map((x) => x.en).join(", "),
+});
+
+const latecomers = p("დაგვიანებით მოსული მაყურებელი დარბაზში არ დაიშვება.", "Latecomers are not admitted.");
+
+const img = (slug: string, title: Localized) => ({
+  src: `/images/performances/${slug}.svg`,
+  alt: { ka: `„${title.ka}“ — დროებითი სურათი`, en: `“${title.en}” — placeholder image` },
+  width: 1200,
+  height: 800,
+});
+
+const t = {
+  jocasta: p("იოკასტე: ნედლი მასალა", "Jocasta: Raw Material"),
+  persephone: p("პერსეფონე (სადაც სიცოცხლეს ვავიწყდები)", "Persephone (Where the Light Forgets Me)"),
+  hamlet: p("ჰამლეტი", "Hamlet"),
+  berserkersHome: p("ბერსერკები: შინ", "Berserkers: At Home"),
+  berserkersMission: p("ბერსერკები: მისია", "Berserkers: Mission – Remembering a Myth"),
+  ha: p("ჰა", "HA"),
+  pathetic: p("პათეტიკური მონოლოგები", "Pathetic Monologues"),
+  threeSisters: p("სამი და", "Three Sisters"),
+};
 
 export const performances: Performance[] = [
   {
-    slug: "medea",
-    title: { ka: "მედეა", en: "Medea" },
-    summary: {
-      ka: "ევრიპიდეს ტრაგედია სიყვარულზე, ღალატსა და შურისძიებაზე — თანამედროვე ინტერპრეტაციით.",
-      en: "Euripides' tragedy of love, betrayal and revenge — in a contemporary staging.",
-    },
-    description: {
-      ka: [
-        "სანიმუშო ტექსტი: მედეა — კოლხი მეფის ასული, რომელმაც ყველაფერი გაწირა სიყვარულისთვის. როდესაც იასონი მას ღალატობს, მედეა იღებს გადაწყვეტილებას, რომელიც სამუდამოდ შეცვლის მათ ცხოვრებას.",
-        "სპექტაკლი აერთიანებს ანტიკურ ტექსტს, ცოცხალ მუსიკას და მინიმალისტურ სცენოგრაფიას.",
-      ],
-      en: [
-        "Placeholder text: Medea — the Colchian princess who sacrificed everything for love. When Jason betrays her, Medea makes a decision that will change their lives forever.",
-        "The production combines the ancient text with live music and minimalist stage design.",
-      ],
-    },
-    dates: ["2026-12-12T19:00:00+04:00", "2026-12-13T19:00:00+04:00", "2027-01-17T19:00:00+04:00"],
-    stage: mainStage,
-    ageRating: "16+",
-    durationMinutes: 110,
-    price: [20, 45],
-    ticketUrl: "https://tkt.ge/",
-    image: {
-      src: "/images/performances/medea.svg",
-      alt: { ka: "სცენა სპექტაკლიდან „მედეა“ (დროებითი სურათი)", en: "Scene from “Medea” (placeholder image)" },
-      width: 1200,
-      height: 800,
-    },
+    slug: "jocasta-raw-material",
+    title: t.jocasta,
+    status: "repertoire",
+    summary: p(
+      "მარიამ მეღვინეთუხუცესის ტექსტი სანდრო კალანდაძის რეჟისურით. პრემიერა შედგა 2025 წლის 10 სექტემბერს.",
+      "A text by Mariam Megvinetukhutsesi, directed by Sandro Kalandadze. Premiered on 10 September 2025.",
+    ),
+    premiere: "2025-09-10",
+    durationMinutes: 90,
+    durationNote: p("ანტრაქტის გარეშე", "no intermission"),
+    notes: [latecomers],
+    ticketUrl: "https://biletebi.ge/en/theatres/iokaste",
+    image: img("jocasta-raw-material", t.jocasta),
     credits: [
-      { role: { ka: "რეჟისორი", en: "Director" }, name: { ka: "ნინო ბერიძე", en: "Nino Beridze" } },
-      { role: { ka: "მედეა", en: "Medea" }, name: { ka: "ანა კაპანაძე", en: "Ana Kapanadze" } },
-      { role: { ka: "იასონი", en: "Jason" }, name: { ka: "გიორგი მაისურაძე", en: "Giorgi Maisuradze" } },
-      { role: { ka: "მუსიკა", en: "Music" }, name: { ka: "ლევან ჯაფარიძე", en: "Levan Japaridze" } },
+      { role: r.text, name: megvinetukhutsesi },
+      { role: r.director, name: kalandadze },
+      { role: r.cast, name: names(enukidze, iashvili, makharadze, nikolashvili) },
     ],
   },
   {
-    slug: "the-seagull",
-    title: { ka: "თოლია", en: "The Seagull" },
-    summary: {
-      ka: "ჩეხოვის კომედია ხელოვნებაზე, ოცნებებსა და აუხდენელ სიყვარულზე.",
-      en: "Chekhov's comedy about art, dreams and unrequited love.",
-    },
+    slug: "persephone",
+    title: t.persephone,
+    status: "repertoire",
+    summary: p(
+      "პერსეფონეს ანტიკური მითის ახლებური წაკითხვა — როგორც ბრძოლის, გამძლეობისა და გადარჩენის პროცესი.",
+      "A reinterpretation of the Ancient Greek myth of Persephone as a process of struggle, resilience and survival.",
+    ),
     description: {
       ka: [
-        "სანიმუშო ტექსტი: ტბის პირას მდებარე მამულში ახალგაზრდა მწერალი ახალი თეატრალური ფორმების ძიებაშია, ხოლო ყველა გმირი ვიღაცას უიმედოდ უყვარს.",
-        "ჩეხოვის ერთ-ერთი ყველაზე ცნობილი პიესა მცირე სცენის ინტიმურ სივრცეში.",
+        "სპექტაკლი პერსეფონეს ანტიკურ მითს ბრძოლის, გამძლეობისა და გადარჩენის პროცესად იაზრებს.",
+        "მისი თემებია მოპარული ბავშვობა, გოგონობა, სექსუალური ძალადობა, შინაგანი ტრანსფორმაცია და საკუთარ იდენტობასთან დაბრუნება.",
       ],
       en: [
-        "Placeholder text: on a lakeside estate a young writer searches for new forms of theatre, while everyone is hopelessly in love with someone else.",
-        "One of Chekhov's best-known plays in the intimate space of our small stage.",
+        "The production reinterprets the Ancient Greek myth of Persephone as a process of struggle, resilience and survival.",
+        "Its themes are stolen childhood, girlhood, sexual violence, inner transformation and the return to one's own identity.",
       ],
     },
-    dates: ["2026-12-19T19:30:00+04:00", "2026-12-20T19:30:00+04:00", "2027-02-07T19:30:00+04:00"],
-    stage: smallStage,
-    ageRating: "14+",
-    durationMinutes: 140,
+    premiere: "2025-12-13",
     price: 30,
-    ticketUrl: "https://tkt.ge/",
-    image: {
-      src: "/images/performances/the-seagull.svg",
-      alt: { ka: "სცენა სპექტაკლიდან „თოლია“ (დროებითი სურათი)", en: "Scene from “The Seagull” (placeholder image)" },
-      width: 1200,
-      height: 800,
-    },
+    priceFrom: true,
+    ticketUrl: "https://biletebi.ge/en/theatres/persephone",
+    image: img("persephone", t.persephone),
     credits: [
-      { role: { ka: "რეჟისორი", en: "Director" }, name: { ka: "ნინო ბერიძე", en: "Nino Beridze" } },
-      { role: { ka: "ნინა", en: "Nina" }, name: { ka: "მარიამ ცინცაძე", en: "Mariam Tsintsadze" } },
-      { role: { ka: "ტრეპლევი", en: "Treplev" }, name: { ka: "დავით ხარაიშვილი", en: "Davit Kharaishvili" } },
-    ],
-  },
-  {
-    slug: "the-little-prince",
-    title: { ka: "პატარა უფლისწული", en: "The Little Prince" },
-    summary: {
-      ka: "საოჯახო სპექტაკლი სანტ-ეგზიუპერის ზღაპრის მიხედვით — ბავშვებისა და მათი მშობლებისთვის.",
-      en: "A family performance based on Saint-Exupéry's tale — for children and their parents.",
-    },
-    description: {
-      ka: [
-        "სანიმუშო ტექსტი: მფრინავი უდაბნოში ხვდება პატარა უფლისწულს, რომელიც მას თავის მოგზაურობაზე, ვარდსა და მელაზე უყვება.",
-        "სპექტაკლში მონაწილეობენ თეატრალური სკოლის მოსწავლეები.",
-      ],
-      en: [
-        "Placeholder text: a pilot stranded in the desert meets a little prince who tells him about his journey, his rose and the fox.",
-        "Students of the theatre school perform alongside the company.",
-      ],
-    },
-    dates: ["2026-12-27T12:00:00+04:00", "2027-01-03T12:00:00+04:00", "2027-01-04T12:00:00+04:00"],
-    stage: mainStage,
-    ageRating: "6+",
-    durationMinutes: 70,
-    price: 15,
-    ticketUrl: "https://tkt.ge/",
-    image: {
-      src: "/images/performances/the-little-prince.svg",
-      alt: { ka: "სცენა სპექტაკლიდან „პატარა უფლისწული“ (დროებითი სურათი)", en: "Scene from “The Little Prince” (placeholder image)" },
-      width: 1200,
-      height: 800,
-    },
-    credits: [
-      { role: { ka: "რეჟისორი", en: "Director" }, name: { ka: "თამარ ლომიძე", en: "Tamar Lomidze" } },
-      { role: { ka: "უფლისწული", en: "The Prince" }, name: { ka: "სკოლის მოსწავლეები", en: "School students" } },
+      { role: r.authorDirector, name: chanturaia },
+      { role: r.cast, name: names(p("გივიკო ბარათაშვილი", "Giviko Baratashvili"), chanturaia, p("ლუკა ჯაფარიძე", "Luka Japaridze")) }, // verify
+      { role: r.set, name: p("თამარ ნადირაძე", "Tamar Nadiradze") }, // verify
+      { role: r.costumes, name: p("თინათინ კვინიკაძე", "Tinatin Kvinikadze") }, // verify
+      { role: r.music, name: p("GABISKIRIAMALIA", "GABISKIRIAMALIA") },
+      { role: r.sound, name: names(p("ლიზა ძაგანია", "Liza Dzagania"), p("საბა ფადიურაშვილი", "Saba Fadiurashvili")) }, // verify
     ],
   },
   {
     slug: "hamlet",
-    title: { ka: "ჰამლეტი", en: "Hamlet" },
-    summary: {
-      ka: "შექსპირის ტრაგედია — ყოფნა ან არყოფნა, ჩვენი დროის კითხვად.",
-      en: "Shakespeare's tragedy — to be or not to be, as a question for our time.",
-    },
-    description: {
-      ka: [
-        "სანიმუშო ტექსტი: დანიის უფლისწული მამის სიკვდილის საიდუმლოს ხსნის და ვალდებულებასა და ეჭვს შორის იხლართება.",
-      ],
-      en: [
-        "Placeholder text: the Prince of Denmark uncovers the secret of his father's death and is torn between duty and doubt.",
-      ],
-    },
-    dates: ["2027-02-14T19:00:00+04:00", "2027-02-15T19:00:00+04:00"],
-    stage: mainStage,
-    ageRating: "16+",
-    durationMinutes: 165,
-    price: [25, 50],
-    ticketUrl: "https://tkt.ge/",
-    soldOut: false,
-    image: {
-      src: "/images/performances/hamlet.svg",
-      alt: { ka: "სცენა სპექტაკლიდან „ჰამლეტი“ (დროებითი სურათი)", en: "Scene from “Hamlet” (placeholder image)" },
-      width: 1200,
-      height: 800,
-    },
+    title: t.hamlet,
+    status: "repertoire",
+    summary: p("სანდრო კალანდაძის დადგმა.", "Directed by Sandro Kalandadze."),
+    ageRating: "18+",
+    durationMinutes: 210,
+    durationNote: p("ორი ანტრაქტით", "with two intermissions"),
+    price: 39,
+    notes: [latecomers],
+    ticketUrl: "https://biletebi.ge/en/theatres/hamletii",
+    image: img("hamlet", t.hamlet),
+    credits: [{ role: r.director, name: kalandadze }],
+  },
+  {
+    slug: "berserkers-at-home",
+    title: t.berserkersHome,
+    status: "repertoire",
+    summary: p("გიორგი ჯამბურიას პიესა და დადგმა.", "Written and directed by Giorgi Jamburia."),
+    durationMinutes: 90,
+    ticketUrl: "https://biletebi.ge/en/haraki/berserkebi-shin",
+    image: img("berserkers-at-home", t.berserkersHome),
     credits: [
-      { role: { ka: "რეჟისორი", en: "Director" }, name: { ka: "ნინო ბერიძე", en: "Nino Beridze" } },
-      { role: { ka: "ჰამლეტი", en: "Hamlet" }, name: { ka: "გიორგი მაისურაძე", en: "Giorgi Maisuradze" } },
+      { role: r.authorDirector, name: jamburia },
+      { role: r.costumes, name: khidesheli },
+      { role: r.cast, name: names(iashvili, khidesheli, p("სოფიკო გვიმრაძე", "Sopiko Gvimradze"), p("შალვა დევდარიანი", "Shalva Devdariani")) }, // verify
     ],
   },
-  // ---- Archive (all dates in the past) ----
   {
-    slug: "the-cherry-orchard",
-    title: { ka: "ალუბლის ბაღი", en: "The Cherry Orchard" },
-    summary: {
-      ka: "ჩეხოვის ბოლო პიესა გამქრალ სამყაროსა და ცვლილების გარდაუვალობაზე.",
-      en: "Chekhov's final play about a vanishing world and the inevitability of change.",
-    },
-    description: {
-      ka: ["სანიმუშო ტექსტი: სპექტაკლი ნაჩვენები იყო 2025–2026 წლების სეზონში."],
-      en: ["Placeholder text: this production was shown during the 2025–2026 season."],
-    },
-    dates: ["2025-10-11T19:00:00+04:00", "2026-03-21T19:00:00+04:00"],
-    stage: mainStage,
-    ageRating: "12+",
-    durationMinutes: 130,
-    price: 30,
-    image: {
-      src: "/images/performances/the-cherry-orchard.svg",
-      alt: { ka: "სცენა სპექტაკლიდან „ალუბლის ბაღი“ (დროებითი სურათი)", en: "Scene from “The Cherry Orchard” (placeholder image)" },
-      width: 1200,
-      height: 800,
-    },
-    credits: [{ role: { ka: "რეჟისორი", en: "Director" }, name: { ka: "თამარ ლომიძე", en: "Tamar Lomidze" } }],
+    slug: "berserkers-mission",
+    title: t.berserkersMission,
+    status: "repertoire",
+    summary: p(
+      "გიორგი ჯამბურიას სპექტაკლი — დამოუკიდებელი თეატრის პრემია „თავისუფალის“ ლაურეატი.",
+      "By Giorgi Jamburia — winner of the “Tavisupali” independent theatre award.",
+    ),
+    notes: [p("დამოუკიდებელი თეატრის პრემია „თავისუფალი“", "“Tavisupali” independent theatre award")],
+    ticketUrl: "https://biletebi.ge/en/theatres/berserkers-mission---remembering-a-myth",
+    image: img("berserkers-mission", t.berserkersMission),
+    credits: [{ role: r.author, name: jamburia }],
   },
   {
-    slug: "the-knight-in-the-panthers-skin",
-    title: { ka: "ვეფხისტყაოსანი", en: "The Knight in the Panther's Skin" },
-    summary: {
-      ka: "რუსთველის პოემის სასცენო ვერსია — მეგობრობა, ერთგულება და სიყვარული.",
-      en: "A stage version of Rustaveli's epic — friendship, loyalty and love.",
-    },
-    description: {
-      ka: ["სანიმუშო ტექსტი: სპექტაკლი ნაჩვენები იყო 2024–2026 წლებში."],
-      en: ["Placeholder text: this production was shown between 2024 and 2026."],
-    },
-    dates: ["2024-11-02T19:00:00+04:00", "2026-05-26T19:00:00+04:00"],
-    stage: mainStage,
-    ageRating: "10+",
-    durationMinutes: 120,
-    price: 25,
-    image: {
-      src: "/images/performances/the-knight-in-the-panthers-skin.svg",
-      alt: { ka: "სცენა სპექტაკლიდან „ვეფხისტყაოსანი“ (დროებითი სურათი)", en: "Scene from “The Knight in the Panther's Skin” (placeholder image)" },
-      width: 1200,
-      height: 800,
-    },
-    credits: [{ role: { ka: "რეჟისორი", en: "Director" }, name: { ka: "ნინო ბერიძე", en: "Nino Beridze" } }],
+    slug: "ha",
+    title: t.ha,
+    status: "repertoire",
+    summary: p(
+      "ექსპერიმენტული სოციალური დრამა — ერთი მსახიობის სპექტაკლი ანანო მახარაძის შესრულებით.",
+      "An experimental social drama — a one-woman show performed by Anano Makharadze.",
+    ),
+    durationMinutes: 30,
+    notes: [p("ნაჩვენებია თბილისის საერთაშორისო თეატრალურ ფესტივალზე, ინგლისური სუბტიტრებით.", "Shown at the Tbilisi International Festival of Theatre with English subtitles.")],
+    ticketUrl: "https://biletebi.ge/en/haraki/ha---performansi",
+    image: img("ha", t.ha),
+    credits: [
+      { role: r.text, name: megvinetukhutsesi },
+      { role: r.director, name: kalandadze },
+      { role: r.performer, name: makharadze },
+    ],
   },
   {
-    slug: "waiting-for-godot",
-    title: { ka: "გოდოს მოლოდინში", en: "Waiting for Godot" },
-    summary: {
-      ka: "ბეკეტის აბსურდის კლასიკა ორ მეგობარზე, რომლებიც ელოდებიან მას, ვინც არასდროს მოდის.",
-      en: "Beckett's absurdist classic about two friends waiting for someone who never comes.",
-    },
-    description: {
-      ka: ["სანიმუშო ტექსტი: სპექტაკლი ნაჩვენები იყო მცირე სცენაზე 2026 წლის გაზაფხულზე."],
-      en: ["Placeholder text: this production was shown on the small stage in spring 2026."],
-    },
-    dates: ["2026-04-18T19:30:00+04:00", "2026-04-19T19:30:00+04:00"],
-    stage: smallStage,
-    ageRating: "14+",
-    durationMinutes: 100,
-    price: 25,
-    image: {
-      src: "/images/performances/waiting-for-godot.svg",
-      alt: { ka: "სცენა სპექტაკლიდან „გოდოს მოლოდინში“ (დროებითი სურათი)", en: "Scene from “Waiting for Godot” (placeholder image)" },
-      width: 1200,
-      height: 800,
-    },
-    credits: [{ role: { ka: "რეჟისორი", en: "Director" }, name: { ka: "დავით ხარაიშვილი", en: "Davit Kharaishvili" } }],
+    slug: "pathetic-monologues",
+    title: t.pathetic,
+    status: "repertoire",
+    summary: p("თემო რეხვიაშვილის ტექსტი ილია კორკაშვილის რეჟისურით.", "A text by Temo Rekhviashvili, directed by Ilia Korkashvili."),
+    ticketUrl: "https://biletebi.ge/en/theatres/patetikuri-monologebii",
+    image: img("pathetic-monologues", t.pathetic),
+    credits: [
+      { role: r.author, name: p("თემო რეხვიაშვილი", "Temo Rekhviashvili") }, // verify
+      { role: r.director, name: p("ილია კორკაშვილი", "Ilia Korkashvili") }, // verify
+    ],
+  },
+  // ---- Archive ----
+  {
+    slug: "three-sisters",
+    title: t.threeSisters,
+    status: "archive",
+    summary: p(
+      "დასის პირველი სპექტაკლი ახალ სივრცეში (2021). 2022 წელს სპექტაკლმა საქართველოს რეგიონები მოიარა ჰაინრიხ ბიოლის ფონდის მხარდაჭერით.",
+      "The company's first production in its new space (2021). In 2022 it toured the regions of Georgia with the support of the Heinrich Böll Foundation.",
+    ),
+    premiere: "2021",
+    image: img("three-sisters", t.threeSisters),
+    credits: [{ role: r.director, name: kalandadze }],
   },
 ];

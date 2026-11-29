@@ -68,21 +68,22 @@ function write(rel, svg) {
 
 // Performances
 for (const [slug, title] of [
-  ["medea", "Medea"],
-  ["the-seagull", "The Seagull"],
-  ["the-little-prince", "The Little Prince"],
+  ["jocasta-raw-material", "Jocasta"],
+  ["persephone", "Persephone"],
   ["hamlet", "Hamlet"],
-  ["the-cherry-orchard", "The Cherry Orchard"],
-  ["the-knight-in-the-panthers-skin", "The Knight in the Panther's Skin"],
-  ["waiting-for-godot", "Waiting for Godot"],
-]) write(`performances/${slug}.svg`, frame({ w: 1200, h: 800, seed: slug, title: title.length > 22 ? "The Knight…" : title, sub: "PLACEHOLDER · PERFORMANCE PHOTO", strokes: 4 }));
+  ["berserkers-at-home", "Berserkers"],
+  ["berserkers-mission", "Berserkers"],
+  ["ha", "HA"],
+  ["pathetic-monologues", "Monologues"],
+  ["three-sisters", "Three Sisters"],
+]) write(`performances/${slug}.svg`, frame({ w: 1200, h: 800, seed: slug, title, sub: "PLACEHOLDER IMAGE", strokes: 4 }));
 
 // Courses
 for (const [slug, title] of [["little-actors", "Little Actors"], ["teen-studio", "Teen Studio"], ["acting-intensive", "Acting Intensive"], ["adult-workshop", "Adult Workshop"]])
   write(`courses/${slug}.svg`, frame({ w: 800, h: 600, seed: slug, title, sub: "PLACEHOLDER · CLASS PHOTO", strokes: 3 }));
 
 // Team portraits
-for (const name of ["director", "actor-1", "actor-2", "actor-3", "actor-4", "teacher-1", "teacher-2", "teacher-3"])
+for (const name of ["director", "founder-2", "actor-1", "actor-2", "actor-3", "actor-4", "actor-5", "actor-6", "actor-7", "guest-1", "guest-2", "guest-3", "teacher-1", "teacher-2"])
   write(`team/${name}.svg`, frame({ w: 800, h: 1000, seed: name, strokes: 1, sub: "PLACEHOLDER · PORTRAIT", extra: silhouette(800, 1000, name) }));
 
 // Gallery
@@ -95,14 +96,14 @@ for (let i = 1; i <= 2; i++) write(`gallery/video-${i}.svg`, frame({ w: 1280, h:
 
 // Shop — books (light covers) and posters (dark)
 for (const [file, title, dark] of [
-  ["book-medea", "MEDEA", false],
-  ["book-medea-2", "", false],
-  ["book-first-seasons", "SEASONS", false],
-  ["book-new-plays", "NEW PLAYS", false],
-  ["poster-medea", "MEDEA", true],
-  ["poster-the-seagull", "SEAGULL", true],
-  ["poster-logo", "HARAKI", true],
-  ["poster-season", "2026/27", true],
+  ["book-1", "BOOK 1", false],
+  ["book-1-inside", "", false],
+  ["book-2", "BOOK 2", false],
+  ["book-3", "BOOK 3", false],
+  ["poster-1", "POSTER 1", true],
+  ["poster-2", "POSTER 2", true],
+  ["poster-3", "POSTER 3", true],
+  ["poster-4", "POSTER 4", true],
 ]) write(`shop/${file}.svg`, frame({ w: 800, h: 1000, seed: file, dark, title, strokes: file.startsWith("poster") ? 5 : 2, sub: file.startsWith("poster") ? "PLACEHOLDER · POSTER" : "PLACEHOLDER · BOOK" }));
 
 console.log("Placeholder images written to", root);

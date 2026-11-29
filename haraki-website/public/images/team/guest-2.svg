@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+<defs><radialGradient id="g" cx="54%" cy="51%" r="85%"><stop offset="0" stop-color="#1c1c1c"/><stop offset="1" stop-color="#050505"/></radialGradient></defs>
+<rect width="800" height="1000" fill="url(#g)"/>
+<path d="M83.31861069059843,452.56490144107335 C735.6460159575807,116.64483127489302 220.5763257643357,604.6134560889171 565.1077899608429,844.843236925811" fill="none" stroke="#f2f2f2" stroke-width="25.9" stroke-linecap="round" opacity="0.60"/><path d="M69.82937528899694,446.6177974317921 C733.8890475460302,126.68783941639566 221.66773988769768,615.6802505310815 542.1712712835788,827.349070491268" fill="none" stroke="#f2f2f2" stroke-width="33.3" stroke-linecap="round" opacity="0.89"/><path d="M68.6009057895675,450.6137943359787 C731.1532618084407,104.09206988499167 200.34205587765976,595.6302530159344 562.9620536141217,842.804537079253" fill="none" stroke="#f2f2f2" stroke-width="27.7" stroke-linecap="round" opacity="0.57"/><path d="M69.9163771135883,442.8759163928671 C752.2993902987133,106.34710374889751 217.29739724198316,613.9111390900568 562.4935867214859,842.3476226492846" fill="none" stroke="#f2f2f2" stroke-width="38.1" stroke-linecap="round" opacity="0.71"/>
+<g fill="#3a3a3a"><circle cx="379.4765177369118" cy="380" r="136"/><path d="M91.47651773691177,1000 C107.47651773691177,660 251.47651773691177,580 379.4765177369118,580 C507.4765177369118,580 651.4765177369118,660 667.4765177369118,1000 Z"/></g>
+<g font-family="Helvetica, Arial, sans-serif" fill="#ffffff">
+
+<text x="48" y="920" font-size="24" letter-spacing="4" fill="#9a9a9a">PLACEHOLDER · PORTRAIT</text>
+</g>
+</svg>

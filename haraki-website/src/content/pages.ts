@@ -15,18 +15,18 @@ export const home = {
     },
   } satisfies PageMeta,
   hero: {
-    eyebrow: { ka: "სეზონი 2026 / 2027", en: "Season 2026 / 2027" },
-    title: { ka: "სცენა, სადაც ისტორიები ცოცხლდება", en: "A stage where stories come alive" },
+    eyebrow: { ka: "თბილისი · 2019 წლიდან", en: "Tbilisi · since 2019" },
+    title: { ka: "დამოუკიდებელი თეატრალური კომპანია", en: "Independent theatre company" },
     text: {
-      ka: "სანიმუშო ტექსტი: ჰარაკი არის დამოუკიდებელი თეატრი და სკოლა, სადაც კლასიკა და თანამედროვე დრამატურგია ერთ სცენაზე ხვდება ერთმანეთს.",
-      en: "Placeholder text: Haraki is an independent theatre and school where classics and contemporary drama meet on one stage.",
+      ka: "ჰარაკის რეპერტუარი თანამედროვე საზოგადოების პრობლემებს იკვლევს. ჩვენი პრინციპებია კვლევა, თანამშრომლობა და ექსპერიმენტი.",
+      en: "Haraki's repertoire explores the problems of contemporary society. Our working principles are research, collaboration and experimentation.",
     },
     primaryCta: { ka: "იხილე რეპერტუარი", en: "See the repertoire" },
     secondaryCta: { ka: "ჩაეწერე სკოლაში", en: "Join the school" },
   },
   upcoming: {
     eyebrow: { ka: "აფიშა", en: "Playbill" },
-    title: { ka: "მალე სცენაზე", en: "Coming up on stage" },
+    title: { ka: "რეპერტუარში", en: "In repertoire" },
   },
   school: {
     eyebrow: { ka: "თეატრალური სკოლა", en: "Theatre school" },
@@ -38,23 +38,22 @@ export const home = {
     cta: { ka: "კურსების ნახვა", en: "Explore courses" },
   },
   /**
-   * Key figures shown next to the quote. Intentionally EMPTY until real numbers are confirmed
-   * (the column is hidden while the list is empty). Example:
-   *   { value: "7", label: { ka: "სეზონი", en: "seasons" } },
+   * Key figures shown next to the working principles (confirmed facts only; the column hides when the list is empty).
    */
-  stats: [] as { value: string; label: Localized }[],
+  stats: [
+    { value: "2019", label: { ka: "დაარსდა", en: "founded" } },
+    { value: "2021", label: { ka: "საკუთარი სცენა", en: "own stage" } },
+    { value: "7+", label: { ka: "სპექტაკლი", en: "productions" } },
+  ] as { value: string; label: Localized }[],
   quote: {
-    text: {
-      ka: "თეატრი სარკეა, რომელშიც საზოგადოება საკუთარ თავს ხედავს.",
-      en: "Theatre is a mirror in which society sees itself.",
-    },
-    author: { ka: "სანიმუშო ციტატა", en: "Placeholder quote" },
+    text: { ka: "კვლევა. თანამშრომლობა. ექსპერიმენტი.", en: "Research. Collaboration. Experimentation." },
+    author: { ka: "ჩვენი სამუშაო პრინციპები", en: "Our working principles" },
   },
   cta: {
     title: { ka: "გნახავთ დარბაზში", en: "See you in the auditorium" },
     text: {
-      ka: "ბილეთები ხელმისაწვდომია ონლაინ და თეატრის სალაროში. ჯგუფური ვიზიტებისთვის დაგვიკავშირდით.",
-      en: "Tickets are available online and at the box office. Contact us for group visits.",
+      ka: "ბილეთები ყველა სპექტაკლზე იყიდება biletebi.ge-ზე. ჯგუფური ვიზიტებისთვის დაგვიკავშირდით.",
+      en: "Tickets for all productions are sold on biletebi.ge. Contact us for group visits.",
     },
     primary: { ka: "ბილეთები", en: "Tickets" },
     secondary: { ka: "დაგვიკავშირდით", en: "Contact us" },
@@ -65,13 +64,13 @@ export const performancesPage = {
   meta: {
     title: { ka: "სპექტაკლები და განრიგი", en: "Performances & schedule" },
     description: {
-      ka: "ჰარაკის რეპერტუარი: მომავალი სპექტაკლები, თარიღები, ბილეთები და არქივი.",
-      en: "Haraki repertoire: upcoming performances, dates, tickets and archive.",
+      ka: "ჰარაკის რეპერტუარი: იოკასტე, პერსეფონე, ჰამლეტი, ბერსერკები, ჰა და სხვა. ბილეთები biletebi.ge-ზე.",
+      en: "Haraki repertoire: Jocasta, Persephone, Hamlet, Berserkers, HA and more. Tickets on biletebi.ge.",
     },
   } satisfies PageMeta,
   intro: {
-    ka: "აირჩიეთ სპექტაკლი და შეიძინეთ ბილეთი ონლაინ. ყველა ჩვენება იწყება ზუსტად დანიშნულ დროს.",
-    en: "Choose a performance and buy your ticket online. All shows start exactly on time.",
+    ka: "ჰარაკის მიმდინარე რეპერტუარი. ჩვენების თარიღები და ბილეთები — biletebi.ge-ზე.",
+    en: "Haraki's current repertoire. Show dates and tickets are on biletebi.ge.",
   },
 };
 
@@ -93,35 +92,35 @@ export const aboutPage = {
   meta: {
     title: { ka: "ჩვენ შესახებ და დასი", en: "About us & the company" },
     description: {
-      ka: "ჰარაკის ისტორია, მისია, სამხატვრო ხელმძღვანელი, მსახიობები და პედაგოგები.",
-      en: "The story and mission of Haraki, our artistic director, actors and teachers.",
+      ka: "ჰარაკის ისტორია და პრინციპები, დამფუძნებლები, მსახიობები და მოწვეული რეჟისორები.",
+      en: "Haraki's story and principles, founders, actors and guest directors.",
     },
   } satisfies PageMeta,
   intro: {
-    ka: "ჩვენ ვქმნით თეატრს, რომელიც მაყურებელს ესაუბრება.",
-    en: "We make theatre that speaks with its audience.",
+    ka: "დამოუკიდებელი თეატრალური კომპანია, დაარსებული 2019 წელს.",
+    en: "An independent theatre company founded in 2019.",
   },
   history: {
     ka: [
-      "სანიმუშო ტექსტი: ჰარაკი დაარსდა 2019 წელს მსახიობებისა და რეჟისორების მცირე ჯგუფის მიერ, რომელთაც სურდათ შეექმნათ ღია, ექსპერიმენტული სივრცე თბილისში.",
-      "პირველი სპექტაკლი პატარა დარბაზში დაიდგა 40 მაყურებლისთვის. დღეს თეატრს მუდმივი დასი და საკუთარი სკოლა აქვს.",
-      "ჩვენი რეპერტუარი აერთიანებს ქართულ და მსოფლიო კლასიკას, თანამედროვე დრამატურგიას და სპექტაკლებს ბავშვებისთვის.",
+      "ჰარაკი დამოუკიდებელი თეატრალური კომპანიაა, რომელიც 2019 წელს დააარსეს სამხატვრო ხელმძღვანელმა სანდრო (ალექსანდრე) კალანდაძემ და დრამატურგმა მარიამ მეღვინეთუხუცესმა, რომელიც თეატრის დირექტორია.",
+      "თავდაპირველად კომპანიის მიზანი იყო თეატრის მიტანა საქართველოს იმ რეგიონებში, სადაც კულტურული ცხოვრება ნაკლებად ხელმისაწვდომია. 2021 წლის 15 მაისს ჰარაკიმ საკუთარი მუდმივი სივრცე გახსნა ღვინის ქარხანა N1-ში.",
+      "სანდრო კალანდაძის სპექტაკლები ნაჩვენებია გერმანიაში, შვეიცარიაში, დიდ ბრიტანეთსა და საქართველოში.",
     ],
     en: [
-      "Placeholder text: Haraki was founded in 2019 by a small group of actors and directors who wanted to create an open, experimental space in Tbilisi.",
-      "The first performance was staged in a tiny hall for 40 spectators. Today the theatre has a permanent company and its own school.",
-      "Our repertoire brings together Georgian and world classics, contemporary drama and performances for children.",
+      "Haraki is an independent theatre company founded in 2019 by artistic director Sandro (Aleksandre) Kalandadze and playwright Mariam Megvinetukhutsesi, who is the theatre's director.",
+      "The company's original aim was to bring theatre to culturally underserved regions of Georgia. On 15 May 2021 Haraki opened its permanent space at Wine Factory N1 in Tbilisi.",
+      "Sandro Kalandadze's productions have toured Germany, Switzerland, the UK and Georgia.",
     ],
   } satisfies Localized<string[]>,
   milestones: [
-    // PLACEHOLDER milestones — only the founding year (2019) is confirmed.
-    { year: "2019", text: { ka: "თეატრის დაარსება", en: "The theatre is founded" } },
-    { year: "20XX", text: { ka: "თეატრალური სკოლის გახსნა (დროებითი)", en: "The theatre school opens (placeholder)" } },
-    { year: "20XX", text: { ka: "საკუთარი სცენა ღვინის ქარხანა N1-ში (დროებითი)", en: "Own stage at Wine Factory N1 (placeholder)" } },
+    { year: "2019", text: { ka: "კომპანიის დაარსება", en: "The company is founded" } },
+    { year: "2021", text: { ka: "საკუთარი სივრცე ღვინის ქარხანა N1-ში (15 მაისი) და პირველი სპექტაკლი — „სამი და“", en: "Own space at Wine Factory N1 (15 May) and the first production there, “Three Sisters”" } },
+    { year: "2022", text: { ka: "„სამი დის“ ტური საქართველოს რეგიონებში ჰაინრიხ ბიოლის ფონდის მხარდაჭერით", en: "“Three Sisters” tours the regions of Georgia, supported by the Heinrich Böll Foundation" } },
+    { year: "2025", text: { ka: "პრემიერები: „იოკასტე: ნედლი მასალა“ და „პერსეფონე“", en: "Premieres of “Jocasta: Raw Material” and “Persephone”" } },
   ] as { year: string; text: Localized }[],
   mission: {
-    ka: "სანიმუშო ტექსტი: ჩვენი მისიაა, თეატრი ყველასთვის ხელმისაწვდომი გავხადოთ — ვიზრუნოთ ახალ თაობაზე, მხარი დავუჭიროთ ახალგაზრდა ავტორებს და შევქმნათ სივრცე, სადაც ხელოვნება და საზოგადოება ერთმანეთს ხვდება.",
-    en: "Placeholder text: our mission is to make theatre accessible to everyone — to nurture a new generation, support young playwrights and create a space where art and society meet.",
+    ka: "ჩვენი სამუშაო პრინციპებია კვლევა, თანამშრომლობა და ექსპერიმენტი. რეპერტუარი თანამედროვე საზოგადოების პრობლემებს იკვლევს.",
+    en: "Our working principles are research, collaboration and experimentation. Our repertoire explores the problems of contemporary society.",
   },
 };
 
@@ -129,8 +128,8 @@ export const galleryPage = {
   meta: {
     title: { ka: "გალერეა — ფოტოები და ვიდეოები", en: "Gallery — photos & videos" },
     description: {
-      ka: "კადრები ჰარაკის სპექტაკლებიდან, რეპეტიციებიდან და სკოლის ცხოვრებიდან.",
-      en: "Moments from Haraki performances, rehearsals and school life.",
+      ka: "კადრები ჰარაკის სპექტაკლებიდან და რეპეტიციებიდან.",
+      en: "Moments from Haraki performances and rehearsals.",
     },
   } satisfies PageMeta,
   intro: {
