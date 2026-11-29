@@ -39,13 +39,13 @@ export function PerformanceCard({ performance: p, locale, dict, headingLevel: H 
         {d ? (
           <div className="absolute top-0 left-0 flex flex-col items-center bg-accent px-3 py-2 text-accent-fg">
             <span className="font-display text-2xl leading-none font-bold">{d.day}</span>
-            <span className="text-xs font-semibold">{d.month}</span>
+            <span className="font-accent text-xs">{d.month}</span>
           </div>
         ) : (
-          !past && <span className="absolute top-0 left-0 bg-accent px-3 py-1.5 text-xs font-bold text-accent-fg">{dict.performances.inRepertoire}</span>
+          !past && <span className="font-accent absolute top-0 left-0 bg-accent px-3 py-1.5 text-xs text-accent-fg">{dict.performances.inRepertoire}</span>
         )}
         {p.ageRating && (
-          <span className="absolute top-3 right-3 border border-white/70 bg-black/70 px-2 py-0.5 text-xs font-bold text-white">{p.ageRating}</span>
+          <span className="font-accent absolute top-3 right-3 border border-white/70 bg-black/70 px-2 py-0.5 text-xs text-white">{p.ageRating}</span>
         )}
       </div>
       <div className="flex flex-1 flex-col p-5 sm:p-6">
@@ -55,8 +55,8 @@ export function PerformanceCard({ performance: p, locale, dict, headingLevel: H 
             {p.title[locale]}
           </Link>
         </H>
-        <p className="mt-3 flex-1 text-muted">{p.summary?.[locale]}</p>
-        <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4 text-sm">
+        <p className="font-accent mt-3 flex-1 text-sm text-muted">{p.summary?.[locale]}</p>
+        <div className="font-accent mt-5 flex items-center justify-between gap-3 border-t border-line pt-4 text-sm">
           <span className="font-semibold">
             {past ? "" : p.price !== undefined ? formatPrice(p.price, dict, p.priceFrom) : dict.performances.datesOnline}
           </span>

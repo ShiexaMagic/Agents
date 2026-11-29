@@ -18,7 +18,7 @@ type Common = {
 function Wrapper({ id, label, error, hint, required, optionalLabel, requiredLabel, children, className = "" }: Common & { children: ReactNode; className?: string }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="text-sm font-semibold">
+      <label htmlFor={id} className="font-accent text-sm">
         {label}
         {required ? (
           <span className="ml-1" aria-hidden="true" title={requiredLabel}>

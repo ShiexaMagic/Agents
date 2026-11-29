@@ -23,7 +23,13 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  return buildMetadata({ locale: lang, path: "", title: home.meta.title[lang], description: home.meta.description[lang], absoluteTitle: true });
+  return buildMetadata({
+    locale: lang,
+    path: "",
+    title: home.meta.title[lang],
+    description: home.meta.description[lang],
+    absoluteTitle: true,
+  });
 }
 
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
@@ -93,14 +99,14 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             <p className="font-display text-4xl leading-tight font-bold sm:text-6xl">{home.quote.text[lang]}</p>
           </Reveal>
           {home.stats.length > 0 && (
-          <dl className="grid gap-6 border-t-2 sm:grid-cols-3 sm:gap-4 border-fg pt-8 lg:grid-cols-1 lg:border-t-0 lg:border-l-2 lg:pt-0 lg:pl-10">
-            {home.stats.map((s, i) => (
-              <Reveal key={s.value} delay={i * 120} className="flex min-w-0 flex-col">
-                <dt className="order-2 text-sm text-muted">{s.label[lang]}</dt>
-                <dd className="order-1 font-display text-4xl font-bold sm:text-6xl">{s.value}</dd>
-              </Reveal>
-            ))}
-          </dl>
+            <dl className="grid gap-6 border-t-2 sm:grid-cols-3 sm:gap-4 border-fg pt-8 lg:grid-cols-1 lg:border-t-0 lg:border-l-2 lg:pt-0 lg:pl-10">
+              {home.stats.map((s, i) => (
+                <Reveal key={s.value} delay={i * 120} className="flex min-w-0 flex-col">
+                  <dt className="order-2 text-sm text-muted">{s.label[lang]}</dt>
+                  <dd className="order-1 font-display text-4xl font-bold sm:text-6xl">{s.value}</dd>
+                </Reveal>
+              ))}
+            </dl>
           )}
         </Container>
       </section>
@@ -138,7 +144,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             <p className="mt-4 max-w-xl text-lg text-muted">{home.cta.text[lang]}</p>
           </Reveal>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <ButtonLink href={site.ticketsUrl} external aria-label={`${home.cta.primary[lang]} — biletebi.ge ${dict.performances.opensNewTab}`}>
+            <ButtonLink
+              href={site.ticketsUrl}
+              external
+              aria-label={`${home.cta.primary[lang]} — biletebi.ge ${dict.performances.opensNewTab}`}
+            >
               {home.cta.primary[lang]} <ArrowIcon />
             </ButtonLink>
             <ButtonLink href={`/${lang}/contact`} variant="outline">

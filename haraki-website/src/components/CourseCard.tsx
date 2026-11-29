@@ -15,12 +15,12 @@ export function CourseCard({ course: c, locale, dict, compact }: { course: Cours
           sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover"
         />
-        <span className="absolute bottom-0 left-0 bg-accent px-3 py-1 text-xs font-bold text-accent-fg">{c.ageGroup[locale]}</span>
+        <span className="font-accent absolute bottom-0 left-0 bg-accent px-3 py-1 text-xs text-accent-fg">{c.ageGroup[locale]}</span>
       </div>
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <h3 className="text-xl font-bold">{c.name[locale]}</h3>
         {!compact && <p className="mt-3 text-muted">{c.description[locale]}</p>}
-        <dl className="mt-4 flex-1 space-y-2 text-sm">
+        <dl className="font-accent mt-4 flex-1 space-y-2 text-sm">
           <div>
             <dt className="eyebrow">{dict.school.schedule}</dt>
             <dd>{c.schedule[locale]}</dd>

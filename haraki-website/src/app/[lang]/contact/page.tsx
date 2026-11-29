@@ -55,7 +55,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
                 {contact.boxOffice.map((row) => (
                   <div key={row.days.en} className="flex justify-between gap-4 py-2.5">
                     <dt>{row.days[lang]}</dt>
-                    <dd className="font-semibold">{typeof row.hours === "string" ? row.hours : row.hours[lang]}</dd>
+                    <dd className="font-accent">{typeof row.hours === "string" ? row.hours : row.hours[lang]}</dd>
                   </div>
                 ))}
               </dl>
@@ -72,7 +72,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
                         href={s.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center gap-2 border border-line px-4 transition-colors hover:bg-fg hover:text-bg"
+                        className="font-accent inline-flex min-h-11 items-center gap-2 border border-line px-4 transition-colors hover:bg-fg hover:text-bg"
                       >
                         <Icon /> {s.label}
                       </a>

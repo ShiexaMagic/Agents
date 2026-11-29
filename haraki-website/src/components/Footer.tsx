@@ -21,7 +21,7 @@ export function Footer({ locale, dict, items }: { locale: Locale; dict: Dictiona
           <ul className="space-y-1">
             {items.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="inline-flex min-h-9 items-center hover:underline">
+                <Link href={item.href} className="font-accent inline-flex min-h-9 items-center hover:underline">
                   {item.label}
                 </Link>
               </li>
@@ -48,11 +48,11 @@ export function Footer({ locale, dict, items }: { locale: Locale; dict: Dictiona
 
         <div>
           <h2 className="eyebrow mb-4">{dict.contact.hours}</h2>
-          <dl className="space-y-1 text-sm">
+          <dl className="font-accent space-y-1 text-sm">
             {contact.boxOffice.map((row) => (
               <div key={row.days.en} className="flex justify-between gap-4">
                 <dt className="text-muted">{row.days[locale]}</dt>
-                <dd>{typeof row.hours === "string" ? row.hours : row.hours[locale]}</dd>
+                <dd className="whitespace-nowrap">{typeof row.hours === "string" ? row.hours : row.hours[locale]}</dd>
               </div>
             ))}
           </dl>

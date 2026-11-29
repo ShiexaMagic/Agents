@@ -139,7 +139,7 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
                 {facts.map((f) => (
                   <div key={f.label}>
                     <dt className="eyebrow">{f.label}</dt>
-                    <dd className="mt-1 font-semibold">{f.value}</dd>
+                    <dd className="font-accent mt-1">{f.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -162,7 +162,7 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
                     })}
                   </ul>
                 ) : (
-                  <p className="mt-1 font-semibold">{dict.performances.datesOnline}</p>
+                  <p className="font-accent mt-1">{dict.performances.datesOnline}</p>
                 )}
               </div>
             )}

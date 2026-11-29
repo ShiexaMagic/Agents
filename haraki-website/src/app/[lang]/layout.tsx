@@ -25,7 +25,12 @@ const anastasia = localFont({
   style: "normal",
   display: "swap",
   variable: "--font-anastasia",
-  fallback: ["sans-serif"],
+  // No generic/metric fallback here: it would catch Latin glyphs before Oswald (see globals.css stack).
+  fallback: [],
+  adjustFontFallback: false,
+  // Use this face for Georgian (incl. Mtavruli), digits and ₾ only: Latin text falls through
+  // to Oswald, which is designed for it.
+  declarations: [{ prop: "unicode-range", value: "U+0030-0039, U+10A0-10FF, U+1C90-1CBF, U+2D00-2D2F, U+20BE" }],
 });
 const dachi = localFont({
   src: "../../fonts/DachiTheLynx-Regular.woff2",
@@ -89,12 +94,12 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
-          className="fixed top-2 left-2 z-50 -translate-y-24 bg-fg px-4 py-3 font-semibold text-bg transition-transform focus:translate-y-0"
+          className="font-accent fixed top-2 left-2 z-50 -translate-y-24 bg-fg px-4 py-3 text-bg transition-transform focus:translate-y-0"
         >
           {dict.skipToContent}
         </a>
         {site.showPlaceholderNotice && (
-          <p className="border-b border-line bg-surface px-4 py-1.5 text-center text-xs text-muted">{dict.placeholderNotice}</p>
+          <p className="font-accent border-b border-line bg-surface px-4 py-1.5 text-center text-xs text-muted">{dict.placeholderNotice}</p>
         )}
         <Header
           locale={lang}

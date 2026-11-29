@@ -67,7 +67,12 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           <SectionHeading id="founders" title={dict.about.director} />
           <ul className="grid gap-10 sm:grid-cols-2">
             {founders.map((m, i) => (
-              <Reveal as="li" key={m.id} delay={i * 120} className="grid grid-cols-[7rem_minmax(0,1fr)] items-end gap-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-5">
+              <Reveal
+                as="li"
+                key={m.id}
+                delay={i * 120}
+                className="grid grid-cols-[7rem_minmax(0,1fr)] items-end gap-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-5"
+              >
                 <div className="relative aspect-[4/5] overflow-hidden border border-line bg-surface">
                   <Image src={m.photo.src} alt={m.photo.alt[lang]} fill sizes="11rem" className="object-cover grayscale" />
                 </div>

@@ -149,7 +149,7 @@ export function CheckoutForm({ catalog, dict, locale, paymentMethods, courierFee
                   className="mt-1 h-4 w-4 accent-current"
                 />
                 <span>
-                  <span className="block font-semibold">{m === "pickup" ? s.pickup : s.courier}</span>
+                  <span className="font-accent block">{m === "pickup" ? s.pickup : s.courier}</span>
                   <span className="text-sm text-muted">
                     {m === "pickup" ? s.deliveryFree : courierFee === 0 ? s.deliveryFree : `${courierFee} ₾`}
                   </span>
@@ -165,7 +165,7 @@ export function CheckoutForm({ catalog, dict, locale, paymentMethods, courierFee
           {freeCourierFrom > 0 && <p className="mt-3 text-sm text-muted">{s.freeDeliveryFrom.replace("{amount}", `${freeCourierFrom} ₾`)}</p>}
           {delivery === "courier" && (
             <div className="mt-6 grid gap-6 sm:grid-cols-2">
-              <p className="text-sm font-semibold sm:col-span-2">{s.city}</p>
+              <p className="font-accent text-sm sm:col-span-2">{s.city}</p>
               <TextField {...common} className="sm:col-span-2" id="checkout-address" name="address" label={s.address} required autoComplete="street-address" error={msg(errors.address)} />
               <TextField {...common} className="sm:col-span-2" id="checkout-district" name="district" label={s.district} autoComplete="address-line2" error={msg(errors.district)} />
             </div>
@@ -192,7 +192,7 @@ export function CheckoutForm({ catalog, dict, locale, paymentMethods, courierFee
                     className="mt-1 h-4 w-4 accent-current"
                   />
                   <span>
-                    <span className="block font-semibold">{title}</span>
+                    <span className="font-accent block">{title}</span>
                     <span className="text-sm text-muted">{note}</span>
                   </span>
                 </label>

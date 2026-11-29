@@ -10,7 +10,7 @@ export function StockBadge({ stock, dict, className = "" }: { stock: number; dic
   const out = stock <= 0;
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-xs font-semibold ${out ? "text-muted line-through decoration-1" : ""} ${className}`}
+      className={`font-accent inline-flex items-center gap-1.5 text-xs ${out ? "text-muted line-through decoration-1" : ""} ${className}`}
     >
       <span aria-hidden="true" className={`h-2 w-2 rounded-full ${out ? "border border-muted" : stock <= 3 ? "bg-muted" : "bg-fg"}`} />
       {stockLabel(stock, dict)}

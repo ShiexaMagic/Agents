@@ -28,7 +28,7 @@ export function ShopGrid({ items, dict, locale }: { items: ShopItem[]; dict: Dic
             type="button"
             aria-pressed={filter === f.id}
             onClick={() => setFilter(f.id)}
-            className="min-h-11 border border-line px-5 text-sm font-semibold transition-colors hover:border-fg aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-bg"
+            className="font-accent min-h-11 border border-line px-5 text-sm transition-colors hover:border-fg aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-bg"
           >
             {f.label}
             <span className="ml-2 text-xs opacity-70">
@@ -49,7 +49,7 @@ export function ShopGrid({ items, dict, locale }: { items: ShopItem[]; dict: Dic
                   sizes="(min-width: 1024px) 25vw, 50vw"
                   className={`object-cover transition-transform duration-700 group-hover:scale-105 ${item.stock <= 0 ? "opacity-50" : ""}`}
                 />
-                <span className="absolute top-0 left-0 bg-accent px-2 py-1 text-[0.7rem] font-bold text-accent-fg">
+                <span className="font-accent absolute top-0 left-0 bg-accent px-2 py-1 text-[0.7rem] text-accent-fg">
                   {item.category === "books" ? dict.shop.books : dict.shop.posters}
                 </span>
               </div>

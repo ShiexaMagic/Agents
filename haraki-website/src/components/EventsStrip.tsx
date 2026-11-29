@@ -11,9 +11,9 @@ export function EventsStrip({ events, locale, title }: { events: VenueEvent[]; l
         <h2 id="venue-events" className="eyebrow mb-6">
           {title}
         </h2>
-        <ul className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid pt-px pl-px sm:grid-cols-2 lg:grid-cols-3">
           {events.map((e) => (
-            <li key={e.id} className="bg-bg p-5 sm:p-6">
+            <li key={e.id} className="-mt-px -ml-px border border-line p-5 sm:p-6">
               <p className="font-display text-xl font-bold">{e.title[locale]}</p>
               {e.text && <p className="mt-1 text-sm text-muted">{e.text[locale]}</p>}
             </li>
