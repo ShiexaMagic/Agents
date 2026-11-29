@@ -2934,7 +2934,7 @@
           "name": "customer_name",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "customer_phone": {
           "name": "customer_phone",
@@ -2993,6 +2993,12 @@
         },
         "staff_notes": {
           "name": "staff_notes",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "buyer": {
+          "name": "buyer",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -6222,6 +6228,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "af4b83fd-de9b-4bb0-a4a8-e1656539edc4",
+  "id": "2b5f2b5e-6bd4-4bf1-9d6a-ae3ce4f35f46",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

@@ -1,7 +1,5 @@
-import { products } from "@/content/products";
-import { shopSettings } from "@/content/shop";
-import type { Product } from "@/content/types";
 import type { Locale } from "@/i18n/config";
+import type { Product } from "@/lib/cms-types";
 
 /** Small, locale-resolved product shape that is safe & cheap to pass to client components. */
 export type ShopItem = {
@@ -16,7 +14,8 @@ export type ShopItem = {
   image: { src: string; alt: string };
 };
 
-export function toShopItem(p: Product, locale: Locale): ShopItem {
+export function toShopItem(p: Product, locale: Locale, maxPerItem = 10): ShopItem {
+  const first = p.images[0];
   return {
     slug: p.slug,
     category: p.category,
@@ -25,13 +24,9 @@ export function toShopItem(p: Product, locale: Locale): ShopItem {
     format: p.format[locale],
     price: p.price,
     stock: p.stock,
-    maxQuantity: Math.max(0, Math.min(p.stock, shopSettings.maxQuantityPerItem)),
-    image: { src: p.images[0].src, alt: p.images[0].alt[locale] },
+    maxQuantity: Math.max(0, Math.min(p.stock, maxPerItem)),
+    image: { src: first?.src ?? "/og-image.png", alt: first?.alt[locale] ?? p.title[locale] },
   };
-}
-
-export function getShopItems(locale: Locale) {
-  return products.map((p) => toShopItem(p, locale));
 }
 
 export function formatGel(amount: number) {

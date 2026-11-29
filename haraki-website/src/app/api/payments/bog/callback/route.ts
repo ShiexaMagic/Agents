@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { getOrderStore } from "@/lib/orders";
-import { applyPaymentStatus } from "@/lib/payments";
+import { applyBogStatus, getOrderByReference } from "@/lib/orders";
 import { verifyBogSignature } from "@/lib/payments/bog-signature";
+import { revalidateSite } from "@/payload/shared";
 
 /**
  * POST /api/payments/bog/callback — Bank of Georgia payment status webhook.
@@ -32,18 +32,17 @@ export async function POST(request: Request) {
   const statusKey = data?.order_status?.key;
   if (!reference || !statusKey) return NextResponse.json({ ok: false }, { status: 400 });
 
-  const store = getOrderStore();
-  const existing = await store.get(reference);
-  if (!existing) {
+  if (!(await getOrderByReference(reference))) {
     console.warn("[bog-callback] unknown order", reference);
     return NextResponse.json({ ok: true }); // acknowledge so the bank stops retrying
   }
-  if (existing.payment?.providerOrderId && data.id && existing.payment.providerOrderId !== data.id) {
-    console.warn("[bog-callback] provider id mismatch for", reference);
+  try {
+    const updated = await applyBogStatus(reference, statusKey, "callback", data.id);
+    console.log(`[bog-callback] ${reference}: ${statusKey} → ${updated?.paymentStatus}`);
+    await revalidateSite();
+  } catch (err) {
+    console.warn("[bog-callback]", reference, err);
     return NextResponse.json({ ok: false }, { status: 400 });
   }
-
-  const updated = await store.update(reference, (o) => applyPaymentStatus(o, statusKey, "callback"));
-  console.log(`[bog-callback] ${reference}: ${statusKey} → ${updated?.status}`);
   return NextResponse.json({ ok: true });
 }

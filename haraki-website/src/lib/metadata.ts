@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { defaultLocale, locales, localeTags, type Locale } from "@/i18n/config";
-import { site } from "@/content/site";
+import { getSeo } from "@/lib/cms";
 
 type Args = {
   locale: Locale;
@@ -13,21 +13,23 @@ type Args = {
   absoluteTitle?: boolean;
 };
 
-export function buildMetadata({ locale, path, title, description, image, absoluteTitle }: Args): Metadata {
+export async function buildMetadata({ locale, path, title, description, image, absoluteTitle }: Args): Promise<Metadata> {
+  const seo = await getSeo();
+  const siteName = seo.siteName[locale];
   const languages: Record<string, string> = {};
   for (const l of locales) languages[localeTags[l].html] = `/${l}${path}`;
   languages["x-default"] = `/${defaultLocale}${path}`;
 
   // SVG placeholders are not supported by social networks, fall back to the default OG image.
-  const ogImage = image && !image.src.endsWith(".svg") ? image : { src: "/og-image.png", alt: site.fullName[locale] };
+  const ogImage = image && !image.src.endsWith(".svg") ? image : { src: seo.ogImage ?? "/og-image.png", alt: siteName };
 
   return {
     title: absoluteTitle ? { absolute: title } : title,
-    description,
+    description: description || seo.siteDescription[locale],
     alternates: { canonical: `/${locale}${path}`, languages },
     openGraph: {
       type: "website",
-      siteName: site.fullName[locale],
+      siteName,
       title,
       description,
       url: `/${locale}${path}`,

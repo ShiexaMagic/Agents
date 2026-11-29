@@ -1,19 +1,33 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { contact, site } from "@/content/site";
+import type { Localized, SiteSettings } from "@/lib/cms-types";
 import { Logo } from "./Logo";
 import { socialIcons } from "./Icons";
 import type { NavItem } from "./Header";
 
-export function Footer({ locale, dict, items }: { locale: Locale; dict: Dictionary; items: NavItem[] }) {
+export function Footer({
+  locale,
+  dict,
+  items,
+  contact,
+  siteName,
+  tagline,
+}: {
+  locale: Locale;
+  dict: Dictionary;
+  items: NavItem[];
+  contact: SiteSettings;
+  siteName: Localized;
+  tagline: Localized;
+}) {
   const year = new Date().getFullYear();
   return (
     <footer className="theme-paper border-t border-line">
       <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-[auto_1fr_1fr_1fr] lg:px-8">
         <div className="flex items-start gap-5">
-          <Logo className="h-36" label={site.fullName[locale]} />
-          <p className="max-w-[12rem] pt-2 text-sm text-muted md:hidden">{site.tagline[locale]}</p>
+          <Logo className="h-36" label={siteName[locale]} />
+          <p className="max-w-[12rem] pt-2 text-sm text-muted md:hidden">{tagline[locale]}</p>
         </div>
 
         <div>
@@ -52,7 +66,7 @@ export function Footer({ locale, dict, items }: { locale: Locale; dict: Dictiona
             {contact.boxOffice.map((row) => (
               <div key={row.days.en} className="flex justify-between gap-4">
                 <dt className="text-muted">{row.days[locale]}</dt>
-                <dd className="whitespace-nowrap">{typeof row.hours === "string" ? row.hours : row.hours[locale]}</dd>
+                <dd className="whitespace-nowrap">{row.hours[locale]}</dd>
               </div>
             ))}
           </dl>
@@ -78,7 +92,7 @@ export function Footer({ locale, dict, items }: { locale: Locale; dict: Dictiona
       </div>
       <div className="border-t border-line">
         <p className="mx-auto max-w-6xl px-4 py-6 text-xs text-muted sm:px-6 lg:px-8">
-          © {year} {site.fullName[locale]}. {dict.footer.rights}
+          © {year} {siteName[locale]}. {dict.footer.rights}
         </p>
       </div>
     </footer>

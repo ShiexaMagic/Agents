@@ -2,61 +2,76 @@
 
 Bilingual (Georgian / English) website for **Theatre Company Haraki** (ჰარაკი), Tbilisi:
 repertoire, theatre school with enrollment form, about & team, gallery, contact, and an online
-shop for books and posters with Bank of Georgia card payments.
+shop for books and posters with Bank of Georgia card payments — with an easy **Georgian admin
+panel** (Payload CMS) where the theatre edits everything itself.
 
-Built with Next.js 16 (App Router), TypeScript and Tailwind CSS 4. Package manager: npm.
+Stack: Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · **Payload CMS 3.94** (inside the same
+app, admin at `/admin`) · PostgreSQL · Vercel Blob for photos in production. Package manager: npm.
 
-## Run it
+> The theatre's step-by-step guide for the admin panel is in **[OWNERS-GUIDE.md](./OWNERS-GUIDE.md)**
+> (Georgian, with English below).
+
+## Run it locally
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000  → redirects to /ka
-npm run build        # production build
-npm run start        # serve the production build
-npm run lint         # ESLint
-npm test             # unit test for the Bank of Georgia signature check (Node ≥ 22.18)
+cp .env.example .env.local        # set DATABASE_URI, PAYLOAD_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+npm run migrate                   # create the database tables (committed migrations)
+npm run seed                      # import the current content + create the first admin
+npm run dev                       # http://localhost:3000  → /ka ;  admin: http://localhost:3000/admin
 ```
 
-Copy `.env.example` to `.env.local` to configure the site URL, email and payments. None of the
-variables are needed to build or run the site.
+You need a PostgreSQL database. Locally e.g. `sudo apt install postgresql` (or Docker:
+`docker run -e POSTGRES_PASSWORD=haraki -p 5432:5432 postgres:16`), then create a database and put
+its URL in `DATABASE_URI`.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` / `build` / `start` | Next.js development server / production build / serve the build |
+| `npm run lint` · `npm test` | ESLint · unit test of the Bank of Georgia signature check |
+| `npm run migrate` | apply pending database migrations (`src/migrations`) |
+| `npm run migrate:create <name>` | create a new migration after changing collections/fields |
+| `npm run seed` | fill an empty database with the current content (idempotent) |
+| `npm run create-admin` | create an admin user from `ADMIN_EMAIL` / `ADMIN_PASSWORD` |
+| `npm run generate:types` / `generate:importmap` | regenerate `src/payload-types.ts` / the admin import map |
+| `npm run ci` | `payload migrate && next build` — the build command for Vercel |
+
+**The production build reads content from the database**, so `DATABASE_URI` must be reachable
+during `npm run build` (on Vercel the same env vars are available at build time).
 
 ## Where things live
 
-| What | File |
-| --- | --- |
-| Repertoire & archive (dates, credits, ticket links) | `src/content/performances.ts` |
-| Other events at the venue ("Also at Haraki") | `src/content/events.ts` |
-| School courses | `src/content/courses.ts` |
-| Founders, actors, guest directors, teachers | `src/content/team.ts` |
-| Gallery photos & YouTube videos | `src/content/gallery.ts` |
-| Shop products (books, posters) | `src/content/products.ts` |
-| Shop settings: delivery fee, bank details, pickup text | `src/content/shop.ts` |
-| Address, phone, email, hours, social links, map pin, ticket link | `src/content/site.ts` |
-| Page headings, intros, SEO titles/descriptions | `src/content/pages.ts` |
-| UI strings (menu, buttons, form labels, errors) | `src/i18n/dictionaries/ka.ts`, `en.ts` |
-| Colors (theme tokens) | top of `src/app/globals.css` |
-| Fonts | `src/fonts/` + `src/app/[lang]/layout.tsx` |
-| Logo | `public/logo.svg` |
-| Images | `public/images/**` |
+Content is edited in the admin, not in code:
 
-Every text has a `ka` and an `en` version side by side — edit both. Items still marked
-**PLACEHOLDER** (school courses, shop products, photos, phone number, opening hours) must be
-replaced before launch; when done, set `showPlaceholderNotice: false` in `src/content/site.ts`
-to remove the "preview version" bar. Georgian spellings of some names were transliterated from
-Latin and are marked `// verify` in the content files.
+| What | Admin section | Code |
+| --- | --- | --- |
+| Performances (repertoire/archive, dates, credits, tickets) | საიტის კონტენტი → სპექტაკლები | `src/payload/collections/Performances.ts` |
+| Other events strip, team, courses, gallery photos/videos, images | საიტის კონტენტი | `src/payload/collections/*` |
+| Home, About and School page texts | საიტის კონტენტი → … გვერდი | `src/payload/globals/Pages.ts` |
+| Products / Orders | მაღაზია | `Products.ts`, `Orders.ts` |
+| Enrollment requests, contact messages | შემოსული განაცხადები | `Inbox.ts` |
+| Contact, hours, socials, map, tickets link, notice bar, delivery fee, bank details | პარამეტრები → საიტის პარამეტრები | `globals/SiteSettings.ts` |
+| Site name, SEO, other page titles/intros, share image | პარამეტრები → SEO | `globals/Pages.ts` (`Seo`) |
+| Admin users (admin / editor) | პარამეტრები → მომხმარებლები | `collections/Users.ts` |
 
-### Performances
-- `status: "repertoire"` or `"archive"`.
-- Exact dates are optional. Without `dates` the site shows "In repertoire · dates on biletebi.ge"
-  and the **Buy tickets** button opens the production's biletebi.ge page (`ticketUrl`).
-  Add `dates: ["2027-01-15T19:00:00+04:00"]` to list exact upcoming dates; past dates are hidden
-  automatically (pages re-render hourly).
-- Leave out any field you don't know (duration, price, age rating…) — nothing is shown for it.
+Code-only parts: UI strings (menu, buttons, form errors) in `src/i18n/dictionaries/{ka,en}.ts`,
+colors in `src/app/globals.css`, fonts in `src/fonts/`, logo in `public/logo.svg`.
 
-### Photos
-Put real files (JPG/WebP/PNG) in `public/images/...` and update the `src` paths and the
-`width`/`height` in the content files. They are optimized automatically by `next/image`.
-The current monochrome placeholders can be regenerated with `npm run placeholders`.
+- **Data access for the website:** `src/lib/cms.ts` (Payload Local API, no HTTP round-trip). Every
+  text is fetched in both languages; English falls back to Georgian when empty.
+- **Instant updates:** every content collection/global has `afterChange`/`afterDelete` hooks
+  (`src/payload/shared.ts → revalidateSite`) that revalidate all pages in both languages plus the
+  sitemap, so edits appear on the next page load without a rebuild. New performances/products get
+  their pages on demand.
+- **Seed data:** the original content files live in `src/seed/data/` and placeholder images in
+  `src/seed/images/` (`npm run placeholders` regenerates them). They are only used by `npm run seed`.
+- **Admin UI:** Georgian is the default admin language (custom translation in
+  `src/payload/i18n/ka.ts`; rare developer-only strings fall back to English). Branding, the
+  quick-actions dashboard and the "N new" banners are in `src/payload/components/` and
+  `src/app/(payload)/custom.css`. Payload's REST API is served at `/cms-api` (our own `/api/orders`
+  and `/api/payments` routes stay separate).
+- **Roles:** *admin* — everything; *editor* — all content and inbox, cannot manage users or delete
+  orders/requests. Order prices and items can never be edited (field-level access).
 
 ### Logo & icons
 `public/logo.svg` is the official brush-stroke mark (single path, transparent background). It is
@@ -80,31 +95,31 @@ The brand is strictly monochrome. All colors are CSS variables at the top of
 The custom faces have a single weight each; `font-synthesis: none` prevents fake bold.
 LGV Anastasia is limited (via `unicode-range`) to Georgian, digits and ₾ so Latin text uses Oswald.
 
-## Forms (enrollment, contact) and order emails
+## Forms, inbox and email
 
 Forms validate in the browser and again on the server (`src/lib/validation.ts`, server actions in
-`src/lib/actions.ts`). Submissions and shop orders are currently **only logged on the server**.
+`src/lib/actions.ts`). Enrollment requests and contact messages are saved in the admin
+(შემოსული განაცხადები) with a "handled" checkbox; orders in მაღაზია → შეკვეთები.
 
-**TODO — wire email:** implement `sendNotification()` in `src/lib/notify.ts`. The file contains a
-ready-to-paste Resend example: `npm install resend`, then set `RESEND_API_KEY`,
-`CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL` (a sender on a domain verified in Resend).
+**Email notifications** are optional: set `RESEND_API_KEY` (plus `EMAIL_FROM_ADDRESS` on a domain
+verified in Resend) and the theatre gets an email for each new order, enrollment and message —
+sent to *Site settings → Notification email*. Without the key nothing is emailed and nothing fails
+(`src/lib/notify.ts`). The same adapter also powers admin "forgot password" emails.
 
 ## Shop
 
-- Cart is stored in the visitor's browser (`localStorage`); only product ids and quantities are kept.
-- `POST /api/orders` re-validates the customer data and **recomputes all prices from
-  `src/content/products.ts`** — prices sent by the browser are ignored. Stock is checked against
-  the `stock` field (stock is not decremented automatically — update it by hand or connect an
-  inventory/database later).
-- Payment methods: pay on pickup/to the courier, bank transfer (details in `src/content/shop.ts`),
-  and Bank of Georgia card payment (only offered when configured). The abstraction lives in
-  `src/lib/payments/index.ts`; adding another gateway (e.g. TBC Pay) means adding a method there.
-
-### Orders storage — important for production
-`src/lib/orders.ts` defines a small `OrderStore` interface. The bundled implementation writes a
-JSON file (`.data/orders.json`), which is fine locally but **does not work on Vercel** (read-only,
-non-shared filesystem). Before taking real orders, implement `OrderStore` with a database
-(Vercel Postgres/Neon, Supabase or Upstash Redis) and return it from `getOrderStore()`.
+- Cart lives in the visitor's browser (`localStorage`); only product slugs and quantities are kept.
+- `POST /api/orders` re-validates everything, **recomputes prices from the Products collection**
+  (browser prices are ignored), checks stock and creates the Order through the Local API
+  (the public CMS API cannot create or read orders).
+- **Stock policy:** cash / bank-transfer orders reserve stock immediately; card orders take stock
+  when the bank confirms payment (callback or receipt check, guarded so it happens once);
+  setting an order to *Cancelled* in the admin puts the items back.
+- Payment methods: pay on pickup/to the courier, bank transfer (details in Site settings → Shop),
+  and Bank of Georgia card payment (only offered when configured). Abstraction:
+  `src/lib/payments/index.ts`; adding e.g. TBC Pay means adding a method there.
+- Order workflow in the admin: *New → Paid → Ready for pickup / Shipped → Completed* (or
+  *Cancelled*), plus a separate payment status.
 
 ### Bank of Georgia card payments
 Implemented against the BOG Payments API (iPay is deprecated) in `src/lib/payments/bog.ts`:
@@ -135,18 +150,34 @@ Per-page titles/descriptions in both languages, canonical + `hreflang` alternate
 `x-default`), Open Graph/Twitter cards, `sitemap.xml`, `robots.txt`, and schema.org data for
 performances (when dates exist) and products. Set `SITE_URL` to the real domain.
 
-## Deployment (Vercel recommended)
+## Deployment (Vercel + Neon Postgres + Vercel Blob)
 
-1. Push the repository to GitHub and import it in Vercel (framework preset: Next.js; root
-   directory `haraki-website` if it lives in a monorepo).
-2. Add the environment variables from `.env.example`.
-3. Connect the domain and set `SITE_URL`/`NEXT_PUBLIC_SITE_URL` to it.
-4. Before enabling the shop for real orders, replace the JSON order store with a database (see above).
+1. **Database:** create a Postgres database (Neon via Vercel Marketplace, Supabase or Vercel
+   Postgres). Copy the pooled connection string → `DATABASE_URI`.
+2. **Photos:** in Vercel → Storage, create a **Blob** store and connect it to the project
+   (adds `BLOB_READ_WRITE_TOKEN`).
+3. **Import the repo in Vercel** (framework: Next.js; root directory `haraki-website` if it is in a
+   monorepo). Set **Build command: `npm run ci`** (runs migrations, then builds).
+4. **Environment variables** (Production + Preview): `DATABASE_URI`, `PAYLOAD_SECRET`
+   (`openssl rand -hex 32`), `SITE_URL` and `NEXT_PUBLIC_SITE_URL` (`https://your-domain`),
+   `BLOB_READ_WRITE_TOKEN`; optional `RESEND_API_KEY`, `EMAIL_FROM_ADDRESS`, BOG variables.
+5. **First deploy, then fill the database once** from your computer with the production
+   `DATABASE_URI`, `BLOB_READ_WRITE_TOKEN`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env.local`:
+   `npm run migrate && npm run seed` (or only `npm run create-admin` if you start empty).
+   Then redeploy (or edit anything in the admin) so the pages pick up the content.
+6. Log in at `https://your-domain/admin`, change the admin password, add the theatre's users
+   (პარამეტრები → მომხმარებლები), replace PLACEHOLDER content and turn off the notice bar.
+7. Connect the domain; set up BOG payments (above) when the merchant account is ready.
+
+Schema changes: edit the collection config → `npm run migrate:create <name>` → commit the new file
+in `src/migrations/` → the next deploy applies it (`npm run ci`). The database is never "pushed"
+automatically (`push: false`).
 
 ## Architecture notes
 
-- Locale routing: every page lives under `src/app/[lang]/`; `src/proxy.ts` redirects URLs
-  without a locale (including `/`) to `/ka/...`.
-- Pages are statically generated; date-driven pages re-render hourly (ISR). Checkout and order
-  result pages are rendered per request. Next.js Cache Components is intentionally not enabled.
+- Locale routing: public pages live under `src/app/[lang]/`; `src/proxy.ts` redirects URLs
+  without a locale (including `/`) to `/ka/...` and skips `/admin`, `/cms-api` and `/api`.
+- Payload runs in the `(payload)` route group with its own root layout.
+- Pages are statically generated and revalidated on content changes (plus hourly, so past show
+  dates drop off). Checkout and order result pages render per request.
 - Animations respect `prefers-reduced-motion`. Menu, lightbox and forms are keyboard accessible.

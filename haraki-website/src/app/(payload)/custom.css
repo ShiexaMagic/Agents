@@ -107,7 +107,7 @@ html[data-theme="dark"] {
 }
 
 .haraki-newcount {
-  margin: 0 0 1rem;
+  margin: 1.5rem var(--gutter-h, 3rem) 0;
   padding: 0.6rem 1rem;
   border: 1px solid var(--theme-elevation-150);
   font-weight: 600;

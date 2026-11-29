@@ -1,56 +1,14 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import path from "node:path";
-import type { Locale } from "@/i18n/config";
-import type { DeliveryMethod, PaymentMethod } from "./shop/checkout-validation";
-import type { PricedOrder } from "./shop/pricing";
+import type { Order } from "@/payload-types";
+import { getPayloadClient } from "./cms";
+import { decrementStock } from "./shop/stock";
 
 /**
- * ORDER STORAGE
- * -------------
- * A deliberately small, swappable interface. The default implementation stores orders in a
- * JSON file (./.data/orders.json, configurable with ORDERS_DATA_DIR) — fine for local
- * development and a single self-hosted server.
- *
- * TODO(production): Vercel (and most serverless hosts) have a READ-ONLY, non-shared filesystem,
- * so orders written there are lost. Before taking real orders, implement `OrderStore` with a
- * real database — e.g. Vercel Postgres / Neon, Supabase, or Upstash Redis — and return it
- * from `getOrderStore()` below. Nothing else in the app needs to change.
+ * ORDERS — stored in the Payload "orders" collection (Postgres). Staff see and process them in
+ * the admin (Shop → Orders). Created only by the checkout API through the Local API.
  */
-
-export type OrderStatus =
-  | "new" // offline payment (cash / bank transfer): waiting to be processed by staff
-  | "pending_payment" // card payment started, waiting for the bank
-  | "paid"
-  | "payment_failed"
-  | "refunded"
-  | "cancelled";
-
-export type Order = PricedOrder & {
-  reference: string;
-  createdAt: string;
-  updatedAt: string;
-  locale: Locale;
-  status: OrderStatus;
-  paymentMethod: PaymentMethod;
-  customer: { name: string; phone: string; email: string };
-  delivery: { method: DeliveryMethod; address?: string; district?: string };
-  notes?: string;
-  payment?: {
-    provider: "bog";
-    providerOrderId?: string;
-    providerStatus?: string;
-    history: { at: string; status: string; source: "create" | "callback" | "receipt" }[];
-  };
-};
-
-export interface OrderStore {
-  create(order: Order): Promise<void>;
-  get(reference: string): Promise<Order | null>;
-  /** Atomically read-modify-write one order. Return null from `fn` to leave it unchanged. */
-  update(reference: string, fn: (order: Order) => Order | null): Promise<Order | null>;
-}
+export type { Order };
 
 export function newOrderReference(date = new Date()) {
   const ymd = date.toISOString().slice(2, 10).replace(/-/g, "");
@@ -58,72 +16,74 @@ export function newOrderReference(date = new Date()) {
   return `HRK-${ymd}-${rand}`;
 }
 
-class JsonFileOrderStore implements OrderStore {
-  private file: string;
-  /** Serialises writes inside this process. */
-  private queue: Promise<unknown> = Promise.resolve();
+export async function getOrderByReference(reference: string): Promise<Order | null> {
+  const payload = await getPayloadClient();
+  const res = await payload.find({ collection: "orders", where: { reference: { equals: reference } }, limit: 1, depth: 0 });
+  return res.docs[0] ?? null;
+}
 
-  constructor(dir: string) {
-    this.file = path.join(dir, "orders.json");
-  }
+/**
+ * Takes the ordered items out of stock exactly once per order (guarded by the `stockDecremented`
+ * flag, so a bank callback and a receipt check running at the same time cannot double-count).
+ */
+export async function takeStockOnce(order: Order) {
+  const payload = await getPayloadClient();
+  const claimed = await payload.update({
+    collection: "orders",
+    where: { and: [{ id: { equals: order.id } }, { stockDecremented: { not_equals: true } }] },
+    data: { stockDecremented: true },
+    depth: 0,
+  });
+  if (claimed.docs.length !== 1) return false;
+  await decrementStock(payload, order.items ?? []);
+  return true;
+}
 
-  private async readAll(): Promise<Record<string, Order>> {
-    try {
-      return JSON.parse(await readFile(this.file, "utf8"));
-    } catch (err) {
-      if ((err as NodeJS.ErrnoException).code === "ENOENT") return {};
-      throw err;
-    }
-  }
+type BogKey = string;
 
-  private async writeAll(data: Record<string, Order>) {
-    await mkdir(path.dirname(this.file), { recursive: true });
-    const tmp = `${this.file}.${process.pid}.tmp`;
-    await writeFile(tmp, JSON.stringify(data, null, 2), "utf8");
-    await rename(tmp, this.file);
-  }
-
-  private exclusive<T>(fn: () => Promise<T>): Promise<T> {
-    const run = this.queue.then(fn, fn);
-    this.queue = run.catch(() => undefined);
-    return run;
-  }
-
-  create(order: Order) {
-    return this.exclusive(async () => {
-      const all = await this.readAll();
-      if (all[order.reference]) throw new Error(`Order ${order.reference} already exists`);
-      all[order.reference] = order;
-      await this.writeAll(all);
-    });
-  }
-
-  async get(reference: string) {
-    const all = await this.readAll();
-    return all[reference] ?? null;
-  }
-
-  update(reference: string, fn: (order: Order) => Order | null) {
-    return this.exclusive(async () => {
-      const all = await this.readAll();
-      const current = all[reference];
-      if (!current) return null;
-      const next = fn(structuredClone(current));
-      if (!next) return current;
-      all[reference] = { ...next, updatedAt: new Date().toISOString() };
-      await this.writeAll(all);
-      return all[reference];
-    });
+/** BOG order_status.key → our payment & order status. Unknown/in-progress values keep the order pending. */
+export function mapBogStatus(key: BogKey): { paymentStatus: Order["paymentStatus"]; status?: Order["status"] } {
+  switch (key) {
+    case "completed":
+      return { paymentStatus: "paid", status: "paid" };
+    case "rejected":
+      return { paymentStatus: "failed", status: "cancelled" };
+    case "refunded":
+    case "refunded_partially":
+      return { paymentStatus: "refunded" };
+    default:
+      // "created", "processing", "blocked" (pre-authorised) …
+      return { paymentStatus: "pending" };
   }
 }
 
-let store: OrderStore | null = null;
+/**
+ * Applies a status reported by the bank (callback or receipt check). Idempotent: repeating the same
+ * status is a no-op, and a final state (paid/refunded) is never downgraded by a late message.
+ */
+export async function applyBogStatus(reference: string, key: BogKey, source: "callback" | "receipt", bogOrderId?: string) {
+  const order = await getOrderByReference(reference);
+  if (!order || order.paymentMethod !== "card_bog") return null;
+  if (bogOrderId && order.bog?.orderId && order.bog.orderId !== bogOrderId) throw new Error("BOG order id mismatch");
 
-export function getOrderStore(): OrderStore {
-  // TODO(production): return new PostgresOrderStore(...) / SupabaseOrderStore(...) here.
-  const dir = process.env.ORDERS_DATA_DIR
-    ? path.resolve(/* turbopackIgnore: true */ process.env.ORDERS_DATA_DIR)
-    : path.join(process.cwd(), ".data");
-  store ??= new JsonFileOrderStore(dir);
-  return store;
+  const next = mapBogStatus(key);
+  const current = order.paymentStatus;
+  const unchanged = order.bog?.status === key;
+  const final = current === "refunded" || (current === "paid" && next.paymentStatus !== "refunded");
+  if (unchanged || final) return order;
+
+  const payload = await getPayloadClient();
+  const history = Array.isArray(order.bog?.history) ? order.bog.history : [];
+  const updated = await payload.update({
+    collection: "orders",
+    id: order.id,
+    data: {
+      paymentStatus: next.paymentStatus,
+      ...(next.status && order.status === "new" ? { status: next.status } : {}),
+      bog: { ...order.bog, status: key, history: [...history, { at: new Date().toISOString(), status: key, source }] },
+    },
+    depth: 0,
+  });
+  if (next.paymentStatus === "paid") await takeStockOnce(updated);
+  return updated;
 }

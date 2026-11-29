@@ -6,19 +6,18 @@ import { ArrowIcon } from "@/components/Icons";
 import { PerformanceCard } from "@/components/PerformanceCard";
 import { Reveal } from "@/components/Reveal";
 import { Container, PageHeader, SectionHeading } from "@/components/Section";
-import { venueEvents } from "@/content/events";
-import { performancesPage } from "@/content/pages";
-import { site } from "@/content/site";
+import { getEvents, getPerformances, getSeo, getSiteSettings, pageTexts } from "@/lib/cms";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildMetadata } from "@/lib/metadata";
-import { getArchive, getRepertoire } from "@/lib/performances";
+import { archiveOf, repertoireOf } from "@/lib/performances";
 
 export const revalidate = 3600;
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/performances">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
+  const performancesPage = pageTexts((await getSeo()).performances);
   return buildMetadata({
     locale: lang,
     path: "/performances",
@@ -31,8 +30,10 @@ export default async function PerformancesPage({ params }: PageProps<"/[lang]/pe
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = getDictionary(lang);
-  const repertoire = getRepertoire();
-  const archive = getArchive();
+  const [all, venueEvents, site, seo] = await Promise.all([getPerformances(), getEvents(), getSiteSettings(), getSeo()]);
+  const performancesPage = pageTexts(seo.performances);
+  const repertoire = repertoireOf(all);
+  const archive = archiveOf(all);
 
   return (
     <>

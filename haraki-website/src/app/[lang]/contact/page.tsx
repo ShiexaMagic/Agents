@@ -3,8 +3,7 @@ import { notFound } from "next/navigation";
 import { ContactForm } from "@/components/ContactForm";
 import { socialIcons } from "@/components/Icons";
 import { Container, PageHeader, SectionHeading } from "@/components/Section";
-import { contactPage } from "@/content/pages";
-import { contact, site } from "@/content/site";
+import { getSeo, getSiteSettings, pageTexts } from "@/lib/cms";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildMetadata } from "@/lib/metadata";
@@ -12,6 +11,7 @@ import { buildMetadata } from "@/lib/metadata";
 export async function generateMetadata({ params }: PageProps<"/[lang]/contact">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
+  const contactPage = pageTexts((await getSeo()).contact);
   return buildMetadata({ locale: lang, path: "/contact", title: contactPage.meta.title[lang], description: contactPage.meta.description[lang] });
 }
 
@@ -19,6 +19,8 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = getDictionary(lang);
+  const [contact, seo] = await Promise.all([getSiteSettings(), getSeo()]);
+  const contactPage = pageTexts(seo.contact);
   const { lat, lng, zoom } = contact.map;
   const d = 0.004; // map viewport size around the pin
   const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - d}%2C${lat - d / 2}%2C${lng + d}%2C${lat + d / 2}&layer=mapnik&marker=${lat}%2C${lng}`;
@@ -28,7 +30,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
     <>
       <PageHeader eyebrow={dict.nav.contact} title={contactPage.meta.title[lang]} intro={contactPage.intro[lang]} />
 
-      <section aria-label={site.fullName[lang]} className="py-16 sm:py-24">
+      <section aria-label={seo.siteName[lang]} className="py-16 sm:py-24">
         <Container className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
           <div className="space-y-10">
             <div>
@@ -59,7 +61,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
                   </div>
                 ))}
               </dl>
-              <p className="mt-3 text-sm text-muted">{contact.boxOfficeNote[lang]}</p>
+              {contact.boxOfficeNote && <p className="mt-3 text-sm text-muted">{contact.boxOfficeNote[lang]}</p>}
             </div>
             <div>
               <h2 className="eyebrow mb-3">{dict.contact.social}</h2>

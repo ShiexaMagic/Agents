@@ -91,19 +91,3 @@ export async function getBogReceipt(bogOrderId: string): Promise<{ statusKey: st
   const json = (await res.json()) as { order_status?: { key?: string }; external_order_id?: string };
   return json.order_status?.key ? { statusKey: json.order_status.key, externalOrderId: json.external_order_id } : null;
 }
-
-/** BOG order_status.key → our order status. Unknown/in-progress values keep the order pending. */
-export function mapBogStatus(key: string): "paid" | "payment_failed" | "refunded" | "pending_payment" {
-  switch (key) {
-    case "completed":
-      return "paid";
-    case "rejected":
-      return "payment_failed";
-    case "refunded":
-    case "refunded_partially":
-      return "refunded";
-    default:
-      // "created", "processing", "blocked" (pre-authorised) etc.
-      return "pending_payment";
-  }
-}

@@ -56,6 +56,7 @@ export const SiteSettings: GlobalConfig = {
               name: "social",
               type: "array",
               label: l("სოციალური ქსელები", "Social links"),
+              labels: { singular: l("ქსელი", "Network"), plural: l("ქსელები", "Networks") },
               fields: [
                 {
                   type: "row",

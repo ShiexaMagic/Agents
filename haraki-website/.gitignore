@@ -46,3 +46,6 @@ next-env.d.ts
 
 # Local order storage (dev only, see src/lib/orders.ts)
 /.data/
+
+# Uploaded media in local development (production uses Vercel Blob)
+/media/

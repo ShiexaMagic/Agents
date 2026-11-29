@@ -6,38 +6,41 @@ import { ArrowIcon } from "@/components/Icons";
 import { Container } from "@/components/Section";
 import { AddToCart } from "@/components/shop/AddToCart";
 import { StockBadge } from "@/components/shop/StockBadge";
-import { getProduct, products } from "@/content/products";
+import { getProductBySlug, getProducts, getSiteSettings } from "@/lib/cms";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildMetadata } from "@/lib/metadata";
 import { formatGel, toShopItem } from "@/lib/shop/catalog";
 import { siteUrl } from "@/lib/site-url";
 
-export const dynamicParams = false;
+// New products added in the admin render on first request (no rebuild needed).
+export const dynamicParams = true;
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const products = await getProducts();
   return locales.flatMap((lang) => products.map((p) => ({ lang, slug: p.slug })));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/shop/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
-  const p = getProduct(slug);
+  const p = await getProductBySlug(slug);
   if (!hasLocale(lang) || !p) return {};
   return buildMetadata({
     locale: lang,
     path: `/shop/${slug}`,
     title: p.title[lang],
-    description: p.description[lang][0],
-    image: { src: p.images[0].src, alt: p.images[0].alt[lang] },
+    description: p.description[lang][0] ?? p.title[lang],
+    image: p.images[0] ? { src: p.images[0].large, alt: p.images[0].alt[lang] } : undefined,
   });
 }
 
 export default async function ProductPage({ params }: PageProps<"/[lang]/shop/[slug]">) {
   const { lang, slug } = await params;
-  const p = getProduct(slug);
-  if (!hasLocale(lang) || !p) notFound();
+  const p = await getProductBySlug(slug);
+  if (!hasLocale(lang) || !p || !p.images.length) notFound();
   const dict = getDictionary(lang);
-  const item = toShopItem(p, lang);
+  const settings = await getSiteSettings();
+  const item = toShopItem(p, lang, settings.shop.maxQuantityPerItem);
   const [main, ...rest] = p.images;
 
   const jsonLd = {
@@ -45,7 +48,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/shop/[s
     "@type": p.category === "books" ? "Book" : "Product",
     name: p.title[lang],
     description: p.description[lang].join(" "),
-    image: p.images.map((i) => `${siteUrl}${i.src}`),
+    image: p.images.map((i) => (i.large.startsWith("http") ? i.large : `${siteUrl}${i.large}`)),
     offers: {
       "@type": "Offer",
       priceCurrency: "GEL",
@@ -64,7 +67,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/shop/[s
       <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-16">
         <div className="space-y-3">
           <div className="relative aspect-[4/5] overflow-hidden border border-line bg-surface">
-            <Image src={main.src} alt={main.alt[lang]} fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+            <Image src={main.large} alt={main.alt[lang]} fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </div>
           {rest.length > 0 && (
             <ul className="grid grid-cols-3 gap-3">

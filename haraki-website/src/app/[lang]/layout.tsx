@@ -6,10 +6,10 @@ import "../globals.css";
 import { Footer } from "@/components/Footer";
 import { Header, type NavItem } from "@/components/Header";
 import { CartLink } from "@/components/shop/CartLink";
-import { site } from "@/content/site";
+import { getSeo, getSiteSettings } from "@/lib/cms";
 import { hasLocale, locales, localeTags, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { siteUrl } from "@/lib/site-url";
+import { BRAND, siteUrl } from "@/lib/site-url";
 
 /*
  * FONTS (see README → Fonts)
@@ -60,11 +60,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   const locale: Locale = hasLocale(lang) ? lang : "ka";
+  const seo = await getSeo();
   return {
     metadataBase: new URL(siteUrl),
-    title: { default: site.fullName[locale], template: `%s | ${site.name}` },
-    description: site.description[locale],
-    applicationName: site.fullName[locale],
+    title: { default: seo.siteName[locale], template: `%s | ${BRAND}` },
+    description: seo.siteDescription[locale],
+    applicationName: seo.siteName[locale],
     formatDetection: { telephone: false },
   };
 }
@@ -78,6 +79,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = getDictionary(lang);
+  const [settings, seo] = await Promise.all([getSiteSettings(), getSeo()]);
 
   const items: NavItem[] = [
     { href: `/${lang}`, label: dict.nav.home },
@@ -98,13 +100,13 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         >
           {dict.skipToContent}
         </a>
-        {site.showPlaceholderNotice && (
-          <p className="font-accent border-b border-line bg-surface px-4 py-1.5 text-center text-xs text-muted">{dict.placeholderNotice}</p>
+        {settings.showNotice && settings.noticeText?.[lang] && (
+          <p className="font-accent border-b border-line bg-surface px-4 py-1.5 text-center text-xs text-muted">{settings.noticeText[lang]}</p>
         )}
         <Header
           locale={lang}
-          brand={site.name}
-          brandSub={site.fullName[lang]}
+          brand={BRAND}
+          brandSub={seo.siteName[lang]}
           items={items}
           labels={dict.nav}
           switchLabels={{ ka: getDictionary("ka").nav.switchTo, en: getDictionary("en").nav.switchTo }}
@@ -113,7 +115,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
           {children}
         </main>
-        <Footer locale={lang} dict={dict} items={items} />
+        <Footer locale={lang} dict={dict} items={items} contact={settings} siteName={seo.siteName} tagline={seo.tagline} />
       </body>
     </html>
   );

@@ -33,6 +33,12 @@ export const ka: Dictionary = {
     free: "შესვლა უფასოა",
   },
   performances: {
+    textBy: "ავტორი / ტექსტი",
+    director: "რეჟისორი",
+    photos: "ფოტოები",
+    noIntermission: "ანტრაქტის გარეშე",
+    oneIntermission: "ერთი ანტრაქტით",
+    intermissions: "{n} ანტრაქტით",
     inRepertoire: "რეპერტუარშია",
     datesOnline: "თარიღები biletebi.ge-ზე",
     allTickets: "ყველა ბილეთი biletebi.ge-ზე",

@@ -38,7 +38,7 @@ export const Orders: CollectionConfig = {
   admin: {
     group: groups.shop,
     useAsTitle: "reference",
-    defaultColumns: ["reference", "status", "paymentStatus", "total", "customerName", "createdAt"],
+    defaultColumns: ["reference", "status", "paymentStatus", "total", "buyer", "createdAt"],
     listSearchableFields: ["reference", "customer.name", "customer.phone", "customer.email"],
     description: l(
       "საიტიდან შემოსული შეკვეთები. შეცვალეთ „სტატუსი“ შეკვეთის დამუშავებისას: ახალი → გადახდილი → მზადაა / გაგზავნილი → დასრულებული. ფასების შეცვლა შეუძლებელია.",
@@ -166,7 +166,7 @@ export const Orders: CollectionConfig = {
     },
     // ---- technical (sidebar) ----
     {
-      name: "customerName",
+      name: "buyer",
       type: "text",
       label: l("მყიდველი", "Customer"),
       admin: { hidden: true },

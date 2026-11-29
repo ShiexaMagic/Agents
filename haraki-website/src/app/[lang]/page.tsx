@@ -7,14 +7,12 @@ import { Logo } from "@/components/Logo";
 import { PerformanceCard } from "@/components/PerformanceCard";
 import { Reveal } from "@/components/Reveal";
 import { Container, SectionHeading } from "@/components/Section";
-import { courses } from "@/content/courses";
-import { home } from "@/content/pages";
-import { site } from "@/content/site";
+import { getCourses, getEvents, getHomePage, getPerformances, getSeo, getSiteSettings } from "@/lib/cms";
+import type { HomePage as HomeCms } from "@/lib/cms-types";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildMetadata } from "@/lib/metadata";
-import { getRepertoire } from "@/lib/performances";
-import { venueEvents } from "@/content/events";
+import { repertoireOf } from "@/lib/performances";
 import { EventsStrip } from "@/components/EventsStrip";
 
 // Re-check hourly so past shows drop off the home page automatically.
@@ -23,6 +21,7 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
+  const home = shape(await getHomePage());
   return buildMetadata({
     locale: lang,
     path: "",
@@ -32,11 +31,35 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
   });
 }
 
+/** Maps the "Home page" global from the admin to the structure used below. */
+function shape(cms: HomeCms) {
+  const s = cms.sections;
+  const b = cms.bottom;
+  return {
+    meta: cms.seo,
+    hero: cms.hero,
+    upcoming: { eyebrow: s.repertoireEyebrow, title: s.repertoireTitle },
+    quote: { text: s.principlesText, author: s.principlesLabel },
+    stats: s.stats,
+    school: { eyebrow: b.schoolEyebrow, title: b.schoolTitle, text: b.schoolText, cta: b.schoolCta },
+    cta: { title: b.ctaTitle, text: b.ctaText, primary: b.ctaPrimary, secondary: b.ctaSecondary },
+  };
+}
+
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = getDictionary(lang);
-  const upcoming = getRepertoire().slice(0, 3);
+  const [cms, performances, courses, venueEvents, site, seo] = await Promise.all([
+    getHomePage(),
+    getPerformances(),
+    getCourses(),
+    getEvents(),
+    getSiteSettings(),
+    getSeo(),
+  ]);
+  const home = shape(cms);
+  const upcoming = repertoireOf(performances).slice(0, 3);
 
   return (
     <>
@@ -63,7 +86,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </div>
           </div>
           <div className="order-1 flex justify-center lg:order-2 lg:justify-end">
-            <Logo label={site.fullName[lang]} className="animate-ink h-80 sm:h-[26rem] lg:h-[min(72dvh,40rem)]" />
+            <Logo label={seo.siteName[lang]} className="animate-ink h-80 sm:h-[26rem] lg:h-[min(72dvh,40rem)]" />
           </div>
         </Container>
       </section>

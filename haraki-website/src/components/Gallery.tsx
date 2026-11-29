@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronIcon, CloseIcon } from "./Icons";
 
-export type GalleryItem = { src: string; alt: string; caption: string; width: number; height: number };
+export type GalleryItem = { src: string; large: string; alt: string; caption: string; width: number; height: number };
 type Labels = { openImage: string; close: string; previous: string; next: string; imageOf: string };
 
 /**
@@ -112,8 +112,8 @@ export function Gallery({ items, labels }: { items: GalleryItem[]; labels: Label
             <figure className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-14 pb-6 sm:px-20">
               <div className="relative flex-1">
                 <Image
-                  key={current.src}
-                  src={current.src}
+                  key={current.large}
+                  src={current.large}
                   alt={current.alt}
                   fill
                   sizes="100vw"

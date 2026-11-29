@@ -426,7 +426,7 @@ export interface Order {
    * Only visible in the admin.
    */
   staffNotes?: string | null;
-  customerName?: string | null;
+  buyer?: string | null;
   locale?: ('ka' | 'en') | null;
   bog?: {
     orderId?: string | null;
@@ -857,7 +857,7 @@ export interface OrdersSelect<T extends boolean = true> {
   total?: T;
   customerNotes?: T;
   staffNotes?: T;
-  customerName?: T;
+  buyer?: T;
   locale?: T;
   bog?:
     | T

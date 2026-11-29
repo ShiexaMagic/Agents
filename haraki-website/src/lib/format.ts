@@ -23,10 +23,20 @@ export function formatPrice(price: number | [number, number], dict: Dictionary, 
   return from ? dict.common.fromPrice.replace("{price}", text) : text;
 }
 
-/** "2025-09-10" → "10 September 2025"; "2021" → "2021". */
-export function formatPremiere(value: string, locale: Locale) {
-  if (/^\d{4}$/.test(value)) return value;
-  return formatDateTime(`${value}T12:00:00+04:00`, locale).full;
+/** Premiere date → "10 September 2025" (or just "2021" when only the year should show). */
+export function formatPremiere(iso: string, locale: Locale, yearOnly = false) {
+  const d = new Date(iso);
+  if (yearOnly) return new Intl.DateTimeFormat(localeTags[locale].intl, { year: "numeric", timeZone: TZ }).format(d).replace(/\D/g, "");
+  return formatDateTime(iso, locale).full;
+}
+
+/** 0 → "no intermission", 1 → "one intermission", n → "n intermissions". */
+export function formatIntermissions(n: number, dict: Dictionary) {
+  if (n === 0) return dict.performances.noIntermission;
+  if (n === 1) return dict.performances.oneIntermission;
+  const words: Record<string, Record<number, string>> = { "with {n} intermissions": { 2: "two", 3: "three" }, "{n} ანტრაქტით": { 2: "ორი", 3: "სამი" } };
+  const tpl = dict.performances.intermissions;
+  return tpl.replace("{n}", words[tpl]?.[n] ?? String(n));
 }
 
 export function interpolate(template: string, values: Record<string, string | number>) {

@@ -4,9 +4,7 @@ import { CourseCard } from "@/components/CourseCard";
 import { EnrollmentForm } from "@/components/EnrollmentForm";
 import { Reveal } from "@/components/Reveal";
 import { Container, PageHeader, SectionHeading } from "@/components/Section";
-import { courses } from "@/content/courses";
-import { schoolPage } from "@/content/pages";
-import { contact } from "@/content/site";
+import { getCourses, getSchoolPage, getSiteSettings } from "@/lib/cms";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildMetadata } from "@/lib/metadata";
@@ -14,6 +12,8 @@ import { buildMetadata } from "@/lib/metadata";
 export async function generateMetadata({ params }: PageProps<"/[lang]/school">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
+  const cms = await getSchoolPage();
+  const schoolPage = { meta: cms.seo };
   return buildMetadata({ locale: lang, path: "/school", title: schoolPage.meta.title[lang], description: schoolPage.meta.description[lang] });
 }
 
@@ -21,6 +21,8 @@ export default async function SchoolPage({ params }: PageProps<"/[lang]/school">
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = getDictionary(lang);
+  const [cms, courses, contact] = await Promise.all([getSchoolPage(), getCourses(), getSiteSettings()]);
+  const schoolPage = { meta: cms.seo, intro: cms.intro };
 
   return (
     <>
@@ -54,7 +56,7 @@ export default async function SchoolPage({ params }: PageProps<"/[lang]/school">
           </div>
           <EnrollmentForm
             dict={dict}
-            courses={courses.map((c) => ({ slug: c.slug, name: c.name[lang], ageGroup: c.ageGroup[lang] }))}
+            courses={courses.filter((c) => c.enrollmentOpen).map((c) => ({ slug: c.slug, name: c.name[lang], ageGroup: c.ageGroup[lang] }))}
           />
         </Container>
       </section>

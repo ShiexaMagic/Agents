@@ -2,7 +2,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { resendAdapter } from "@payloadcms/email-resend";
-import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { en } from "@payloadcms/translations/languages/en";
 import { buildConfig } from "payload";
@@ -21,18 +20,23 @@ import { Users } from "./payload/collections/Users";
 import { AboutPage, HomePage, SchoolPage, Seo } from "./payload/globals/Pages";
 import { SiteSettings } from "./payload/globals/SiteSettings";
 import { ka } from "./payload/i18n/ka";
+import { lexicalEditorWithGeorgian } from "./payload/i18n/lexical-ka";
 import { migrations } from "./migrations";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
-if (!process.env.PAYLOAD_SECRET && process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build") {
-  console.warn("[payload] PAYLOAD_SECRET is not set — set it in the environment (see .env.example).");
+/** Never run a production server with a guessable secret. A fixed fallback is used only for local dev/builds. */
+function payloadSecret() {
+  if (process.env.PAYLOAD_SECRET) return process.env.PAYLOAD_SECRET;
+  const productionRuntime = process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build";
+  if (productionRuntime) throw new Error("PAYLOAD_SECRET is not set — see .env.example.");
+  return "dev-only-insecure-secret-change-me";
 }
 
 export default buildConfig({
   serverURL: siteUrl,
-  secret: process.env.PAYLOAD_SECRET || "dev-only-insecure-secret-change-me",
+  secret: payloadSecret(),
   routes: { admin: "/admin", api: "/cms-api", graphQL: "/graphql", graphQLPlayground: "/graphql-playground" },
   admin: {
     user: Users.slug,
@@ -48,6 +52,8 @@ export default buildConfig({
       beforeDashboard: ["@/payload/components/Dashboard#Dashboard"],
     },
     dateFormat: "dd.MM.yyyy HH:mm",
+    // No Gravatar requests (privacy, and they fail on restricted networks).
+    avatar: "default",
     timezones: {
       supportedTimezones: [{ label: "Tbilisi (GMT+4)", value: "Asia/Tbilisi" }],
       defaultTimezone: "Asia/Tbilisi",
@@ -68,7 +74,7 @@ export default buildConfig({
     supportedLanguages: { ka, en } as never,
     fallbackLanguage: "ka" as never,
   },
-  editor: lexicalEditor(),
+  editor: lexicalEditorWithGeorgian(),
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URI || "" },
     // Schema changes are applied ONLY through committed migrations (src/migrations), never "push".
@@ -81,7 +87,8 @@ export default buildConfig({
     // Production media storage. Without the token, files are stored on local disk (./media).
     vercelBlobStorage({
       enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
-      collections: { media: true },
+      // Files are public: serve them straight from the Blob CDN instead of through the CMS API.
+      collections: { media: { disablePayloadAccessControl: true } },
       token: process.env.BLOB_READ_WRITE_TOKEN || "",
     }),
   ],

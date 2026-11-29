@@ -31,6 +31,12 @@ export const en = {
     free: "Free entry",
   },
   performances: {
+    textBy: "Author / text",
+    director: "Director",
+    photos: "Photos",
+    noIntermission: "no intermission",
+    oneIntermission: "with one intermission",
+    intermissions: "with {n} intermissions",
     inRepertoire: "In repertoire",
     datesOnline: "Dates on biletebi.ge",
     allTickets: "All tickets on biletebi.ge",

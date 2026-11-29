@@ -1,25 +1,25 @@
 import "server-only";
+import { getPayloadClient, getSiteSettings } from "./cms";
 
 /**
- * Delivers a form submission to the theatre.
- *
- * TODO(email): wire a real email provider. Currently submissions are only LOGGED on the server.
- * Recommended: Resend (https://resend.com) — free tier is enough for a theatre website.
- *   1. npm install resend
- *   2. Set RESEND_API_KEY, CONTACT_TO_EMAIL and CONTACT_FROM_EMAIL (see .env.example)
- *   3. Replace the body of this function with:
- *
- *      import { Resend } from "resend";
- *      const resend = new Resend(process.env.RESEND_API_KEY);
- *      const { error } = await resend.emails.send({
- *        from: process.env.CONTACT_FROM_EMAIL!,
- *        to: process.env.CONTACT_TO_EMAIL!,
- *        replyTo: replyTo,
- *        subject,
- *        text: Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join("\n"),
- *      });
- *      if (error) throw new Error(error.message);
+ * Emails the theatre about a new order, enrollment request or contact message.
+ * Sending is only active when an email adapter is configured (RESEND_API_KEY, see payload.config.ts);
+ * otherwise nothing is sent — the submission is still saved in the admin "Inbox".
+ * Recipient: Site settings → "Notification email" (falls back to the public email).
  */
-export async function sendNotification(subject: string, fields: Record<string, string>, replyTo?: string) {
-  console.log(`[form] ${subject}`, { replyTo, ...fields, receivedAt: new Date().toISOString() });
+export async function sendNotification(subject: string, fields: Record<string, string | number | undefined>, replyTo?: string) {
+  if (!process.env.RESEND_API_KEY) return;
+  try {
+    const [payload, settings] = await Promise.all([getPayloadClient(), getSiteSettings()]);
+    const to = settings.notificationEmail;
+    if (!to) return;
+    const rows = Object.entries(fields)
+      .filter(([, v]) => v !== undefined && v !== "")
+      .map(([k, v]) => `${k}: ${v}`)
+      .join("\n");
+    await payload.sendEmail({ to, subject, text: `${rows}\n\n— ${new Date().toISOString()}\nOpen the admin: /admin`, replyTo });
+  } catch (err) {
+    // Never fail a customer's submission because the notification email could not be sent.
+    console.error("[notify] email failed", err);
+  }
 }

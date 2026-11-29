@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import type { Performance } from "@/content/types";
-import { formatDateTime, formatPremiere, formatPrice } from "@/lib/format";
+import type { Performance } from "@/lib/cms-types";
+import { formatDateTime, formatPremiere } from "@/lib/format";
 import { upcomingDates } from "@/lib/performances";
 import { ArrowIcon } from "./Icons";
 
@@ -17,13 +17,12 @@ type Props = {
 export function PerformanceCard({ performance: p, locale, dict, headingLevel: H = "h3" }: Props) {
   const past = p.status === "archive";
   const next = past ? undefined : upcomingDates(p)[0];
-  const d = next ? formatDateTime(next, locale) : null;
+  const d = next ? formatDateTime(next.date, locale) : null;
   const href = `/${locale}/performances/${p.slug}`;
 
   const meta = [
-    d ? `${d.weekday} · ${d.time}` : past ? (p.premiere ? formatPremiere(p.premiere, locale) : null) : dict.performances.inRepertoire,
+    d ? `${d.weekday} · ${d.time}` : past ? (p.premiere ? formatPremiere(p.premiere, locale, p.premiereYearOnly) : null) : dict.performances.inRepertoire,
     p.durationMinutes ? `${p.durationMinutes} ${dict.common.minutes}` : null,
-    p.stage?.[locale],
   ].filter(Boolean);
 
   return (
@@ -58,7 +57,7 @@ export function PerformanceCard({ performance: p, locale, dict, headingLevel: H 
         <p className="font-accent mt-3 flex-1 text-sm text-muted">{p.summary?.[locale]}</p>
         <div className="font-accent mt-5 flex items-center justify-between gap-3 border-t border-line pt-4 text-sm">
           <span className="font-semibold">
-            {past ? "" : p.price !== undefined ? formatPrice(p.price, dict, p.priceFrom) : dict.performances.datesOnline}
+            {past ? "" : p.priceLabel ? p.priceLabel[locale] : dict.performances.datesOnline}
           </span>
           <span className="inline-flex shrink-0 items-center gap-1 font-semibold" aria-hidden="true">
             {dict.common.details} <ArrowIcon className="transition-transform group-hover:translate-x-1" />

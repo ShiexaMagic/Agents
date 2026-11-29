@@ -4,7 +4,7 @@ import { ka } from "./dictionaries/ka";
 
 /**
  * UI strings (navigation, buttons, form labels, error messages).
- * Page CONTENT (shows, courses, team, texts) lives in src/content/.
+ * Page CONTENT (shows, courses, team, texts) is edited in the admin (/admin) and read via src/lib/cms.ts.
  */
 const dictionaries = { ka, en } as const;
 

@@ -25,7 +25,7 @@ export const Users: CollectionConfig = {
       if (!user) return false;
       return user.role === "admin" ? true : { id: { equals: user.id } };
     },
-    admin: loggedIn,
+    admin: ({ req }) => Boolean(req.user),
   },
   fields: [
     { name: "name", type: "text", label: l("სახელი", "Name") },

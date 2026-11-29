@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
-import { performances } from "@/content/performances";
-import { products } from "@/content/products";
+import { getPerformances, getProducts } from "@/lib/cms";
 import { defaultLocale, locales } from "@/i18n/config";
 import { siteUrl } from "@/lib/site-url";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+// Regenerated on content changes (revalidatePath in the CMS hooks).
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [performances, products] = await Promise.all([getPerformances(), getProducts()]);
   const paths = [
     "",
     "/performances",

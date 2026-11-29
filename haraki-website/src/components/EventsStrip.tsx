@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/config";
-import type { VenueEvent } from "@/content/types";
+import type { VenueEvent } from "@/lib/cms-types";
 import { Container } from "./Section";
 
 /** "Also at Haraki" — a list of other recurring events at the venue (no dates). */

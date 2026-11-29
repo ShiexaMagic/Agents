@@ -1,9 +1,9 @@
-// Generates the monochrome placeholder images in /public/images (run: npm run placeholders).
-// Replace the generated files with real photos at any time — keep the paths in src/content/*.ts in sync.
+// Generates the monochrome placeholder images used by the seed script (src/seed/images). Run: npm run placeholders
+// Real photos are uploaded in the admin (Images); these placeholders only fill a fresh database.
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const root = path.resolve(import.meta.dirname, "..", "public", "images");
+const root = path.resolve(import.meta.dirname, "..", "src", "seed", "images");
 
 function rng(seed) {
   let s = 0;

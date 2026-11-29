@@ -5,8 +5,7 @@ import { Logo } from "@/components/Logo";
 import { Reveal } from "@/components/Reveal";
 import { Container, PageHeader, SectionHeading } from "@/components/Section";
 import { TeamCard } from "@/components/TeamCard";
-import { aboutPage } from "@/content/pages";
-import { actors, founders, guestDirectors, teachers } from "@/content/team";
+import { getAboutPage, getTeam } from "@/lib/cms";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildMetadata } from "@/lib/metadata";
@@ -14,6 +13,7 @@ import { buildMetadata } from "@/lib/metadata";
 export async function generateMetadata({ params }: PageProps<"/[lang]/about">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
+  const aboutPage = { meta: (await getAboutPage()).seo };
   return buildMetadata({ locale: lang, path: "/about", title: aboutPage.meta.title[lang], description: aboutPage.meta.description[lang] });
 }
 
@@ -21,6 +21,12 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = getDictionary(lang);
+  const [cms, team] = await Promise.all([getAboutPage(), getTeam()]);
+  const aboutPage = { ...cms, meta: cms.seo };
+  const founders = team.filter((m) => m.group === "founders");
+  const actors = team.filter((m) => m.group === "ensemble");
+  const guestDirectors = team.filter((m) => m.group === "guest-directors");
+  const teachers = team.filter((m) => m.group === "teachers");
 
   return (
     <>
@@ -62,6 +68,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         </Container>
       </section>
 
+      {founders.length > 0 && (
       <section aria-labelledby="founders" className="py-16 sm:py-24">
         <Container>
           <SectionHeading id="founders" title={dict.about.director} />
@@ -74,7 +81,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
                 className="grid grid-cols-[7rem_minmax(0,1fr)] items-end gap-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-5"
               >
                 <div className="relative aspect-[4/5] overflow-hidden border border-line bg-surface">
-                  <Image src={m.photo.src} alt={m.photo.alt[lang]} fill sizes="11rem" className="object-cover grayscale" />
+                  {m.photo && <Image src={m.photo.src} alt={m.photo.alt[lang]} fill sizes="11rem" className="object-cover grayscale" />}
                 </div>
                 <div>
                   <h3 className="text-xl font-bold [overflow-wrap:anywhere] sm:text-3xl">{m.name[lang]}</h3>
@@ -86,7 +93,9 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           </ul>
         </Container>
       </section>
+      )}
 
+      {actors.length > 0 && (
       <section aria-labelledby="actors" className="border-t border-line py-16 sm:py-24">
         <Container>
           <SectionHeading id="actors" title={dict.about.actors} />
@@ -99,7 +108,9 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           </ul>
         </Container>
       </section>
+      )}
 
+      {guestDirectors.length > 0 && (
       <section aria-labelledby="guest-directors" className="border-t border-line py-16 sm:py-24">
         <Container>
           <SectionHeading id="guest-directors" title={dict.about.guestDirectors} />
@@ -112,7 +123,9 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           </ul>
         </Container>
       </section>
+      )}
 
+      {teachers.length > 0 && (
       <section aria-labelledby="teachers" className="border-t border-line py-16 sm:py-24">
         <Container>
           <SectionHeading id="teachers" title={dict.about.teachers} />
@@ -125,6 +138,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           </ul>
         </Container>
       </section>
+      )}
     </>
   );
 }

@@ -5,25 +5,27 @@ import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
 import { ArrowIcon } from "@/components/Icons";
 import { Container } from "@/components/Section";
-import { contact, site } from "@/content/site";
-import { performances } from "@/content/performances";
+import { RichText } from "@payloadcms/richtext-lexical/react";
+import { getPerformanceBySlug, getPerformances, getSeo, getSiteSettings } from "@/lib/cms";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { formatDateTime, formatPremiere, formatPrice } from "@/lib/format";
+import { formatDateTime, formatIntermissions, formatPremiere } from "@/lib/format";
 import { buildMetadata } from "@/lib/metadata";
-import { getPerformance, upcomingDates } from "@/lib/performances";
+import { upcomingDates } from "@/lib/performances";
 import { siteUrl } from "@/lib/site-url";
 
 export const revalidate = 3600;
-export const dynamicParams = false;
+// New performances added in the admin render on first request (no rebuild needed).
+export const dynamicParams = true;
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const performances = await getPerformances();
   return locales.flatMap((lang) => performances.map((p) => ({ lang, slug: p.slug })));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/performances/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
-  const p = getPerformance(slug);
+  const p = await getPerformanceBySlug(slug);
   if (!hasLocale(lang) || !p) return {};
   return buildMetadata({
     locale: lang,
@@ -36,15 +38,16 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/performanc
 
 export default async function PerformancePage({ params }: PageProps<"/[lang]/performances/[slug]">) {
   const { lang, slug } = await params;
-  const p = getPerformance(slug);
+  const p = await getPerformanceBySlug(slug);
   if (!hasLocale(lang) || !p) notFound();
   const dict = getDictionary(lang);
+  const [site, seo] = await Promise.all([getSiteSettings(), getSeo()]);
   const isPast = p.status === "archive";
   const next = isPast ? [] : upcomingDates(p);
   const ticketUrl = p.ticketUrl || (isPast ? undefined : site.ticketsUrl);
 
   // Structured data for search engines (schema.org) — only for published dates.
-  const jsonLd = next.map((date) => ({
+  const jsonLd = next.map(({ date, ticketUrl: dateTicketUrl }) => ({
     "@context": "https://schema.org",
     "@type": "TheaterEvent",
     name: p.title[lang],
@@ -52,22 +55,27 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
     startDate: date,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    image: `${siteUrl}${p.image.src}`,
-    location: { "@type": "PerformingArtsTheater", name: site.fullName[lang], address: contact.address[lang] },
-    organizer: { "@type": "TheaterGroup", name: site.fullName[lang], url: siteUrl },
-    ...(ticketUrl && { offers: { "@type": "Offer", url: ticketUrl, priceCurrency: "GEL", ...(p.price !== undefined && { price: Array.isArray(p.price) ? p.price[0] : p.price }) } }),
+    image: p.image.large.startsWith("http") ? p.image.large : `${siteUrl}${p.image.large}`,
+    location: { "@type": "PerformingArtsTheater", name: seo.siteName[lang], address: site.address[lang] },
+    organizer: { "@type": "TheaterGroup", name: seo.siteName[lang], url: siteUrl },
+    ...((dateTicketUrl || ticketUrl) && { offers: { "@type": "Offer", url: dateTicketUrl || ticketUrl, priceCurrency: "GEL" } }),
   }));
 
+  const credits = [
+    ...(p.textBy ? [{ role: { ka: dict.performances.textBy, en: dict.performances.textBy }, name: p.textBy }] : []),
+    ...(p.director ? [{ role: { ka: dict.performances.director, en: dict.performances.director }, name: p.director }] : []),
+    ...p.credits,
+  ];
+
   const facts: { label: string; value: string }[] = [];
-  if (p.premiere) facts.push({ label: dict.performances.premiere, value: formatPremiere(p.premiere, lang) });
-  if (p.stage) facts.push({ label: dict.performances.venue, value: p.stage[lang] });
+  if (p.premiere) facts.push({ label: dict.performances.premiere, value: formatPremiere(p.premiere, lang, p.premiereYearOnly) });
   if (p.durationMinutes)
     facts.push({
       label: dict.performances.duration,
-      value: `${p.durationMinutes} ${dict.common.minutes}${p.durationNote ? `, ${p.durationNote[lang]}` : ""}`,
+      value: `${p.durationMinutes} ${dict.common.minutes}${p.intermissions !== undefined ? `, ${formatIntermissions(p.intermissions, dict)}` : ""}`,
     });
   if (p.ageRating) facts.push({ label: dict.performances.age, value: p.ageRating });
-  if (!isPast && p.price !== undefined) facts.push({ label: dict.performances.price, value: formatPrice(p.price, dict, p.priceFrom) });
+  if (!isPast && p.priceLabel) facts.push({ label: dict.performances.price, value: p.priceLabel[lang] });
 
   return (
     <article>
@@ -90,21 +98,17 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
 
       <Container className="grid gap-14 py-14 sm:py-20 lg:grid-cols-[1.6fr_1fr]">
         <div>
-          {p.description && (
-            <div className="measure mb-14 space-y-5 text-lg">
-              {p.description[lang].map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
-            </div>
+          {p.description?.[lang] && (
+            <RichText data={p.description[lang]!} className="rich-text measure mb-14 space-y-5 text-lg" />
           )}
 
-          {p.credits.length > 0 && (
+          {credits.length > 0 && (
             <section aria-labelledby="credits">
               <h2 id="credits" className="ink-underline text-2xl font-bold">
                 {dict.performances.credits}
               </h2>
               <dl className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-                {p.credits.map((c) => (
+                {credits.map((c) => (
                   <div key={c.role.en + c.name.en} className="border-b border-line pb-3">
                     <dt className="eyebrow">{c.role[lang]}</dt>
                     <dd className="mt-1 text-lg font-semibold">{c.name[lang]}</dd>
@@ -149,14 +153,19 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
                 <p className="eyebrow">{dict.performances.nextDates}</p>
                 {next.length > 0 ? (
                   <ul className="mt-2 divide-y divide-line border-y border-line">
-                    {next.map((date) => {
+                    {next.map(({ date, ticketUrl: dateUrl }) => {
                       const d = formatDateTime(date, lang);
                       return (
-                        <li key={date} className="flex items-baseline justify-between gap-3 py-2">
+                        <li key={date} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
                           <time dateTime={date} className="font-semibold">
                             {d.full}
                           </time>
                           <span className="text-sm text-muted">{`${d.weekday}, ${d.time}`}</span>
+                          {dateUrl && (
+                            <a href={dateUrl} target="_blank" rel="noopener noreferrer" className="font-accent w-full text-sm underline underline-offset-4">
+                              {dict.common.buyTickets} <span className="sr-only">{dict.performances.opensNewTab}</span>
+                            </a>
+                          )}
                         </li>
                       );
                     })}
@@ -180,6 +189,23 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
           </div>
         </aside>
       </Container>
+
+      {p.gallery.length > 0 && (
+        <section aria-labelledby="perf-photos" className="border-t border-line py-14 sm:py-20">
+          <Container>
+            <h2 id="perf-photos" className="ink-underline mb-8 text-2xl font-bold">
+              {dict.performances.photos}
+            </h2>
+            <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+              {p.gallery.map((g) => (
+                <li key={g.src} className="relative aspect-[3/2] overflow-hidden border border-line bg-surface">
+                  <Image src={g.src} alt={g.alt[lang]} fill sizes="(min-width: 768px) 33vw, 50vw" className="object-cover" />
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
+      )}
     </article>
   );
 }
