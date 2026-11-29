@@ -9,7 +9,15 @@
     "lint": "eslint",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --test tests/*.test.mjs",
     "placeholders": "node scripts/generate-placeholders.mjs",
-    "brand-assets": "node scripts/generate-brand-assets.mjs"
+    "brand-assets": "node scripts/generate-brand-assets.mjs",
+    "payload": "payload",
+    "generate:types": "payload generate:types",
+    "generate:importmap": "payload generate:importmap",
+    "migrate": "payload migrate",
+    "migrate:create": "payload migrate:create",
+    "seed": "payload run src/seed/index.ts",
+    "create-admin": "payload run src/seed/create-admin.ts",
+    "ci": "payload migrate && next build"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",
@@ -36,5 +44,6 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
-  }
+  },
+  "type": "module"
 }

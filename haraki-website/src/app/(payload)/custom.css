@@ -1,0 +1,117 @@
+/* ---- Haraki admin branding: strict black & white ---- */
+:root {
+  --theme-success-500: #0a0a0a;
+  --font-body: "Noto Sans Georgian", system-ui, sans-serif;
+}
+html[data-theme="light"] {
+  --theme-bg: #ffffff;
+  --theme-text: #0a0a0a;
+}
+html[data-theme="dark"] {
+  --theme-bg: #0a0a0a;
+  --theme-text: #ffffff;
+}
+
+.haraki-admin-logo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--theme-text);
+}
+.haraki-admin-logo__mark,
+.haraki-admin-icon {
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask: url("/logo.svg") center / contain no-repeat;
+  mask: url("/logo.svg") center / contain no-repeat;
+  aspect-ratio: 385 / 881;
+}
+.haraki-admin-logo__mark {
+  height: 120px;
+}
+.haraki-admin-icon {
+  height: 28px;
+  color: var(--theme-text);
+}
+.haraki-admin-logo__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.haraki-admin-logo__text strong {
+  font-size: 1.75rem;
+  letter-spacing: 0.18em;
+}
+.haraki-admin-logo__text span {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+/* Quick-actions dashboard */
+.haraki-dash {
+  margin-bottom: 2.5rem;
+}
+.haraki-dash__title {
+  margin: 0 0 1.25rem;
+  font-size: 1.6rem;
+}
+.haraki-dash__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.haraki-dash__tile {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 4.5rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--theme-text);
+  color: var(--theme-text);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.haraki-dash__tile:hover,
+.haraki-dash__tile:focus-visible {
+  background: var(--theme-text);
+  color: var(--theme-bg);
+}
+.haraki-dash__tile.is-highlight {
+  background: var(--theme-text);
+  color: var(--theme-bg);
+}
+.haraki-dash__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  flex: none;
+}
+.haraki-dash__help {
+  margin: 1.5rem 0 0;
+  padding-left: 1.25rem;
+  line-height: 1.7;
+  max-width: 60rem;
+  opacity: 0.85;
+}
+
+.haraki-newcount {
+  margin: 0 0 1rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--theme-elevation-150);
+  font-weight: 600;
+}
+.haraki-newcount.is-active {
+  border: 2px solid var(--theme-text);
+}
