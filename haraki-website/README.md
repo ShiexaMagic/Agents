@@ -34,7 +34,7 @@ its URL in `DATABASE_URI`.
 | `npm run seed` | fill an empty database with the current content (idempotent) |
 | `npm run create-admin` | create an admin user from `ADMIN_EMAIL` / `ADMIN_PASSWORD` |
 | `npm run generate:types` / `generate:importmap` | regenerate `src/payload-types.ts` / the admin import map |
-| `npm run ci` | `payload migrate && next build` — the build command for Vercel |
+| `npm run build` | migrations → seed (fills only empty data, creates the first admin) → `next build`. Vercel uses this by default. `npm run ci` is an alias; `npm run build:next` builds without touching the database |
 
 **The production build reads content from the database**, so `DATABASE_URI` must be reachable
 during `npm run build` (on Vercel the same env vars are available at build time).
@@ -157,7 +157,7 @@ performances (when dates exist) and products. Set `SITE_URL` to the real domain.
 2. **Photos:** in Vercel → Storage, create a **Blob** store and connect it to the project
    (adds `BLOB_READ_WRITE_TOKEN`).
 3. **Import the repo in Vercel** (framework: Next.js; root directory `haraki-website` if it is in a
-   monorepo). Set **Build command: `npm run ci`** (runs migrations, then builds).
+   monorepo). The default build command (`npm run build`) runs migrations and the seed, then builds — no override needed.
 4. **Environment variables** (Production + Preview): `DATABASE_URI` (not needed if the Neon integration is connected in Vercel Storage — its `DATABASE_URL` is used automatically), `PAYLOAD_SECRET`
    (`openssl rand -hex 32`), `SITE_URL` and `NEXT_PUBLIC_SITE_URL` (`https://your-domain`),
    `BLOB_READ_WRITE_TOKEN`; optional `RESEND_API_KEY`, `EMAIL_FROM_ADDRESS`, BOG variables.
@@ -170,7 +170,7 @@ performances (when dates exist) and products. Set `SITE_URL` to the real domain.
 7. Connect the domain; set up BOG payments (above) when the merchant account is ready.
 
 Schema changes: edit the collection config → `npm run migrate:create <name>` → commit the new file
-in `src/migrations/` → the next deploy applies it (`npm run ci`). The database is never "pushed"
+in `src/migrations/` → the next deploy applies it (`npm run build`). The database is never "pushed"
 automatically (`push: false`).
 
 ## Architecture notes

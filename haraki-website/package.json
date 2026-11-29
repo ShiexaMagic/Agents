@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "payload migrate && (payload run src/seed/index.ts || echo '[seed] WARNING: seeding failed, continuing with build') && next build",
     "start": "next start",
     "lint": "eslint",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --test tests/*.test.mjs",
@@ -17,7 +17,8 @@
     "migrate:create": "payload migrate:create",
     "seed": "payload run src/seed/index.ts",
     "create-admin": "payload run src/seed/create-admin.ts",
-    "ci": "payload migrate && (payload run src/seed/index.ts || echo '[seed] WARNING: seeding failed, continuing with build') && next build"
+    "ci": "npm run build",
+    "build:next": "next build"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",
