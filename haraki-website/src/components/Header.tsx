@@ -85,24 +85,24 @@ export function Header({ locale, brand, brandSub, items, labels, switchLabels, a
     <>
       <header ref={headerRef} className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:h-20 sm:px-6 lg:px-8">
-          <Link href={`/${locale}`} className="group flex min-w-0 items-center gap-2 sm:gap-3" aria-label={`${brand} — ${brandSub}`}>
+          <Link href={`/${locale}`} className="group flex shrink-0 items-center gap-2 sm:gap-3" aria-label={`${brand} — ${brandSub}`}>
             <Logo className="h-10 transition-transform duration-500 group-hover:-rotate-6 sm:h-14" />
             <span className="flex flex-col leading-none">
               <span className="font-display text-base font-bold tracking-[0.14em] sm:text-xl sm:tracking-[0.18em]">
                 {brand.toUpperCase()}
               </span>
-              <span className="font-accent mt-1 hidden text-[0.7rem] whitespace-nowrap text-muted sm:block xl:hidden 2xl:block">{brandSub}</span>
+              <span className="font-accent mt-1 hidden text-[0.7rem] whitespace-nowrap text-muted sm:block xl:hidden">{brandSub}</span>
             </span>
           </Link>
 
-          <nav aria-label={labels.mainNavigation} className="hidden xl:block">
+          <nav aria-label={labels.mainNavigation} className="hidden min-w-0 xl:block">
             <ul className="flex items-center">
               {items.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     aria-current={isActive(item.href) ? "page" : undefined}
-                    className="font-accent relative inline-flex min-h-11 items-center px-2 text-sm whitespace-nowrap text-muted 2xl:px-3 transition-colors hover:text-fg aria-[current=page]:text-fg after:absolute after:inset-x-2 2xl:after:inset-x-3 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:bg-fg after:transition-transform hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
+                    className="font-accent relative inline-flex min-h-11 items-center px-2 text-sm whitespace-nowrap text-muted transition-colors hover:text-fg aria-[current=page]:text-fg after:absolute after:inset-x-2 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:bg-fg after:transition-transform hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
                   >
                     {item.label}
                   </Link>
