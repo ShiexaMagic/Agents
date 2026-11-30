@@ -7,7 +7,7 @@ import { Logo } from "@/components/Logo";
 import { PerformanceCard } from "@/components/PerformanceCard";
 import { Reveal } from "@/components/Reveal";
 import { Container, SectionHeading } from "@/components/Section";
-import { getCourses, getEvents, getHomePage, getPerformances, getSeo, getSiteSettings } from "@/lib/cms";
+import { getCourses, getEvents, getHomePage, getPerformances, getSeo, getSeriesImages, getSiteSettings } from "@/lib/cms";
 import type { HomePage as HomeCms } from "@/lib/cms-types";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -156,7 +156,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </Container>
       </section>
 
-      <EventsStrip events={upcomingEvents(venueEvents)} locale={lang} dict={dict} />
+      <EventsStrip events={upcomingEvents(venueEvents)} locale={lang} dict={dict} seriesImages={await getSeriesImages()} />
 
       {/* CALL TO ACTION */}
       <section aria-labelledby="cta-title" className="border-t border-line">

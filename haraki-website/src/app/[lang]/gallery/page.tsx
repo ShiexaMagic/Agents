@@ -29,7 +29,16 @@ export default async function GalleryPage({ params }: PageProps<"/[lang]/gallery
         <Container>
           <SectionHeading id="photos" title={dict.gallery.photos} />
           <Gallery
-            items={photos.map((p) => ({ src: p.image.src, large: p.image.large, alt: p.image.alt[lang], caption: p.caption[lang], width: p.image.width, height: p.image.height }))}
+            items={photos.map((p) => ({
+              src: p.image.src,
+              large: p.image.large,
+              alt: p.image.alt[lang],
+              caption: p.caption[lang],
+              width: p.image.width,
+              height: p.image.height,
+              position: p.image.position,
+              credit: p.image.credit?.[lang],
+            }))}
             labels={dict.gallery}
           />
         </Container>

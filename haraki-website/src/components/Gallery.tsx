@@ -4,7 +4,17 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronIcon, CloseIcon } from "./Icons";
 
-export type GalleryItem = { src: string; large: string; alt: string; caption: string; width: number; height: number };
+export type GalleryItem = {
+  src: string;
+  large: string;
+  alt: string;
+  caption: string;
+  width: number;
+  height: number;
+  /** CSS object-position for the thumbnail crop */
+  position?: string;
+  credit?: string;
+};
 type Labels = { openImage: string; close: string; previous: string; next: string; imageOf: string };
 
 /**
@@ -12,7 +22,21 @@ type Labels = { openImage: string; close: string; previous: string; next: string
  * (focus is trapped and restored by the browser, Esc closes).
  * Keys: ← / → navigate, Esc closes. Touch: swipe left/right.
  */
-export function Gallery({ items, labels }: { items: GalleryItem[]; labels: Labels }) {
+/**
+ * layout "mosaic": the gallery page grid; "posters": portrait posters (one large, the rest small);
+ * "strip": uniform 3:2 thumbnails (photos on a performance page).
+ */
+export function Gallery({
+  items,
+  labels,
+  layout = "mosaic",
+  sizes = "(min-width: 768px) 33vw, 50vw",
+}: {
+  items: GalleryItem[];
+  labels: Labels;
+  layout?: "mosaic" | "posters" | "strip" | "thumbs";
+  sizes?: string;
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const touchX = useRef<number | null>(null);
@@ -46,9 +70,28 @@ export function Gallery({ items, labels }: { items: GalleryItem[]; labels: Label
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3">
+      <ul
+        className={
+          layout === "posters" || layout === "thumbs" ? "grid grid-cols-3 gap-2" : layout === "strip" ? "grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3" : "grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3"
+        }
+      >
         {items.map((item, i) => (
-          <li key={item.src} className={i % 5 === 0 ? "col-span-2 md:col-span-1 md:row-span-2" : ""}>
+          <li
+            key={item.src}
+            className={
+              layout === "posters"
+                ? i === 0
+                  ? "col-span-3 aspect-[4/5]"
+                  : "aspect-[4/5]"
+                : layout === "thumbs"
+                  ? "aspect-[4/5]"
+                  : layout === "strip"
+                  ? "aspect-[3/2]"
+                  : i % 5 === 0
+                    ? "col-span-2 md:col-span-1 md:row-span-2"
+                    : ""
+            }
+          >
             <button
               ref={(el) => {
                 triggerRefs.current[i] = el;
@@ -57,14 +100,15 @@ export function Gallery({ items, labels }: { items: GalleryItem[]; labels: Label
               onClick={() => open(i)}
               aria-label={`${labels.openImage}: ${item.caption}`}
               aria-haspopup="dialog"
-              className="group relative block h-full min-h-40 w-full overflow-hidden border border-line bg-surface sm:min-h-56"
+              className={`group relative block h-full w-full overflow-hidden border border-line bg-surface ${layout === "mosaic" ? "min-h-40 sm:min-h-56" : ""}`}
             >
               <Image
                 src={item.src}
                 alt={item.alt}
                 fill
-                sizes="(min-width: 768px) 33vw, 50vw"
-                className="object-cover grayscale transition duration-700 group-hover:scale-105 group-hover:grayscale-0"
+                sizes={layout === "posters" ? (i === 0 ? "(min-width: 1024px) 22rem, 100vw" : "8rem") : layout === "thumbs" ? "8rem" : sizes}
+                style={item.position ? { objectPosition: item.position } : undefined}
+                className={`object-cover transition duration-700 group-hover:scale-105 ${layout === "mosaic" ? "grayscale group-hover:grayscale-0" : ""}`}
               />
               <span className="absolute inset-x-0 bottom-0 translate-y-full bg-black/80 px-3 py-2 text-left text-sm text-white transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0">
                 {item.caption}
@@ -120,7 +164,10 @@ export function Gallery({ items, labels }: { items: GalleryItem[]; labels: Label
                   className="animate-fade-up object-contain"
                 />
               </div>
-              <figcaption className="mt-4 text-center text-sm text-white/90">{current.caption}</figcaption>
+              <figcaption className="mt-4 text-center text-sm text-white/90">
+                {current.caption}
+                {current.credit && <span className="mt-1 block text-xs text-white/60">{current.credit}</span>}
+              </figcaption>
             </figure>
             <button
               type="button"

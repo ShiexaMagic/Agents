@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import { EventItem } from "@/components/EventItem";
+import { Gallery } from "@/components/Gallery";
+import type { Img } from "@/lib/cms-types";
 import { Reveal } from "@/components/Reveal";
 import { Container, PageHeader, SectionHeading } from "@/components/Section";
 import { hasLocale } from "@/i18n/config";
@@ -31,6 +34,7 @@ export default async function EventsPage({ params }: PageProps<"/[lang]/events">
   const dict = getDictionary(lang);
   const [page, all] = await Promise.all([getEventsPage(), getEvents()]);
   const upcoming = upcomingEvents(all);
+  const seriesImage = Object.fromEntries(page.series.filter((x) => x.image).map((x) => [x.key, x.image])) as Partial<Record<string, Img>>;
   const past = pastEvents(all);
   const pastByYear = new Map<string, typeof past>();
   for (const e of past) {
@@ -49,7 +53,7 @@ export default async function EventsPage({ params }: PageProps<"/[lang]/events">
             <ul className="border-t border-line">
               {upcoming.map((e) => (
                 <li key={e.id}>
-                  <EventItem event={e} locale={lang} dict={dict} />
+                  <EventItem event={e} locale={lang} dict={dict} fallbackImage={seriesImage[e.series]} />
                 </li>
               ))}
             </ul>
@@ -65,10 +69,43 @@ export default async function EventsPage({ params }: PageProps<"/[lang]/events">
             <SectionHeading id="series" title={dict.events.series} />
             <ul className="grid gap-px border border-line bg-line md:grid-cols-3">
               {page.series.map((s, i) => (
-                <Reveal as="li" key={s.key} delay={i * 100} className="bg-bg p-6">
-                  <h3 className="text-2xl font-bold">{s.title[lang]}</h3>
-                  {s.text && <p className="mt-3 text-muted">{s.text[lang]}</p>}
-                  {s.price && <p className="font-accent mt-4 text-sm">{s.price[lang]}</p>}
+                <Reveal as="li" key={s.key} delay={i * 100} className="flex flex-col bg-bg">
+                  {s.image && (
+                    <div className="relative aspect-[3/2] overflow-hidden">
+                      <Image
+                        src={s.image.src}
+                        alt={s.image.alt[lang]}
+                        fill
+                        sizes="(min-width: 768px) 33vw, 100vw"
+                        style={{ objectPosition: s.image.position }}
+                        className="object-cover grayscale"
+                      />
+                    </div>
+                  )}
+                  <div className="flex flex-1 flex-col p-6">
+                    <h3 className="text-2xl font-bold">{s.title[lang]}</h3>
+                    {s.text && <p className="mt-3 text-muted">{s.text[lang]}</p>}
+                    {s.price && <p className="font-accent mt-4 text-sm">{s.price[lang]}</p>}
+                    {s.posters.length > 0 && (
+                      <div className="mt-6">
+                        <p className="eyebrow mb-2">{dict.events.posters}</p>
+                        <Gallery
+                          layout="thumbs"
+                          labels={dict.gallery}
+                          items={s.posters.map((pst) => ({
+                            src: pst.src,
+                            large: pst.large,
+                            alt: pst.alt[lang] || s.title[lang],
+                            caption: pst.alt[lang] || s.title[lang],
+                            width: pst.width,
+                            height: pst.height,
+                            position: pst.position,
+                            credit: pst.credit?.[lang],
+                          }))}
+                        />
+                      </div>
+                    )}
+                  </div>
                 </Reveal>
               ))}
             </ul>

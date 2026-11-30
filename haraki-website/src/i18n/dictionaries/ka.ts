@@ -34,6 +34,7 @@ export const ka: Dictionary = {
     free: "შესვლა უფასოა",
   },
   performances: {
+    poster: "აფიშა",
     supporters: "მხარდამჭერები:",
     pastShows: "წარსული ჩვენებები",
     cycle: "ციკლის ნაწილი",
@@ -230,6 +231,7 @@ export const ka: Dictionary = {
     },
   },
   events: {
+    posters: "აფიშები",
     title: "ღონისძიებები",
     upcoming: "მომავალი ღონისძიებები",
     noUpcoming: "ახალი ღონისძიებები ჯერ არ არის გამოცხადებული.",

@@ -99,6 +99,9 @@ export default buildConfig({
     // local disk (./media) — fine locally, but NOT persistent on Vercel (see README → Deployment).
     vercelBlobStorage({
       enabled: blobTokenValid,
+      // Keep the DB schema identical with or without a token: the plugin always adds its hidden
+      // `prefix` / `_objectKey` fields to media, so committed migrations match both modes.
+      alwaysInsertFields: true,
       // Files are public: serve them straight from the Blob CDN instead of through the CMS API.
       collections: { media: { disablePayloadAccessControl: true } },
       token: blobTokenValid ? blobToken : "",

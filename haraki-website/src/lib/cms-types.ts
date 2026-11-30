@@ -12,6 +12,10 @@ export type Img = {
   alt: Localized;
   width: number;
   height: number;
+  /** CSS object-position from the focal point set in the admin, e.g. "50% 25%". */
+  position?: string;
+  /** Photo credit, e.g. "Photo: Tako Robakidze". */
+  credit?: Localized;
 };
 
 export type ShowDate = { date: string; ticketUrl?: string; note?: Localized; timeUnknown?: boolean };
@@ -40,7 +44,10 @@ export type Performance = {
   notes: Localized[];
   credits: { role: Localized; name: Localized }[];
   image: Img;
+  /** true when `image` is a real stage photo (not a poster or the placeholder) */
+  hasPhoto: boolean;
   gallery: Img[];
+  posters: Img[];
 };
 
 export type Course = {
@@ -88,12 +95,14 @@ export type VenueEvent = {
   price?: Localized;
   ticketUrl?: string;
   link?: string;
+  image?: Img;
+  poster?: Img;
 };
 
 export type EventsPage = {
   title: Localized;
   intro: Localized;
-  series: { key: EventSeries; title: Localized; text?: Localized; price?: Localized }[];
+  series: { key: EventSeries; title: Localized; text?: Localized; price?: Localized; image?: Img; posters: Img[] }[];
   seo: { title: Localized; description: Localized };
 };
 

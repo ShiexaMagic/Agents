@@ -29,6 +29,13 @@ export const Media: CollectionConfig = {
   },
   fields: [
     {
+      name: "credit",
+      type: "text",
+      label: l("ავტორი / წყარო", "Credit"),
+      localized: true,
+      admin: { placeholder: "ფოტო: …", description: l("ჩანს პატარა ასოებით ფოტოს ქვეშ.", "Shown in small type under the photo.") },
+    },
+    {
       name: "alt",
       type: "text",
       label: l("აღწერა (alt ტექსტი)", "Alt text"),

@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { list } from "@vercel/blob";
 import type { Payload } from "payload";
 import sharp from "sharp";
 import type { Localized } from "./data/types";
@@ -97,12 +98,18 @@ function stable(value: any): string {
 export const hash = (value: any) => createHash("sha256").update(stable(value)).digest("hex").slice(0, 32);
 
 const VOLATILE = new Set(["id", "createdAt", "updatedAt", "seed", "_order", "globalType", "_status"]);
+/** Fields added to the schema after documents were first imported; empty values are ignored when comparing. */
+const LATE_FIELDS = new Set(["posters"]);
 /** The editable content of a document (both locales), without ids, timestamps and import bookkeeping. */
 function contentOf(value: any): any {
   if (Array.isArray(value)) return value.map(contentOf);
   if (value && typeof value === "object") {
     const out: any = {};
-    for (const [k, v] of Object.entries(value)) if (!VOLATILE.has(k) && v !== null && v !== undefined) out[k] = contentOf(v);
+    for (const [k, v] of Object.entries(value)) {
+      if (VOLATILE.has(k) || v === null || v === undefined) continue;
+      if (LATE_FIELDS.has(k) && Array.isArray(v) && v.length === 0) continue;
+      out[k] = contentOf(v);
+    }
     return out;
   }
   return value;
@@ -138,6 +145,9 @@ export class Registry {
       this.dirty = true;
     }
   }
+  markDirty() {
+    this.dirty = true;
+  }
   setMedia(name: string, id: number) {
     if (this.media.get(name) !== id) {
       this.media.set(name, id);
@@ -156,29 +166,63 @@ const imagesDir = path.resolve(process.cwd(), "src/seed/images");
 
 export class Images {
   /** On Vercel, files written without Blob storage would be lost — skip uploads instead. */
-  readonly enabled: boolean;
+  enabled: boolean;
+  private readonly blob: boolean;
+  private failures = 0;
   private cache = new Map<string, number>();
   constructor(
     private payload: Payload,
     private log: SeedLog,
     private registry: Registry,
   ) {
-    const hasBlob = /^vercel_blob_rw_[a-z\d]+_[a-z\d]+$/i.test(process.env.BLOB_READ_WRITE_TOKEN || "");
-    this.enabled = hasBlob || !process.env.VERCEL;
+    this.blob = /^vercel_blob_rw_[a-z\d]+_[a-z\d]+$/i.test(process.env.BLOB_READ_WRITE_TOKEN || "");
+    this.enabled = this.blob || !process.env.VERCEL;
     if (!this.enabled) {
       log.error(
         "media",
         "BLOB_READ_WRITE_TOKEN is missing or invalid on Vercel — image uploads are skipped (content is imported without images). Connect a Vercel Blob store that provides BLOB_READ_WRITE_TOKEN and redeploy.",
       );
     } else {
-      log.info(`media storage: ${hasBlob ? "Vercel Blob" : "local disk (./media)"}`);
+      log.info(`media storage: ${this.blob ? "Vercel Blob" : "local disk (./media)"}`);
     }
   }
 
-  /** Uploads a placeholder SVG (rasterised to JPEG). Returns the media id, or undefined on failure. */
-  async get(file: string, alt: Localized): Promise<number | undefined> {
-    if (!this.enabled) return undefined;
-    const name = `${file.replace(/\.svg$/, "").replace(/[/]/g, "-")}.jpg`;
+  /**
+   * Checks once that the Blob store accepts the token (short timeout, no long retry loop), so a
+   * wrong or revoked token cannot stall the build: images are then skipped like without storage
+   * and retried on the next deploy. Existing media is left alone.
+   */
+  async init(): Promise<void> {
+    if (!this.enabled || !this.blob) return;
+    const retries = process.env.VERCEL_BLOB_RETRIES;
+    process.env.VERCEL_BLOB_RETRIES = "0";
+    try {
+      await list({ limit: 1, token: process.env.BLOB_READ_WRITE_TOKEN, abortSignal: AbortSignal.timeout(20_000) });
+    } catch (err) {
+      this.enabled = false;
+      this.log.error(
+        "media",
+        `Vercel Blob is not reachable with BLOB_READ_WRITE_TOKEN (${err instanceof Error ? err.message : String(err)}) — image uploads are skipped this time; content is imported without images and they are added on a later deploy.`,
+      );
+    } finally {
+      if (retries === undefined) delete process.env.VERCEL_BLOB_RETRIES;
+      else process.env.VERCEL_BLOB_RETRIES = retries;
+    }
+  }
+
+  /** Media names used in this run — anything else imported earlier and now unreferenced can go. */
+  readonly used = new Set<string>();
+
+  /**
+   * Uploads an image from src/seed/images (JPEG as is, SVG placeholders rasterised to JPEG) with
+   * Georgian/English alt text and an optional credit. Portrait images get a focal point near the
+   * top so landscape crops keep faces. Returns the media id, or undefined on failure.
+   */
+  async get(file: string, alt: Localized, credit?: Localized): Promise<number | undefined> {
+    const isSvg = file.endsWith(".svg");
+    // Placeholders keep their historical names (e.g. "shop-book-1.jpg"); real photos keep their file name.
+    const name = isSvg ? `${file.replace(/\.svg$/, "").replace(/[/]/g, "-")}.jpg` : path.basename(file);
+    this.used.add(name);
     if (this.cache.has(name)) return this.cache.get(name);
     try {
       // Reuse the image imported earlier (Payload may have renamed the file, so look it up by id).
@@ -190,21 +234,31 @@ export class Images {
           return known;
         }
       }
-      const svg = await readFile(path.join(imagesDir, file));
-      const data = await sharp(svg, { density: 144 }).jpeg({ quality: 82 }).toBuffer();
+      // Without working storage only images imported earlier can be attached.
+      if (!this.enabled) return undefined;
+      const raw = await readFile(path.join(imagesDir, file));
+      const data = isSvg ? await sharp(raw, { density: 144 }).jpeg({ quality: 82 }).toBuffer() : raw;
+      const meta = await sharp(data).metadata();
+      const portrait = (meta.height ?? 0) > (meta.width ?? 0) * 1.1;
       const doc: any = await this.payload.create({
         collection: "media",
-        data: { alt: alt.ka },
+        data: { alt: alt.ka, credit: credit?.ka, ...(portrait ? { focalX: 50, focalY: 30 } : {}) },
         locale: "ka",
         file: { data, mimetype: "image/jpeg", name, size: data.length },
         context: SEED_CONTEXT,
       });
-      await this.payload.update({ collection: "media", id: doc.id, data: { alt: alt.en }, locale: "en", context: SEED_CONTEXT });
+      await this.payload.update({ collection: "media", id: doc.id, data: { alt: alt.en, credit: credit?.en }, locale: "en", context: SEED_CONTEXT });
       this.cache.set(name, doc.id);
       this.registry.setMedia(name, doc.id);
+      this.failures = 0;
       return doc.id;
     } catch (err) {
       this.log.error(`media ${file}`, err);
+      // Storage broke mid-run: stop uploading instead of failing slowly on every image.
+      if (++this.failures >= 3) {
+        this.enabled = false;
+        this.log.error("media", "3 uploads in a row failed — remaining image uploads are skipped this run.");
+      }
       return undefined;
     }
   }
@@ -236,10 +290,12 @@ export async function upsert(
   key: string,
   data: any,
   resolve?: () => Promise<{ fields: any; complete: boolean }>,
+  /** Describes the images `resolve` attaches (file names), so changing images also triggers a refresh. */
+  imageSpec?: unknown,
 ) {
   const { payload, log, registry } = ctx;
   const fullKey = `${collection}:${key}`;
-  const sourceHash = hash(data);
+  const sourceHash = hash(imageSpec === undefined ? data : { data, images: imageSpec });
   const found = await payload.find({ collection: collection as any, where: { "seed.key": { equals: fullKey } }, limit: 1, depth: 0 });
   const existing: any = found.docs[0];
 
@@ -328,5 +384,77 @@ export async function upsertGlobal(ctx: { payload: Payload; log: SeedLog }, slug
     log.info(`updated global ${slug}`);
   } else {
     log.created++;
+  }
+}
+
+
+/**
+ * Removes imported documents whose key is no longer in the import (e.g. replaced placeholders),
+ * but only if nobody edited them in the admin. Their keys stay registered, so they are not re-created.
+ */
+export async function prune(ctx: { payload: Payload; log: SeedLog }, collection: string, currentKeys: string[]) {
+  const { payload, log } = ctx;
+  const keep = new Set(currentKeys.map((k) => `${collection}:${k}`));
+  const docs = await payload.find({ collection: collection as any, where: { "seed.key": { like: `${collection}:` } }, limit: 1000, pagination: false, depth: 0 });
+  for (const doc of docs.docs as any[]) {
+    const key = doc.seed?.key;
+    if (!key || keep.has(key) || !key.startsWith(`${collection}:`)) continue;
+    const current = contentHash(await readDoc(payload, collection, doc.id));
+    if (current !== doc.seed.contentHash) {
+      log.info(`keep ${key} (no longer imported, but edited in the admin)`);
+      continue;
+    }
+    await payload.delete({ collection: collection as any, id: doc.id, context: SEED_CONTEXT });
+    log.info(`removed ${key} (no longer part of the import)`);
+  }
+}
+
+/** Every media id referenced by content (collections and globals). */
+export async function referencedMediaIds(payload: Payload) {
+  const ids = new Set<number>();
+  const add = (v: any) => {
+    for (const x of Array.isArray(v) ? v : [v]) {
+      const id = x && typeof x === "object" ? x.id : x;
+      if (typeof id === "number") ids.add(id);
+    }
+  };
+  const fields: Record<string, string[]> = {
+    performances: ["cover", "gallery", "posters"],
+    products: ["images"],
+    "team-members": ["photo"],
+    courses: ["image"],
+    "gallery-photos": ["image"],
+    videos: ["poster"],
+    events: ["image", "poster"],
+  };
+  for (const [collection, names] of Object.entries(fields)) {
+    const res = await payload.find({ collection: collection as any, depth: 0, limit: 5000, pagination: false });
+    for (const doc of res.docs as any[]) for (const f of names) add(doc[f]);
+  }
+  const seo: any = await payload.findGlobal({ slug: "seo" as any, depth: 0 });
+  add(seo?.ogImage);
+  const eventsPage: any = await payload.findGlobal({ slug: "events-page" as any, depth: 0 });
+  for (const x of eventsPage?.series ?? []) {
+    add(x.image);
+    add(x.posters);
+  }
+  return ids;
+}
+
+/** Deletes images this importer uploaded earlier that are no longer used and not referenced anywhere. */
+export async function cleanupUnusedMedia(ctx: { payload: Payload; log: SeedLog; registry: Registry }, used: Set<string>) {
+  const { payload, log, registry } = ctx;
+  const referenced = await referencedMediaIds(payload);
+  for (const [name, id] of [...registry.media]) {
+    if (used.has(name) || referenced.has(id)) continue;
+    try {
+      const doc = await payload.findByID({ collection: "media", id, depth: 0, disableErrors: true });
+      if (doc) await payload.delete({ collection: "media", id, context: SEED_CONTEXT });
+      registry.media.delete(name);
+      registry.markDirty();
+      log.info(`removed unused image ${name}`);
+    } catch (err) {
+      log.error(`media cleanup ${name}`, err);
+    }
   }
 }

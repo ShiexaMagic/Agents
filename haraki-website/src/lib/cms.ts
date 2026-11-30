@@ -75,10 +75,13 @@ export function img(media: any): Img | undefined {
     alt: L(media.alt),
     width: card?.width ?? media.width ?? 1200,
     height: card?.height ?? media.height ?? 800,
+    position: typeof media.focalX === "number" && typeof media.focalY === "number" ? `${media.focalX}% ${media.focalY}%` : undefined,
+    credit: optL(media.credit),
   };
 }
 
 function mapPerformance(d: any): Performance {
+  const posters = (d.posters ?? []).map(img).filter(Boolean) as Img[];
   const description = d.description && typeof d.description === "object" && !("root" in d.description) ? d.description : null;
   return {
     id: d.id,
@@ -102,8 +105,10 @@ function mapPerformance(d: any): Performance {
     supporters: optL(d.supporters),
     notes: (d.notes ?? []).map((n: any) => L(n.text)),
     credits: (d.credits ?? []).map((c: any) => ({ role: L(c.role), name: L(c.name) })),
-    image: img(d.cover) ?? PLACEHOLDER_IMG,
+    image: img(d.cover) ?? posters[0] ?? PLACEHOLDER_IMG,
+    hasPhoto: Boolean(img(d.cover)),
     gallery: (d.gallery ?? []).map(img).filter(Boolean) as Img[],
+    posters,
   };
 }
 
@@ -151,7 +156,7 @@ export const getPerformanceBySlug = cache(async (slug: string) => {
 /** All visible events, newest first (events without a date at the end). */
 export const getEvents = cache(async (): Promise<VenueEvent[]> => {
   const payload = await getPayloadClient();
-  const res = await payload.find({ collection: "events", locale: "all", limit: 500, sort: "-date", where: { active: { equals: true } } });
+  const res = await payload.find({ collection: "events", locale: "all", depth: 1, limit: 500, sort: "-date", where: { active: { equals: true } } });
   return res.docs.map((d: any) => ({
     id: d.id,
     title: L(d.title),
@@ -163,16 +168,25 @@ export const getEvents = cache(async (): Promise<VenueEvent[]> => {
     price: optL(d.price),
     ticketUrl: d.ticketUrl || undefined,
     link: d.link || undefined,
+    image: img(d.image),
+    poster: img(d.poster),
   }));
 });
 
 export const getEventsPage = cache(async (): Promise<EventsPage> => {
   const payload = await getPayloadClient();
-  const d: any = await payload.findGlobal({ slug: "events-page", locale: "all" });
+  const d: any = await payload.findGlobal({ slug: "events-page", locale: "all", depth: 1 });
   return {
     title: L(d.title),
     intro: L(d.intro),
-    series: (d.series ?? []).map((s: any) => ({ key: s.key, title: L(s.title), text: optL(s.text), price: optL(s.price) })),
+    series: (d.series ?? []).map((s: any) => ({
+      key: s.key,
+      title: L(s.title),
+      text: optL(s.text),
+      price: optL(s.price),
+      image: img(s.image),
+      posters: (s.posters ?? []).map(img).filter(Boolean) as Img[],
+    })),
     seo: seoOf(d.seo),
   };
 });
@@ -344,4 +358,10 @@ export function pageTexts(m: PageMeta) {
 export async function getShopItems(locale: import("@/i18n/config").Locale) {
   const [{ toShopItem }, products, settings] = await Promise.all([import("./shop/catalog"), getProducts(), getSiteSettings()]);
   return products.map((p) => toShopItem(p, locale, settings.shop.maxQuantityPerItem));
+}
+
+/** Series key → series photo, for event cards without their own photo. */
+export async function getSeriesImages() {
+  const page = await getEventsPage();
+  return Object.fromEntries(page.series.filter((s) => s.image).map((s) => [s.key, s.image!])) as Partial<Record<EventsPage["series"][number]["key"], Img>>;
 }

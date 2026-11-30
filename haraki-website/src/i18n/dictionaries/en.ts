@@ -32,6 +32,7 @@ export const en = {
     free: "Free entry",
   },
   performances: {
+    poster: "Poster",
     supporters: "Supported by:",
     pastShows: "Past performances",
     cycle: "Part of the cycle",
@@ -228,6 +229,7 @@ export const en = {
     },
   },
   events: {
+    posters: "Posters",
     title: "Events",
     upcoming: "Upcoming events",
     noUpcoming: "No upcoming events are announced yet.",

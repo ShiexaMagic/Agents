@@ -60,6 +60,19 @@ export const Events: CollectionConfig = {
       ],
     },
     {
+      type: "row",
+      fields: [
+        {
+          name: "image",
+          type: "upload",
+          relationTo: "media",
+          label: l("ფოტო", "Photo"),
+          admin: { description: l("ცარიელი = სერიის ფოტო.", "Empty = the series photo.") },
+        },
+        { name: "poster", type: "upload", relationTo: "media", label: l("აფიშა", "Poster") },
+      ],
+    },
+    {
       name: "series",
       type: "select",
       label: l("ტიპი / სერია", "Type / series"),

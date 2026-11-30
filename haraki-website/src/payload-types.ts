@@ -143,6 +143,10 @@ export interface Performance {
    */
   cover?: (number | null) | Media;
   gallery?: (number | Media)[] | null;
+  /**
+   * Portrait poster — shown next to the details; also used on cards when there is no stage photo.
+   */
+  posters?: (number | Media)[] | null;
   textBy?: string | null;
   director?: string | null;
   durationMinutes?: number | null;
@@ -221,9 +225,15 @@ export interface Performance {
 export interface Media {
   id: number;
   /**
+   * Shown in small type under the photo.
+   */
+  credit?: string | null;
+  /**
    * Describe what is in the photo — read by screen readers and search engines.
    */
   alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -285,6 +295,11 @@ export interface Event {
   price?: string | null;
   ticketUrl?: string | null;
   link?: string | null;
+  /**
+   * Empty = the series photo.
+   */
+  image?: (number | null) | Media;
+  poster?: (number | null) | Media;
   series: 'opus' | 'screen-sounds' | 'projection-24' | 'concert' | 'reading' | 'other';
   active?: boolean | null;
   seed?: {
@@ -707,6 +722,7 @@ export interface PerformancesSelect<T extends boolean = true> {
   description?: T;
   cover?: T;
   gallery?: T;
+  posters?: T;
   textBy?: T;
   director?: T;
   durationMinutes?: T;
@@ -768,6 +784,8 @@ export interface EventsSelect<T extends boolean = true> {
   price?: T;
   ticketUrl?: T;
   link?: T;
+  image?: T;
+  poster?: T;
   series?: T;
   active?: T;
   seed?:
@@ -868,7 +886,10 @@ export interface VideosSelect<T extends boolean = true> {
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
+  credit?: T;
   alt?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1234,6 +1255,8 @@ export interface EventsPage {
         title: string;
         text?: string | null;
         price?: string | null;
+        image?: (number | null) | Media;
+        posters?: (number | Media)[] | null;
         id?: string | null;
       }[]
     | null;
@@ -1517,6 +1540,8 @@ export interface EventsPageSelect<T extends boolean = true> {
         title?: T;
         text?: T;
         price?: T;
+        image?: T;
+        posters?: T;
         id?: T;
       };
   seo?:

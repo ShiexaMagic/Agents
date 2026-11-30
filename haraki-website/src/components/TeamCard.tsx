@@ -21,6 +21,7 @@ export function TeamCard({ member: m, locale }: { member: TeamMember; locale: Lo
             alt={m.photo.alt[locale]}
             fill
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+            style={{ objectPosition: m.photo.position ?? "50% 20%" }}
             className="object-cover grayscale transition-transform duration-700 group-hover:scale-105"
           />
         ) : (

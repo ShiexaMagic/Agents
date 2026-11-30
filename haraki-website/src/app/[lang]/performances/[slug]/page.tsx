@@ -3,10 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
+import { Gallery, type GalleryItem } from "@/components/Gallery";
 import { ArrowIcon } from "@/components/Icons";
 import { Container } from "@/components/Section";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import { getPerformanceBySlug, getPerformances, getSeo, getSiteSettings } from "@/lib/cms";
+import type { Img } from "@/lib/cms-types";
+import type { Locale } from "@/i18n/config";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { formatDateTime, formatDayMonth, formatIntermissions, formatPremiere } from "@/lib/format";
@@ -63,6 +66,9 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
     ...((dateTicketUrl || ticketUrl) && { offers: { "@type": "Offer", url: dateTicketUrl || ticketUrl, priceCurrency: "GEL" } }),
   }));
 
+  // Stage photos for the photo strip (the cover first, so it can be opened large too).
+  const photos = [...(p.hasPhoto ? [p.image] : []), ...p.gallery];
+
   const credits = [
     ...(p.textBy ? [{ role: { ka: dict.performances.textBy, en: dict.performances.textBy }, name: p.textBy }] : []),
     ...(p.director ? [{ role: { ka: dict.performances.director, en: dict.performances.director }, name: p.director }] : []),
@@ -86,7 +92,15 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
       )}
       <header className="relative border-b border-line">
         <div className="relative h-[42vh] min-h-72 w-full overflow-hidden sm:h-[56vh]">
-          <Image src={p.image.src} alt={p.image.alt[lang]} fill priority sizes="100vw" className={`object-cover ${isPast ? "grayscale" : ""}`} />
+          <Image
+            src={p.image.large}
+            alt={p.image.alt[lang]}
+            fill
+            priority
+            sizes="100vw"
+            style={{ objectPosition: p.image.position ?? "50% 35%" }}
+            className={`object-cover ${isPast ? "grayscale" : ""} ${p.hasPhoto ? "" : "opacity-60 blur-sm"}`}
+          />
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-transparent" />
         </div>
         <Container className="relative -mt-28 pb-12 sm:-mt-36">
@@ -95,6 +109,7 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
           </Link>
           <h1 className="animate-fade-up mt-2 text-4xl font-bold sm:text-6xl">{p.title[lang]}</h1>
           {p.summary && <p className="mt-5 max-w-2xl text-lg text-muted sm:text-xl">{p.summary[lang]}</p>}
+          {p.hasPhoto && p.image.credit && <p className="font-accent mt-4 text-xs text-muted">{p.image.credit[lang]}</p>}
         </Container>
       </header>
 
@@ -144,7 +159,13 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
           )}
         </div>
 
-        <aside className="lg:sticky lg:top-28 lg:self-start">
+        <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
+          {p.posters.length > 0 && (
+            <div>
+              <p className="eyebrow mb-3">{dict.performances.poster}</p>
+              <Gallery items={toItems(p.posters, lang, p.title[lang])} labels={dict.gallery} layout="posters" />
+            </div>
+          )}
           <div className="border border-line bg-surface p-6">
             {!isPast && <p className="eyebrow mb-4">{dict.performances.inRepertoire}</p>}
             {facts.length > 0 && (
@@ -247,22 +268,30 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
         </section>
       )}
 
-      {p.gallery.length > 0 && (
+      {photos.length > 0 && (
         <section aria-labelledby="perf-photos" className="border-t border-line py-14 sm:py-20">
           <Container>
             <h2 id="perf-photos" className="ink-underline mb-8 text-2xl font-bold">
               {dict.performances.photos}
             </h2>
-            <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-              {p.gallery.map((g) => (
-                <li key={g.src} className="relative aspect-[3/2] overflow-hidden border border-line bg-surface">
-                  <Image src={g.src} alt={g.alt[lang]} fill sizes="(min-width: 768px) 33vw, 50vw" className="object-cover" />
-                </li>
-              ))}
-            </ul>
+            <Gallery items={toItems(photos, lang, p.title[lang])} labels={dict.gallery} layout="strip" />
           </Container>
         </section>
       )}
     </article>
   );
+}
+
+/** Images → lightbox items (alt text doubles as caption; credit shown in the lightbox). */
+function toItems(images: Img[], lang: Locale, title: string): GalleryItem[] {
+  return images.map((im) => ({
+    src: im.src,
+    large: im.large,
+    alt: im.alt[lang] || title,
+    caption: im.alt[lang] || title,
+    width: im.width,
+    height: im.height,
+    position: im.position,
+    credit: im.credit?.[lang],
+  }));
 }

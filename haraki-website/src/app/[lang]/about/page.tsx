@@ -109,7 +109,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
               >
                 <div className="relative aspect-[4/5] overflow-hidden border border-line bg-surface">
                   {m.photo ? (
-                    <Image src={m.photo.src} alt={m.photo.alt[lang]} fill sizes="11rem" className="object-cover grayscale" />
+                    <Image src={m.photo.src} alt={m.photo.alt[lang]} fill sizes="11rem" style={{ objectPosition: m.photo.position ?? "50% 20%" }} className="object-cover grayscale" />
                   ) : (
                     <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center font-display text-5xl font-bold text-muted">
                       {m.name[lang]

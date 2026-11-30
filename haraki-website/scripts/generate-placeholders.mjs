@@ -1,4 +1,4 @@
-// Generates the monochrome placeholder images used by the seed script (src/seed/images). Run: npm run placeholders
+// Generates the few remaining monochrome placeholder images (shop items, video posters) used by the seed script. Run: npm run placeholders
 // Real photos are uploaded in the admin (Images); these placeholders only fill a fresh database.
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -60,32 +60,7 @@ function write(rel, svg) {
   writeFileSync(file, svg);
 }
 
-// Performances
-for (const [slug, title] of [
-  ["chat", "CHAT"],
-  ["pathetic-monologues", "Monologues"],
-  ["jocasta-raw-material", "Jocasta"],
-  ["persephone", "Persephone"],
-  ["berserkers-harlequins-testament", "Harlequin"],
-  ["berserkers-philoctetes", "Philoctetes"],
-  ["berserkers-mission-remembering-a-myth", "Mission"],
-  ["hamlet", "Hamlet"],
-  ["ha", "HA"],
-  ["berserkers-i-mission", "Berserkers I"],
-  ["berserkers-at-home", "At Home"],
-  ["quartet", "Quartet"],
-  ["life-x3", "Life x3"],
-  ["three-sisters", "Three Sisters"],
-  ["the-tenant", "The Tenant"],
-  ["brunteti-the-return", "Brunteti"],
-]) write(`performances/${slug}.svg`, frame({ w: 1200, h: 800, seed: slug, title, sub: "PLACEHOLDER IMAGE", strokes: 4 }));
-
-// Gallery
-const portraitGallery = new Set([2, 5, 9]);
-for (let i = 1; i <= 9; i++) {
-  const [w, h] = portraitGallery.has(i) ? [800, 1000] : [1200, 800];
-  write(`gallery/photo-${i}.svg`, frame({ w, h, seed: `gallery-${i}`, dark: i % 4 !== 0, strokes: 5, sub: `PLACEHOLDER · PHOTO ${i}` }));
-}
+// Gallery video posters
 for (let i = 1; i <= 2; i++) write(`gallery/video-${i}.svg`, frame({ w: 1280, h: 720, seed: `video-${i}`, strokes: 3, sub: `PLACEHOLDER · VIDEO ${i}` }));
 
 // Shop — books (light covers) and posters (dark)

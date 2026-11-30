@@ -57,6 +57,19 @@ export const Performances: CollectionConfig = {
               hasMany: true,
               label: l("დამატებითი ფოტოები", "More photos"),
             },
+            {
+              name: "posters",
+              type: "upload",
+              relationTo: "media",
+              hasMany: true,
+              label: l("აფიშა / პოსტერი", "Poster(s)"),
+              admin: {
+                description: l(
+                  "ვერტიკალური აფიშა — ჩანს სპექტაკლის გვერდზე ინფორმაციის გვერდით; თუ მთავარი ფოტო არ არის, ბარათზეც.",
+                  "Portrait poster — shown next to the details; also used on cards when there is no stage photo.",
+                ),
+              },
+            },
           ],
         },
         {

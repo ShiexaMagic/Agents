@@ -6,7 +6,7 @@ import { ArrowIcon } from "@/components/Icons";
 import { PerformanceCard } from "@/components/PerformanceCard";
 import { Reveal } from "@/components/Reveal";
 import { Container, PageHeader, SectionHeading } from "@/components/Section";
-import { getEvents, getPerformances, getSeo, getSiteSettings, pageTexts } from "@/lib/cms";
+import { getEvents, getPerformances, getSeo, getSeriesImages, getSiteSettings, pageTexts } from "@/lib/cms";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildMetadata } from "@/lib/metadata";
@@ -77,7 +77,7 @@ export default async function PerformancesPage({ params }: PageProps<"/[lang]/pe
         </section>
       )}
 
-      <EventsStrip events={upcomingEvents(venueEvents)} locale={lang} dict={dict} />
+      <EventsStrip events={upcomingEvents(venueEvents)} locale={lang} dict={dict} seriesImages={await getSeriesImages()} />
     </>
   );
 }

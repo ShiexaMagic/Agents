@@ -84,6 +84,10 @@ The importer is **upgrade-safe**, so it can run on every build against the live 
   `[seed] summary …` line in the build log. The build does not fail because of content errors.
 - if image storage is unavailable (on Vercel without a valid `BLOB_READ_WRITE_TOKEN`), documents are
   imported **without images** and marked incomplete; the next deploy with working storage adds them.
+  A token that has the right format but is rejected/unreachable is detected by a quick check at the
+  start of the import (and uploads stop after 3 failures in a row), so it cannot stall the build.
+- the database schema is the same with or without the token (the storage plugin always adds its hidden
+  `prefix`/`_objectKey` media columns — `alwaysInsertFields`), so the committed migrations fit both.
 
 > Shop stock for the imported products starts at **10** — the theatre must set the real stock in
 > the admin (მაღაზია → პროდუქტები).

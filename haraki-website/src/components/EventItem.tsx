@@ -1,14 +1,31 @@
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import type { VenueEvent } from "@/lib/cms-types";
+import Image from "next/image";
+import type { Img, VenueEvent } from "@/lib/cms-types";
 import { formatDateTime } from "@/lib/format";
 import { ArrowIcon } from "./Icons";
 
 /** One event as a row: date block · series · title · programme · price · links. */
-export function EventItem({ event: e, locale, dict, compact }: { event: VenueEvent; locale: Locale; dict: Dictionary; compact?: boolean }) {
+export function EventItem({
+  event: e,
+  locale,
+  dict,
+  compact,
+  fallbackImage,
+}: {
+  event: VenueEvent;
+  locale: Locale;
+  dict: Dictionary;
+  compact?: boolean;
+  /** Photo of the event's series, used when the event has no own photo */
+  fallbackImage?: Img;
+}) {
   const d = e.date ? formatDateTime(e.date, locale) : null;
+  const image = e.image ?? fallbackImage;
   return (
-    <article className="grid grid-cols-[4.5rem_1fr] gap-4 border-b border-line py-5 sm:grid-cols-[6rem_1fr_auto] sm:gap-6">
+    <article
+      className={`grid grid-cols-[4.5rem_1fr] gap-4 border-b border-line py-5 sm:gap-6 ${image ? "sm:grid-cols-[6rem_9rem_1fr_auto]" : "sm:grid-cols-[6rem_1fr_auto]"}`}
+    >
       <div className="flex flex-col items-center justify-center border border-fg px-2 py-3 text-center">
         {d ? (
           <>
@@ -19,6 +36,11 @@ export function EventItem({ event: e, locale, dict, compact }: { event: VenueEve
           <span className="font-accent text-xs">—</span>
         )}
       </div>
+      {image && (
+        <div className="relative hidden aspect-[3/2] overflow-hidden border border-line bg-surface sm:block">
+          <Image src={image.src} alt="" fill sizes="9rem" style={{ objectPosition: image.position }} className="object-cover grayscale" />
+        </div>
+      )}
       <div className="min-w-0">
         <p className="eyebrow mb-1">
           {[dict.events.seriesNames[e.series], d ? `${d.weekday}${e.timeUnknown ? "" : ` · ${d.time}`}` : null, e.dateNote?.[locale]]
