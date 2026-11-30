@@ -9,9 +9,9 @@ import { RichText } from "@payloadcms/richtext-lexical/react";
 import { getPerformanceBySlug, getPerformances, getSeo, getSiteSettings } from "@/lib/cms";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { formatDateTime, formatIntermissions, formatPremiere } from "@/lib/format";
+import { formatDateTime, formatDayMonth, formatIntermissions, formatPremiere } from "@/lib/format";
 import { buildMetadata } from "@/lib/metadata";
-import { upcomingDates } from "@/lib/performances";
+import { cycleSiblings, pastDatesByYear, upcomingDates } from "@/lib/performances";
 import { siteUrl } from "@/lib/site-url";
 
 export const revalidate = 3600;
@@ -41,7 +41,9 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
   const p = await getPerformanceBySlug(slug);
   if (!hasLocale(lang) || !p) notFound();
   const dict = getDictionary(lang);
-  const [site, seo] = await Promise.all([getSiteSettings(), getSeo()]);
+  const [site, seo, all] = await Promise.all([getSiteSettings(), getSeo(), getPerformances()]);
+  const past = pastDatesByYear(p);
+  const siblings = cycleSiblings(all, p);
   const isPast = p.status === "archive";
   const next = isPast ? [] : upcomingDates(p);
   const ticketUrl = p.ticketUrl || (isPast ? undefined : site.ticketsUrl);
@@ -118,6 +120,13 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
             </section>
           )}
 
+          {p.supporters && (
+            <p className="mt-10 text-muted">
+              <span className="eyebrow mr-2">{dict.performances.supporters}</span>
+              {p.supporters[lang]}
+            </p>
+          )}
+
           {p.notes && p.notes.length > 0 && (
             <section aria-labelledby="notes" className="mt-14">
               <h2 id="notes" className="eyebrow mb-4">
@@ -153,14 +162,15 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
                 <p className="eyebrow">{dict.performances.nextDates}</p>
                 {next.length > 0 ? (
                   <ul className="mt-2 divide-y divide-line border-y border-line">
-                    {next.map(({ date, ticketUrl: dateUrl }) => {
+                    {next.map(({ date, ticketUrl: dateUrl, note, timeUnknown }) => {
                       const d = formatDateTime(date, lang);
                       return (
                         <li key={date} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
                           <time dateTime={date} className="font-semibold">
                             {d.full}
                           </time>
-                          <span className="text-sm text-muted">{`${d.weekday}, ${d.time}`}</span>
+                          <span className="text-sm text-muted">{timeUnknown ? d.weekday : `${d.weekday}, ${d.time}`}</span>
+                          {note && <span className="w-full text-sm text-muted">{note[lang]}</span>}
                           {dateUrl && (
                             <a href={dateUrl} target="_blank" rel="noopener noreferrer" className="font-accent w-full text-sm underline underline-offset-4">
                               {dict.common.buyTickets} <span className="sr-only">{dict.performances.opensNewTab}</span>
@@ -189,6 +199,53 @@ export default async function PerformancePage({ params }: PageProps<"/[lang]/per
           </div>
         </aside>
       </Container>
+
+      {past.length > 0 && (
+        <section aria-labelledby="past-shows" className="border-t border-line py-14 sm:py-20">
+          <Container>
+            <h2 id="past-shows" className="ink-underline mb-8 text-2xl font-bold">
+              {dict.performances.pastShows}
+            </h2>
+            <dl className="divide-y divide-line border-y border-line">
+              {past.map(({ year, dates }) => (
+                <div key={year} className="grid gap-2 py-4 sm:grid-cols-[6rem_1fr]">
+                  <dt className="font-display text-2xl font-bold">{year}</dt>
+                  <dd>
+                    <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                      {dates.map((d) => (
+                        <li key={d.date} className="font-accent text-sm">
+                          <time dateTime={d.date}>{formatDayMonth(d.date, lang)}</time>
+                          {d.note && <span className="text-muted"> — {d.note[lang]}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Container>
+        </section>
+      )}
+
+      {siblings.length > 0 && p.cycle && (
+        <section aria-labelledby="cycle" className="theme-paper py-14 sm:py-20">
+          <Container>
+            <p className="eyebrow mb-3">{dict.performances.cycle}</p>
+            <h2 id="cycle" className="ink-underline mb-8 text-2xl font-bold">
+              {p.cycle[lang]}
+            </h2>
+            <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+              {siblings.map((x) => (
+                <li key={x.slug}>
+                  <Link href={`/${lang}/performances/${x.slug}`} className="inline-flex min-h-11 items-center text-lg font-semibold underline-offset-4 hover:underline">
+                    {x.title[lang]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
+      )}
 
       {p.gallery.length > 0 && (
         <section aria-labelledby="perf-photos" className="border-t border-line py-14 sm:py-20">

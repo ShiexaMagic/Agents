@@ -84,6 +84,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const items: NavItem[] = [
     { href: `/${lang}`, label: dict.nav.home },
     { href: `/${lang}/performances`, label: dict.nav.performances },
+    { href: `/${lang}/events`, label: dict.nav.events },
     { href: `/${lang}/school`, label: dict.nav.school },
     { href: `/${lang}/shop`, label: dict.nav.shop },
     { href: `/${lang}/about`, label: dict.nav.about },

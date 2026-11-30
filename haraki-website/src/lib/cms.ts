@@ -7,6 +7,7 @@ import { siteUrl } from "./site-url";
 import type {
   AboutPage,
   Course,
+  EventsPage,
   GalleryPhoto,
   GalleryVideo,
   HomePage,
@@ -87,7 +88,9 @@ function mapPerformance(d: any): Performance {
     premiereYearOnly: Boolean(d.premiereYearOnly),
     ticketUrl: d.ticketUrl || undefined,
     soldOut: Boolean(d.soldOut),
-    showDates: (d.showDates ?? []).map((s: any) => ({ date: s.date, ticketUrl: s.ticketUrl || undefined })),
+    showDates: (d.showDates ?? []).map((s: any) => ({ date: s.date, ticketUrl: s.ticketUrl || undefined, note: optL(s.note), timeUnknown: Boolean(s.timeUnknown) })),
+    cycle: optL(d.cycle),
+    supporters: optL(d.supporters),
     notes: (d.notes ?? []).map((n: any) => L(n.text)),
     credits: (d.credits ?? []).map((c: any) => ({ role: L(c.role), name: L(c.name) })),
     image: img(d.cover) ?? PLACEHOLDER_IMG,
@@ -136,16 +139,46 @@ export const getPerformanceBySlug = cache(async (slug: string) => {
   return res.docs[0] ? mapPerformance(res.docs[0]) : null;
 });
 
+/** All visible events, newest first (events without a date at the end). */
 export const getEvents = cache(async (): Promise<VenueEvent[]> => {
   const payload = await getPayloadClient();
-  const res = await payload.find({ collection: "events", locale: "all", limit: 100, sort: "_order", where: { active: { equals: true } } });
-  return res.docs.map((d: any) => ({ id: d.id, title: L(d.title), text: optL(d.text) }));
+  const res = await payload.find({ collection: "events", locale: "all", limit: 500, sort: "-date", where: { active: { equals: true } } });
+  return res.docs.map((d: any) => ({
+    id: d.id,
+    title: L(d.title),
+    text: optL(d.text),
+    series: d.series ?? "other",
+    date: d.date || undefined,
+    timeUnknown: Boolean(d.timeUnknown),
+    dateNote: optL(d.dateNote),
+    price: optL(d.price),
+    ticketUrl: d.ticketUrl || undefined,
+    link: d.link || undefined,
+  }));
+});
+
+export const getEventsPage = cache(async (): Promise<EventsPage> => {
+  const payload = await getPayloadClient();
+  const d: any = await payload.findGlobal({ slug: "events-page", locale: "all" });
+  return {
+    title: L(d.title),
+    intro: L(d.intro),
+    series: (d.series ?? []).map((s: any) => ({ key: s.key, title: L(s.title), text: optL(s.text), price: optL(s.price) })),
+    seo: seoOf(d.seo),
+  };
 });
 
 export const getTeam = cache(async (): Promise<TeamMember[]> => {
   const payload = await getPayloadClient();
   const res = await payload.find({ collection: "team-members", locale: "all", depth: 1, limit: 200, sort: "_order" });
-  return res.docs.map((d: any) => ({ id: d.id, name: L(d.name), role: L(d.role), group: d.group, bio: optL(d.bio), photo: img(d.photo) }));
+  return res.docs.map((d: any) => ({
+    id: d.id,
+    name: L(d.name),
+    role: L(d.role),
+    groups: Array.isArray(d.group) ? d.group : d.group ? [d.group] : [],
+    bio: optL(d.bio),
+    photo: img(d.photo),
+  }));
 });
 
 export const getCourses = cache(async (): Promise<Course[]> => {
@@ -281,6 +314,8 @@ export const getAboutPage = cache(async (): Promise<AboutPage> => {
     history: paragraphs(d.history),
     milestones: (d.milestones ?? []).map((m: any) => ({ year: str(m.year), text: L(m.text) })),
     mission: L(d.mission),
+    tours: (d.tours ?? []).map((t: any) => L(t.text)),
+    awards: (d.awards ?? []).map((t: any) => L(t.text)),
     seo: seoOf(d.seo),
   };
 });
@@ -288,7 +323,7 @@ export const getAboutPage = cache(async (): Promise<AboutPage> => {
 export const getSchoolPage = cache(async (): Promise<SchoolPage> => {
   const payload = await getPayloadClient();
   const d: any = await payload.findGlobal({ slug: "school-page", locale: "all" });
-  return { intro: L(d.intro), seo: seoOf(d.seo) };
+  return { intro: L(d.intro), applicationsOpen: Boolean(d.applicationsOpen), applicationsNote: optL(d.applicationsNote), seo: seoOf(d.seo) };
 });
 
 /** { title, description, intro } → { meta: { title, description }, intro } as used by page components. */

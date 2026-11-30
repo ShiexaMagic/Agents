@@ -6,6 +6,7 @@ import { Reveal } from "@/components/Reveal";
 import { Container, PageHeader, SectionHeading } from "@/components/Section";
 import { TeamCard } from "@/components/TeamCard";
 import { getAboutPage, getTeam } from "@/lib/cms";
+import type { TeamMember } from "@/lib/cms-types";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildMetadata } from "@/lib/metadata";
@@ -23,10 +24,12 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
   const dict = getDictionary(lang);
   const [cms, team] = await Promise.all([getAboutPage(), getTeam()]);
   const aboutPage = { ...cms, meta: cms.seo };
-  const founders = team.filter((m) => m.group === "founders");
-  const actors = team.filter((m) => m.group === "ensemble");
-  const guestDirectors = team.filter((m) => m.group === "guest-directors");
-  const teachers = team.filter((m) => m.group === "teachers");
+  const inGroup = (g: TeamMember["groups"][number]) => team.filter((m) => m.groups.includes(g));
+  const founders = inGroup("founders");
+  const actors = inGroup("ensemble");
+  const guestDirectors = inGroup("guest-directors");
+  const creative = inGroup("creative");
+  const teachers = inGroup("teachers");
 
   return (
     <>
@@ -44,7 +47,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           </div>
           <ol className="relative space-y-8 border-l-2 border-fg pl-8 lg:mt-24">
             {aboutPage.milestones.map((m, i) => (
-              <Reveal as="li" key={m.year} delay={i * 100} className="relative">
+              <Reveal as="li" key={`${m.year}-${i}`} delay={(i % 6) * 80} className="relative">
                 <span aria-hidden="true" className="absolute top-2 -left-[2.45rem] h-3 w-3 rotate-45 bg-fg" />
                 <p className="font-display text-3xl font-bold">{m.year}</p>
                 <p className="text-muted">{m.text[lang]}</p>
@@ -68,6 +71,30 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         </Container>
       </section>
 
+      {(aboutPage.tours.length > 0 || aboutPage.awards.length > 0) && (
+        <section aria-label={dict.about.tours} className="py-16 sm:py-24">
+          <Container className="grid gap-12 md:grid-cols-2">
+            {[
+              { id: "tours", title: dict.about.tours, items: aboutPage.tours },
+              { id: "awards", title: dict.about.awards, items: aboutPage.awards },
+            ]
+              .filter((b) => b.items.length)
+              .map((b) => (
+                <div key={b.id}>
+                  <SectionHeading id={b.id} title={b.title} />
+                  <ul className="divide-y divide-line border-y border-line">
+                    {b.items.map((t, i) => (
+                      <li key={i} className="py-3 text-lg">
+                        {t[lang]}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+          </Container>
+        </section>
+      )}
+
       {founders.length > 0 && (
       <section aria-labelledby="founders" className="py-16 sm:py-24">
         <Container>
@@ -81,7 +108,17 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
                 className="grid grid-cols-[7rem_minmax(0,1fr)] items-end gap-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-5"
               >
                 <div className="relative aspect-[4/5] overflow-hidden border border-line bg-surface">
-                  {m.photo && <Image src={m.photo.src} alt={m.photo.alt[lang]} fill sizes="11rem" className="object-cover grayscale" />}
+                  {m.photo ? (
+                    <Image src={m.photo.src} alt={m.photo.alt[lang]} fill sizes="11rem" className="object-cover grayscale" />
+                  ) : (
+                    <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center font-display text-5xl font-bold text-muted">
+                      {m.name[lang]
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map((w) => w[0])
+                        .join("")}
+                    </span>
+                  )}
                 </div>
                 <div>
                   <h3 className="text-xl font-bold [overflow-wrap:anywhere] sm:text-3xl">{m.name[lang]}</h3>
@@ -116,6 +153,21 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           <SectionHeading id="guest-directors" title={dict.about.guestDirectors} />
           <ul className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
             {guestDirectors.map((m, i) => (
+              <Reveal as="li" key={m.id} delay={(i % 4) * 100}>
+                <TeamCard member={m} locale={lang} />
+              </Reveal>
+            ))}
+          </ul>
+        </Container>
+      </section>
+      )}
+
+      {creative.length > 0 && (
+      <section aria-labelledby="creative" className="border-t border-line py-16 sm:py-24">
+        <Container>
+          <SectionHeading id="creative" title={dict.about.creative} />
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
+            {creative.map((m, i) => (
               <Reveal as="li" key={m.id} delay={(i % 4) * 100}>
                 <TeamCard member={m} locale={lang} />
               </Reveal>

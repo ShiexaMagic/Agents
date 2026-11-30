@@ -1,55 +1,55 @@
-/**
- * TEAM — founders, actors, guest directors and school teachers.
- * Names/roles from Haraki's public information. No bios are invented: add `bio` when the theatre
- * provides one. Photos are neutral placeholders — put portraits (e.g. 800×1000) in
- * /public/images/team/ and update `photo.src`.
- * NOTE: Georgian spellings of names only known in Latin script were transliterated — VERIFY ("verify").
- */
-import type { Localized, TeamMember } from "./types";
+/** Team — names and roles from the Instagram posts (instagram-overview.md). No bios, no photos yet. */
+import { P } from "./people";
+import { loc, type Localized } from "./types";
 
-const member = (id: string, name: Localized, role: Localized, photo: string): TeamMember => ({
-  id,
-  name,
-  role,
-  photo: {
-    src: `/images/team/${photo}.svg`,
-    alt: { ka: `${name.ka} — დროებითი ფოტო`, en: `${name.en} — placeholder photo` },
-    width: 800,
-    height: 1000,
-  },
-});
+export type Group = "founders" | "ensemble" | "guest-directors" | "creative" | "teachers";
+export type SeedMember = { key: string; name: Localized; role: Localized; groups: Group[] };
 
-const actor = { ka: "მსახიობი", en: "Actor" };
-const guestDirector = { ka: "მოწვეული რეჟისორი", en: "Guest director" };
+const actor = loc("მსახიობი", "Actor");
+const a = (key: keyof typeof P, extra: Group[] = []): SeedMember => ({ key, name: P[key], role: actor, groups: ["ensemble", ...extra] });
 
-export const founders: TeamMember[] = [
-  member("sandro-kalandadze", { ka: "სანდრო კალანდაძე", en: "Sandro Kalandadze" }, { ka: "დამფუძნებელი, სამხატვრო ხელმძღვანელი", en: "Co-founder, artistic director" }, "director"),
-  member(
-    "mariam-megvinetukhutsesi",
-    { ka: "მარიამ მეღვინეთუხუცესი", en: "Mariam Megvinetukhutsesi" },
-    { ka: "დამფუძნებელი, დრამატურგი, თეატრის დირექტორი", en: "Co-founder, playwright, director of the theatre" },
-    "founder-2",
-  ),
-];
-
-export const actors: TeamMember[] = [
-  member("anano-makharadze", { ka: "ანანო მახარაძე", en: "Anano Makharadze" }, actor, "actor-1"), // verify
-  member("nini-iashvili", { ka: "ნინი იაშვილი", en: "Nini Iashvili" }, actor, "actor-2"), // verify
-  member("gvantsa-enukidze", { ka: "გვანცა ენუქიძე", en: "Gvantsa Enukidze" }, actor, "actor-3"), // verify
-  member("ana-nikolashvili", { ka: "ანა ნიკოლაშვილი", en: "Ana Nikolashvili" }, actor, "actor-4"), // verify
-  member("mate-khidesheli", { ka: "მათე ხიდეშელი", en: "Mate Khidesheli" }, actor, "actor-5"), // verify
-  member("sopiko-gvimradze", { ka: "სოფიკო გვიმრაძე", en: "Sopiko Gvimradze" }, actor, "actor-6"), // verify
-  member("shalva-devdariani", { ka: "შალვა დევდარიანი", en: "Shalva Devdariani" }, actor, "actor-7"), // verify
-];
-
-export const guestDirectors: TeamMember[] = [
-  member("giorgi-jamburia", { ka: "გიორგი ჯამბურია", en: "Giorgi Jamburia" }, guestDirector, "guest-1"), // verify
-  member("anastasia-chanturaia", { ka: "ანასტასია ჭანტურაია", en: "Anastasia Chanturaia" }, guestDirector, "guest-2"), // verify
-  member("ilia-korkashvili", { ka: "ილია კორკაშვილი", en: "Ilia Korkashvili" }, guestDirector, "guest-3"), // verify
-];
-
-/** PLACEHOLDER — school teachers will be provided by the theatre. */
-export const teachers: TeamMember[] = [
-  member("teacher-1", { ka: "პედაგოგი (დროებითი)", en: "Teacher (placeholder)" }, { ka: "სამსახიობო ოსტატობა", en: "Acting" }, "teacher-1"),
-  member("teacher-2", { ka: "პედაგოგი (დროებითი)", en: "Teacher (placeholder)" }, { ka: "მეტყველება და მოძრაობა", en: "Voice & movement" }, "teacher-2"),
+export const team: SeedMember[] = [
+  // Founders
+  { key: "kalandadze", name: P.kalandadze, role: loc("დამფუძნებელი, სამხატვრო ხელმძღვანელი", "Co-founder, artistic director"), groups: ["founders", "teachers"] },
+  { key: "megvinyte", name: P.megvinyte, role: loc("დამფუძნებელი, დრამატურგი, თეატრის დირექტორი", "Co-founder, playwright, director of the theatre"), groups: ["founders"] },
+  // Guest directors
+  { key: "jamburia", name: P.jamburia, role: loc("რეჟისორი — ციკლი „ბერსერკები“ (@pa.laboratory)", "Director — the Berserkers cycle (@pa.laboratory)"), groups: ["guest-directors", "teachers"] },
+  { key: "korkashvili", name: P.korkashvili, role: loc("რეჟისორი — „პათეტიკური მონოლოგები“, „ჩატი“", "Director — Pathetic Monologues, CHAT"), groups: ["guest-directors"] },
+  { key: "chanturaia", name: P.chanturaia, role: loc("ავტორი და რეჟისორი — „პერსეფონე“; მსახიობი", "Author & director — Persephone; actor"), groups: ["guest-directors", "ensemble"] },
+  // Regular creative team
+  { key: "okhikiani", name: P.okhikiani, role: loc("სცენოგრაფი", "Scenographer"), groups: ["creative"] },
+  { key: "zakareishvili", name: P.zakareishvili, role: loc("კომპოზიტორი", "Composer"), groups: ["creative"] },
+  { key: "khorbaladze", name: P.khorbaladze, role: loc("კომპოზიტორი", "Composer"), groups: ["creative"] },
+  { key: "arganashvili", name: P.arganashvili, role: loc("განათება", "Lighting"), groups: ["creative"] },
+  { key: "padiurashvili", name: P.padiurashvili, role: loc("ხმა", "Sound"), groups: ["creative"] },
+  { key: "khidasheli", name: P.khidasheli, role: loc("ვიდეოპროექცია", "Video projection"), groups: ["creative"] },
+  // Ensemble — everyone appearing in the casts
+  a("gabisonia"),
+  a("makharadze"),
+  a("khachidze"),
+  a("iashvili"),
+  a("enukidze"),
+  a("nikolashvili"),
+  a("razmadze"),
+  a("gvimradze"),
+  a("lashkhi"),
+  a("khidesheli"),
+  a("rekhviashviliTemo"),
+  a("tarkhnishvili"),
+  a("maisashvili"),
+  a("giorganashvili"),
+  a("rekhviashviliGigi"),
+  a("sirbilashvili"),
+  a("mirianashvili"),
+  a("tsereteli"),
+  a("chkhikvadze"),
+  a("tediashvili"),
+  a("devdariani"),
+  a("chumashvili"),
+  a("tatishvili"),
+  a("kartozia"),
+  a("baratashvili"),
+  a("japaridze"),
+  a("sharvashidze"),
+  a("kavrelishvili"),
 ];

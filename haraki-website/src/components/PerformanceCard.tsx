@@ -21,7 +21,7 @@ export function PerformanceCard({ performance: p, locale, dict, headingLevel: H 
   const href = `/${locale}/performances/${p.slug}`;
 
   const meta = [
-    d ? `${d.weekday} · ${d.time}` : past ? (p.premiere ? formatPremiere(p.premiere, locale, p.premiereYearOnly) : null) : dict.performances.inRepertoire,
+    d ? (next?.timeUnknown ? d.weekday : `${d.weekday} · ${d.time}`) : past ? (p.premiere ? formatPremiere(p.premiere, locale, p.premiereYearOnly) : null) : dict.performances.inRepertoire,
     p.durationMinutes ? `${p.durationMinutes} ${dict.common.minutes}` : null,
   ].filter(Boolean);
 
@@ -49,6 +49,7 @@ export function PerformanceCard({ performance: p, locale, dict, headingLevel: H 
       </div>
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         {meta.length > 0 && <p className="eyebrow mb-2">{meta.join(" · ")}</p>}
+        {p.cycle && <p className="font-accent mb-1 text-xs text-muted">{p.cycle[locale]}</p>}
         <H className="text-2xl font-bold">
           <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">
             {p.title[locale]}
@@ -57,7 +58,7 @@ export function PerformanceCard({ performance: p, locale, dict, headingLevel: H 
         <p className="font-accent mt-3 flex-1 text-sm text-muted">{p.summary?.[locale]}</p>
         <div className="font-accent mt-5 flex items-center justify-between gap-3 border-t border-line pt-4 text-sm">
           <span className="font-semibold">
-            {past ? "" : p.priceLabel ? p.priceLabel[locale] : dict.performances.datesOnline}
+            {past ? "" : p.priceLabel ? p.priceLabel[locale] : d ? d.full : dict.performances.datesOnline}
           </span>
           <span className="inline-flex shrink-0 items-center gap-1 font-semibold" aria-hidden="true">
             {dict.common.details} <ArrowIcon className="transition-transform group-hover:translate-x-1" />

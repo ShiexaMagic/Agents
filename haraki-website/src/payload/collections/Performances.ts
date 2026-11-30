@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { siteUrl } from "@/lib/site-url";
-import { anyone, contentHooks, groups, l, loggedIn, slugField, sortableNote } from "../shared";
+import { anyone, contentHooks, groups, l, loggedIn, requiredUnlessSeeding, seedField, slugField, sortableNote } from "../shared";
 
 export const Performances: CollectionConfig = {
   slug: "performances",
@@ -47,7 +47,8 @@ export const Performances: CollectionConfig = {
               type: "upload",
               relationTo: "media",
               label: l("მთავარი ფოტო", "Cover image"),
-              required: true,
+              admin: { description: l("სავალდებულო.", "Required.") },
+              validate: requiredUnlessSeeding as never,
             },
             {
               name: "gallery",
@@ -101,6 +102,13 @@ export const Performances: CollectionConfig = {
               ],
             },
             {
+              name: "supporters",
+              type: "text",
+              label: l("მხარდამჭერები", "Supported by"),
+              localized: true,
+              admin: { placeholder: "UNFPA, ევროკავშირი" },
+            },
+            {
               name: "ticketUrl",
               type: "text",
               label: l("ბილეთების ბმული (biletebi.ge)", "Ticket link (biletebi.ge)"),
@@ -113,8 +121,8 @@ export const Performances: CollectionConfig = {
               labels: { singular: l("თარიღი", "Date"), plural: l("თარიღები", "Dates") },
               admin: {
                 description: l(
-                  "არასავალდებულო. თუ თარიღებს დაამატებთ, საიტზე გამოჩნდება ზუსტი თარიღები „თარიღები biletebi.ge-ზე“-ს ნაცვლად. ჩავლილი თარიღები ავტომატურად იმალება.",
-                  "Optional. When present, the site shows these dates instead of “dates on biletebi.ge”. Past dates hide automatically.",
+                  "არასავალდებულო. მომავალი თარიღები ჩანს „უახლოესი თარიღების“ ნაწილში, ჩავლილი — სპექტაკლის გვერდზე, „წარსული ჩვენებების“ სიაში.",
+                  "Optional. Upcoming dates are shown as upcoming; past dates are listed compactly as past performances.",
                 ),
               },
               fields: [
@@ -134,6 +142,23 @@ export const Performances: CollectionConfig = {
                       type: "text",
                       label: l("ბილეთის ბმული ამ თარიღზე", "Ticket link for this date"),
                       admin: { description: l("ცარიელი = სპექტაკლის საერთო ბმული.", "Empty = the performance's ticket link.") },
+                    },
+                  ],
+                },
+                {
+                  type: "row",
+                  fields: [
+                    {
+                      name: "note",
+                      type: "text",
+                      label: l("შენიშვნა", "Note"),
+                      localized: true,
+                      admin: { placeholder: "პრემიერა / ინგლისური სუბტიტრებით / ფესტივალი" },
+                    },
+                    {
+                      name: "timeUnknown",
+                      type: "checkbox",
+                      label: l("დრო უცნობია (მხოლოდ თარიღი ჩანს)", "Time not announced (show date only)"),
                     },
                   ],
                 },
@@ -175,6 +200,16 @@ export const Performances: CollectionConfig = {
     },
     slugField("title"),
     {
+      name: "cycle",
+      type: "text",
+      label: l("ციკლი", "Cycle"),
+      localized: true,
+      admin: {
+        position: "sidebar",
+        description: l("ერთი ციკლის სპექტაკლებს ერთნაირი სახელი მიეცით, მაგ. „ბერსერკები“ — გვერდზე ერთად გამოჩნდებიან.", "Give parts of the same cycle the same name, e.g. “Berserkers”."),
+      },
+    },
+    {
       name: "status",
       type: "select",
       label: l("სტატუსი", "Status"),
@@ -187,5 +222,6 @@ export const Performances: CollectionConfig = {
         { value: "hidden", label: l("დამალული", "Hidden") },
       ],
     },
+    seedField,
   ],
 };

@@ -1,5 +1,5 @@
 import type { CollectionConfig } from "payload";
-import { anyone, contentHooks, groups, l, loggedIn, sortableNote } from "../shared";
+import { anyone, contentHooks, groups, l, loggedIn, seedField, sortableNote } from "../shared";
 
 export const GalleryPhotos: CollectionConfig = {
   slug: "gallery-photos",
@@ -17,6 +17,7 @@ export const GalleryPhotos: CollectionConfig = {
   fields: [
     { name: "image", type: "upload", relationTo: "media", label: l("ფოტო", "Photo"), required: true },
     { name: "caption", type: "text", label: l("წარწერა", "Caption"), required: true, localized: true },
+    seedField,
   ],
 };
 
@@ -58,5 +59,6 @@ export const Videos: CollectionConfig = {
       label: l("გარეკანის ფოტო", "Poster image"),
       admin: { description: l("ჩანს ვიდეოს ჩართვამდე.", "Shown before the video is played.") },
     },
+    seedField,
   ],
 };

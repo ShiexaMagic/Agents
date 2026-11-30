@@ -1,131 +1,52 @@
 /**
- * SHOP PRODUCTS — books (plays, publications) and posters.
- * --------------------------------------------------------
- * PLACEHOLDER data — the theatre will provide the real products, prices and photos.
- * - `price` is in GEL and is the only price the server trusts when an order is placed.
- * - `stock`: number of units available (0 = sold out). Update it manually after sales,
- *   or connect an inventory system later (see README → Shop).
- * - Images: put files in /public/images/shop/ (any of .jpg/.webp/.png) and update `images`.
+ * Shop — products and prices from the Instagram posts. Stock (10) is a starting value: the theatre
+ * must set the real stock in the admin. Images are placeholders until real photos are uploaded.
  */
-import type { Localized, Product } from "./types";
+import { P } from "./people";
+import { loc, type Localized } from "./types";
 
-const img = (file: string, alt: Localized, width = 800, height = 1000) => ({
-  src: `/images/shop/${file}`,
-  alt,
-  width,
-  height,
-});
+export type SeedProduct = {
+  slug: string;
+  category: "books" | "posters";
+  title: Localized;
+  creator: Localized;
+  description: Localized;
+  price: number;
+  stock: number;
+  image: { file: string; alt: Localized };
+};
 
-export const products: Product[] = [
-  // ---- Books (PLACEHOLDERS) ----
+const placeholderAlt = (ka: string, en: string) => loc(`${ka} — დროებითი სურათი`, `${en} — placeholder image`);
+
+export const products: SeedProduct[] = [
   {
-    slug: "sample-book-1",
+    slug: "de-nostalgia-magazine",
     category: "books",
-    title: { ka: "სანიმუშო წიგნი 1", en: "Sample book 1" },
-    creator: { ka: "ავტორი (დროებითი)", en: "Author (placeholder)" },
-    description: {
-      ka: ["სანიმუშო აღწერა: აქ განთავსდება ინფორმაცია წიგნის შესახებ — პიესა, გამოცემა ან ფოტოალბომი."],
-      en: ["Placeholder description: information about the book — a play text, publication or photo book — goes here."],
-    },
-    format: { ka: "რბილი ყდა (დროებითი)", en: "Paperback (placeholder)" },
-    price: 25,
-    stock: 18,
-    images: [
-      img("book-1.svg", { ka: "წიგნის ყდა — დროებითი სურათი", en: "Book cover — placeholder image" }),
-      img("book-1-inside.svg", { ka: "წიგნის გვერდები — დროებითი სურათი", en: "Inside pages — placeholder image" }),
-    ],
+    title: loc("ჟურნალი De:nostalgia", "De:nostalgia magazine"),
+    creator: loc("ჰარაკი", "Haraki"),
+    description: loc("ჰარაკის ჟურნალი De:nostalgia. ნომრების პრეზენტაციები თეატრში 2021 და 2023 წლებში გაიმართა.", "Haraki's De:nostalgia magazine. Issues were presented at the theatre in 2021 and 2023."),
+    price: 21,
+    stock: 10,
+    image: { file: "shop/book-1.svg", alt: placeholderAlt("De:nostalgia", "De:nostalgia") },
   },
   {
-    slug: "sample-book-2",
+    slug: "temo-rekhviashvili-book",
     category: "books",
-    title: { ka: "სანიმუშო წიგნი 2", en: "Sample book 2" },
-    creator: { ka: "ავტორი (დროებითი)", en: "Author (placeholder)" },
-    description: {
-      ka: ["სანიმუშო აღწერა: აქ განთავსდება ინფორმაცია წიგნის შესახებ — პიესა, გამოცემა ან ფოტოალბომი."],
-      en: ["Placeholder description: information about the book — a play text, publication or photo book — goes here."],
-    },
-    format: { ka: "მაგარი ყდა (დროებითი)", en: "Hardcover (placeholder)" },
-    price: 65,
-    stock: 3,
-    images: [
-      img("book-2.svg", { ka: "წიგნის ყდა — დროებითი სურათი", en: "Book cover — placeholder image" }),
-    ],
+    title: loc("თემო რეხვიაშვილის წიგნი", "Book by Temo Rekhviashvili"),
+    creator: P.rekhviashviliTemo,
+    description: loc("თემო რეხვიაშვილი — „პათეტიკური მონოლოგების“ ავტორი.", "Temo Rekhviashvili is the author of Pathetic Monologues."),
+    price: 9.9,
+    stock: 10,
+    image: { file: "shop/book-2.svg", alt: placeholderAlt("თემო რეხვიაშვილის წიგნი", "Book by Temo Rekhviashvili") },
   },
   {
-    slug: "sample-book-3",
+    slug: "three-sisters-play",
     category: "books",
-    title: { ka: "სანიმუშო წიგნი 3", en: "Sample book 3" },
-    creator: { ka: "ავტორი (დროებითი)", en: "Author (placeholder)" },
-    description: {
-      ka: ["სანიმუშო აღწერა: აქ განთავსდება ინფორმაცია წიგნის შესახებ — პიესა, გამოცემა ან ფოტოალბომი."],
-      en: ["Placeholder description: information about the book — a play text, publication or photo book — goes here."],
-    },
-    format: { ka: "რბილი ყდა (დროებითი)", en: "Paperback (placeholder)" },
-    price: 30,
-    stock: 0,
-    images: [
-      img("book-3.svg", { ka: "წიგნის ყდა — დროებითი სურათი", en: "Book cover — placeholder image" }),
-    ],
-  },
-  // ---- Posters (PLACEHOLDERS) ----
-  {
-    slug: "sample-poster-1",
-    category: "posters",
-    title: { ka: "სანიმუშო აფიშა 1", en: "Sample poster 1" },
-    creator: { ka: "დიზაინერი (დროებითი)", en: "Designer (placeholder)" },
-    description: {
-      ka: ["სანიმუშო აღწერა: სპექტაკლის აფიშა, დაბეჭდილი შეზღუდული ტირაჟით."],
-      en: ["Placeholder description: a production poster printed in a limited run."],
-    },
-    format: { ka: "A2 (420 × 594 მმ) — დროებითი", en: "A2 (420 × 594 mm) — placeholder" },
-    price: 35,
-    stock: 12,
-    images: [img("poster-1.svg", { ka: "აფიშა — დროებითი სურათი", en: "Poster — placeholder image" })],
-  },
-  {
-    slug: "sample-poster-2",
-    category: "posters",
-    title: { ka: "სანიმუშო აფიშა 2", en: "Sample poster 2" },
-    creator: { ka: "დიზაინერი (დროებითი)", en: "Designer (placeholder)" },
-    description: {
-      ka: ["სანიმუშო აღწერა: სპექტაკლის აფიშა, დაბეჭდილი შეზღუდული ტირაჟით."],
-      en: ["Placeholder description: a production poster printed in a limited run."],
-    },
-    format: { ka: "A2 (420 × 594 მმ) — დროებითი", en: "A2 (420 × 594 mm) — placeholder" },
-    price: 30,
-    stock: 2,
-    images: [img("poster-2.svg", { ka: "აფიშა — დროებითი სურათი", en: "Poster — placeholder image" })],
-  },
-  {
-    slug: "sample-poster-3",
-    category: "posters",
-    title: { ka: "სანიმუშო აფიშა 3", en: "Sample poster 3" },
-    creator: { ka: "დიზაინერი (დროებითი)", en: "Designer (placeholder)" },
-    description: {
-      ka: ["სანიმუშო აღწერა: სპექტაკლის აფიშა, დაბეჭდილი შეზღუდული ტირაჟით."],
-      en: ["Placeholder description: a production poster printed in a limited run."],
-    },
-    format: { ka: "A2 (420 × 594 მმ) — დროებითი", en: "A2 (420 × 594 mm) — placeholder" },
-    price: 45,
-    stock: 20,
-    images: [img("poster-3.svg", { ka: "აფიშა — დროებითი სურათი", en: "Poster — placeholder image" })],
-  },
-  {
-    slug: "sample-poster-4",
-    category: "posters",
-    title: { ka: "სანიმუშო აფიშა 4", en: "Sample poster 4" },
-    creator: { ka: "დიზაინერი (დროებითი)", en: "Designer (placeholder)" },
-    description: {
-      ka: ["სანიმუშო აღწერა: სპექტაკლის აფიშა, დაბეჭდილი შეზღუდული ტირაჟით."],
-      en: ["Placeholder description: a production poster printed in a limited run."],
-    },
-    format: { ka: "A2 (420 × 594 მმ) — დროებითი", en: "A2 (420 × 594 mm) — placeholder" },
-    price: 40,
-    stock: 9,
-    images: [img("poster-4.svg", { ka: "აფიშა — დროებითი სურათი", en: "Poster — placeholder image" })],
+    title: loc("„სამი და“ — პიესა", "“Three Sisters” — the play"),
+    creator: P.megvinyte,
+    description: loc("სპექტაკლ „სამი დის“ პიესა.", "The play text of Haraki's “Three Sisters”."),
+    price: 5,
+    stock: 10,
+    image: { file: "shop/book-3.svg", alt: placeholderAlt("სამი და", "Three Sisters") },
   },
 ];
-
-export function getProduct(slug: string) {
-  return products.find((p) => p.slug === slug);
-}

@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { siteUrl } from "@/lib/site-url";
-import { anyone, contentHooks, groups, l, loggedIn, slugField, sortableNote } from "../shared";
+import { anyone, contentHooks, groups, l, loggedIn, requiredUnlessSeeding, seedField, slugField, sortableNote } from "../shared";
 
 export const Products: CollectionConfig = {
   slug: "products",
@@ -40,8 +40,7 @@ export const Products: CollectionConfig = {
       type: "upload",
       relationTo: "media",
       hasMany: true,
-      required: true,
-      minRows: 1,
+      validate: requiredUnlessSeeding as never,
       label: l("ფოტოები", "Images"),
       admin: { description: l("პირველი ფოტო მთავარია (ყდა).", "The first image is the main one (cover).") },
     },
@@ -83,5 +82,6 @@ export const Products: CollectionConfig = {
       defaultValue: true,
       admin: { position: "sidebar" },
     },
+    seedField,
   ],
 };

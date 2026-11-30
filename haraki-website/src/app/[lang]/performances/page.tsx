@@ -10,6 +10,7 @@ import { getEvents, getPerformances, getSeo, getSiteSettings, pageTexts } from "
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildMetadata } from "@/lib/metadata";
+import { upcomingEvents } from "@/lib/events";
 import { archiveOf, repertoireOf } from "@/lib/performances";
 
 export const revalidate = 3600;
@@ -76,7 +77,7 @@ export default async function PerformancesPage({ params }: PageProps<"/[lang]/pe
         </section>
       )}
 
-      <EventsStrip events={venueEvents} locale={lang} title={dict.performances.alsoAtHaraki} />
+      <EventsStrip events={upcomingEvents(venueEvents)} locale={lang} dict={dict} />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import type { GlobalConfig } from "payload";
-import { anyone, groups, l, loggedIn, revalidateGlobal } from "../shared";
+import { anyone, groups, l, loggedIn, revalidateGlobal, seedField } from "../shared";
 
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
@@ -154,5 +154,6 @@ export const SiteSettings: GlobalConfig = {
         },
       ],
     },
+    seedField,
   ],
 };

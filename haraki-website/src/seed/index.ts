@@ -1,263 +1,191 @@
 /**
- * SEED — fills a fresh database with the current website content.
- *   npm run seed
- * Idempotent: each collection/global is only filled when it is still empty, images are reused
- * by file name, and the admin user is only created when it does not exist yet.
- * Content marked PLACEHOLDER (courses, products, photos, phone, hours) must be replaced in the admin.
+ * CONTENT IMPORT ("seed") — runs on every deploy (see package.json "build") and locally with `npm run seed`.
+ *
+ * Upgrade-safe:
+ *  - creates missing items; items deleted in the admin are not re-created;
+ *  - refreshes an imported item only if nobody edited it in the admin since it was imported;
+ *  - never touches items created by people.
+ * One failing item or image never stops the rest: errors are printed as "[seed] ERROR …" and summarised
+ * at the end. The process exits 0 so a content problem never blocks a deploy — check the build log.
  */
 import config from "@payload-config";
 import { getPayload, type Payload } from "payload";
-import { en as dictEn } from "../i18n/dictionaries/en";
-import { ka as dictKa } from "../i18n/dictionaries/ka";
 import { ensureAdmin } from "./create-admin";
 import { courses } from "./data/courses";
-import { venueEvents } from "./data/events";
+import { events } from "./data/events";
 import { photos, videos } from "./data/gallery";
-import { aboutPage, contactPage, galleryPage, home, performancesPage, schoolPage } from "./data/pages";
+import { aboutPage, eventsPage, homePage, schoolPage, seo, siteSettings } from "./data/globals";
 import { performances } from "./data/performances";
 import { products } from "./data/products";
-import { shopPage, shopSettings } from "./data/shop";
-import { contact, site } from "./data/site";
-import { actors, founders, guestDirectors, teachers } from "./data/team";
-import type { Localized } from "./data/types";
-import { createBilingual, isEmpty, loc, richText, updateGlobalBilingual, uploadImage } from "./lib";
+import { team } from "./data/team";
+import { Images, Registry, SeedLog, richText, upsert, upsertGlobal } from "./lib";
 
-const log = (msg: string) => console.log(`[seed] ${msg}`);
+const log = new SeedLog();
 
-async function seedPerformances(payload: Payload) {
-  if (!(await isEmpty(payload, "performances"))) return log("performances: already filled — skipped");
-  for (const p of performances) {
-    const credits = [...p.credits];
-    const take = (roles: string[]) => {
-      const i = credits.findIndex((c) => roles.includes(c.role.en));
-      return i >= 0 ? credits.splice(i, 1)[0].name : undefined;
-    };
-    const textBy = take(["Text", "Author"]);
-    const director = take(["Director"]);
-    const note = p.durationNote?.en ?? "";
-    const intermissions = /no intermission/.test(note) ? 0 : /two/.test(note) ? 2 : /one/.test(note) ? 1 : undefined;
-    const priceLabel =
-      typeof p.price === "number"
-        ? p.priceFrom
-          ? loc(`${p.price} ₾-დან`, `from ${p.price} ₾`)
-          : loc(`${p.price} ₾`, `${p.price} ₾`)
-        : undefined;
-    const yearOnly = p.premiere ? /^\d{4}$/.test(p.premiere) : false;
-    const cover = await uploadImage(payload, p.image.src, p.image.alt);
-    await createBilingual(payload, "performances", {
-      title: p.title,
-      slug: p.slug,
-      status: p.status,
-      summary: p.summary,
-      description: p.description ? { ka: richText(p.description.ka), en: richText(p.description.en) } : undefined,
-      cover,
-      textBy,
-      director,
-      durationMinutes: p.durationMinutes,
-      intermissions,
-      ageRating: p.ageRating,
-      priceLabel,
-      premiereDate: p.premiere ? `${yearOnly ? `${p.premiere}-01-01` : p.premiere}T12:00:00.000Z` : undefined,
-      premiereYearOnly: yearOnly,
-      ticketUrl: p.ticketUrl,
-      credits: credits.map((c) => ({ role: c.role, name: c.name })),
-      notes: (p.notes ?? []).map((text) => ({ text })),
-    });
+/** Runs one import step; an exception is logged and the next step continues. */
+async function step(name: string, fn: () => Promise<void>) {
+  try {
+    await fn();
+  } catch (err) {
+    log.error(name, err);
   }
-  log(`performances: ${performances.length} created`);
 }
 
-async function seedEvents(payload: Payload) {
-  if (!(await isEmpty(payload, "events"))) return log("events: skipped");
-  for (const e of venueEvents) await createBilingual(payload, "events", { title: e.title, text: e.text, active: true });
-  log(`events: ${venueEvents.length} created`);
-}
-
-async function seedTeam(payload: Payload) {
-  if (!(await isEmpty(payload, "team-members"))) return log("team: skipped");
-  const groups = [
-    ["founders", founders],
-    ["ensemble", actors],
-    ["guest-directors", guestDirectors],
-    ["teachers", teachers],
-  ] as const;
-  for (const [group, members] of groups) {
-    for (const m of members) {
-      const photo = await uploadImage(payload, m.photo.src, m.photo.alt);
-      await createBilingual(payload, "team-members", { name: m.name, role: m.role, group, photo, bio: m.bio });
+async function main(payload: Payload) {
+  const registry = new Registry();
+  await registry.load(payload);
+  const images = new Images(payload, log, registry);
+  const ctx = { payload, log, registry };
+  const each = async <T,>(collection: string, items: T[], key: (x: T) => string, fn: (x: T) => Promise<void>) => {
+    for (const item of items) {
+      try {
+        await fn(item);
+      } catch (err) {
+        log.error(`${collection} ${key(item)}`, err);
+      }
     }
-  }
-  log("team: created");
+  };
+
+  await step("team-members", () =>
+    each("team-members", team, (m) => m.key, (m) =>
+      upsert(ctx, "team-members", m.key, { name: m.name, role: m.role, group: m.groups }),
+    ),
+  );
+
+  await step("performances", () =>
+    each("performances", performances, (p) => p.slug, (p) =>
+      upsert(
+        ctx,
+        "performances",
+        p.slug,
+        {
+          title: p.title,
+          slug: p.slug,
+          status: p.status,
+          cycle: p.cycle,
+          summary: p.summary,
+          description: p.description ? { ka: richText(p.description.ka), en: richText(p.description.en) } : undefined,
+          textBy: p.textBy,
+          director: p.director,
+          durationMinutes: p.durationMinutes,
+          intermissions: p.intermissions,
+          ageRating: p.ageRating,
+          premiereDate: p.premiere ? `${p.premiere}T12:00:00.000Z` : undefined,
+          premiereYearOnly: Boolean(p.premiereYearOnly),
+          supporters: p.supporters,
+          ticketUrl: p.ticketUrl,
+          credits: p.credits.map((c) => ({ role: c.role, name: c.name })),
+          notes: (p.notes ?? []).map((text) => ({ text })),
+          showDates: p.dates.map((d) => ({
+            date: new Date(d.date).toISOString(),
+            date_tz: "Asia/Tbilisi",
+            timeUnknown: Boolean(d.timeUnknown),
+            note: d.note,
+            ticketUrl: d.ticketUrl,
+          })),
+        },
+        async () => {
+          const cover = await images.get(`performances/${p.slug}.svg`, { ka: `„${p.title.ka}“ — დროებითი სურათი`, en: `“${p.title.en}” — placeholder image` });
+          return { fields: cover ? { cover } : {}, complete: Boolean(cover) };
+        },
+      ),
+    ),
+  );
+
+  await step("events", () =>
+    each("events", events, (e) => e.key, (e) =>
+      upsert(ctx, "events", e.key, {
+        title: e.title,
+        text: e.text,
+        series: e.series,
+        date: e.day ? new Date(`${e.day}T${e.time ?? "12:00"}:00+04:00`).toISOString() : undefined,
+        date_tz: e.day ? "Asia/Tbilisi" : undefined,
+        timeUnknown: Boolean(e.day && !e.time),
+        dateNote: e.dateNote,
+        price: e.price,
+        ticketUrl: e.ticketUrl,
+        link: e.link,
+        active: true,
+      }),
+    ),
+  );
+
+  await step("courses", async () => {
+    const teachers = await payload.find({ collection: "team-members", where: { "seed.key": { like: "team-members:" } }, limit: 200, depth: 0 });
+    const idOf = (key: string) => teachers.docs.find((d) => (d as { seed?: { key?: string } }).seed?.key === `team-members:${key}`)?.id;
+    await each("courses", courses, (c) => c.slug, (c) =>
+      upsert(ctx, "courses", c.slug, {
+        name: c.name,
+        slug: c.slug,
+        schedule: c.schedule,
+        teacher: idOf(c.teacherKey),
+        description: c.description,
+        enrollmentOpen: false,
+      }),
+    );
+  });
+
+  await step("products", () =>
+    each("products", products, (p) => p.slug, (p) =>
+      upsert(
+        ctx,
+        "products",
+        p.slug,
+        { title: p.title, slug: p.slug, category: p.category, creator: p.creator, description: p.description, price: p.price, stock: p.stock, active: true },
+        async () => {
+          const img = await images.get(p.image.file, p.image.alt);
+          return { fields: img ? { images: [img] } : {}, complete: Boolean(img) };
+        },
+      ),
+    ),
+  );
+
+  await step("gallery", async () => {
+    if (!images.enabled) return log.info("gallery photos skipped (no image storage)");
+    await each("gallery-photos", photos, (p) => p.key, async (p) => {
+      const image = await images.get(p.file, p.caption);
+      if (!image) return; // the error is already logged; a gallery photo makes no sense without its image
+      await upsert(ctx, "gallery-photos", p.key, { image, caption: p.caption });
+    });
+    await each("videos", videos, (v) => v.key, (v) =>
+      upsert(ctx, "videos", v.key, { title: v.title, youtube: v.youtubeId }, async () => {
+        const poster = await images.get(v.poster, v.title);
+        return { fields: poster ? { poster } : {}, complete: Boolean(poster) };
+      }),
+    );
+  });
+
+  await step("global site-settings", () => upsertGlobal(ctx, "site-settings", siteSettings));
+  await step("global seo", () => upsertGlobal(ctx, "seo", seo));
+  await step("global home-page", () => upsertGlobal(ctx, "home-page", homePage));
+  await step("global about-page", () =>
+    upsertGlobal(ctx, "about-page", {
+      ...aboutPage,
+      tours: aboutPage.tours.map((text) => ({ text })),
+      awards: aboutPage.awards.map((text) => ({ text })),
+    }),
+  );
+  await step("global school-page", () => upsertGlobal(ctx, "school-page", schoolPage));
+  await step("global events-page", () => upsertGlobal(ctx, "events-page", eventsPage));
+
+  await step("registry", () => registry.save(payload));
 }
 
-async function seedCourses(payload: Payload) {
-  if (!(await isEmpty(payload, "courses"))) return log("courses: skipped");
-  const teacherDocs = await payload.find({ collection: "team-members", where: { group: { equals: "teachers" } }, limit: 10, depth: 0 });
-  let i = 0;
-  for (const c of courses) {
-    const image = await uploadImage(payload, c.image.src, c.image.alt);
-    const teacher = teacherDocs.docs.length ? teacherDocs.docs[i++ % teacherDocs.docs.length].id : undefined;
-    await createBilingual(payload, "courses", {
-      name: c.name,
-      slug: c.slug,
-      ageGroup: c.ageGroup,
-      schedule: c.schedule,
-      teacher,
-      price: c.priceMonthly,
-      description: c.description,
-      image,
-      enrollmentOpen: true,
-    });
-  }
-  log(`courses: ${courses.length} created (PLACEHOLDER)`);
-}
-
-async function seedProducts(payload: Payload) {
-  if (!(await isEmpty(payload, "products"))) return log("products: skipped");
-  for (const p of products) {
-    const images = [];
-    for (const im of p.images) images.push(await uploadImage(payload, im.src, im.alt));
-    await createBilingual(payload, "products", {
-      title: p.title,
-      slug: p.slug,
-      category: p.category,
-      creator: p.creator,
-      images,
-      description: { ka: p.description.ka.join("\n\n"), en: p.description.en.join("\n\n") },
-      format: p.format,
-      price: p.price,
-      stock: p.stock,
-      active: true,
-    });
-  }
-  log(`products: ${products.length} created (PLACEHOLDER)`);
-}
-
-async function seedGallery(payload: Payload) {
-  if (await isEmpty(payload, "gallery-photos")) {
-    for (const p of photos) {
-      const image = await uploadImage(payload, p.src, p.alt);
-      await createBilingual(payload, "gallery-photos", { image, caption: p.caption });
-    }
-    log(`gallery photos: ${photos.length} created (PLACEHOLDER)`);
-  }
-  if (await isEmpty(payload, "videos")) {
-    for (const v of videos) {
-      const poster = await uploadImage(payload, v.poster.replace(/^\//, "/"), v.title);
-      await createBilingual(payload, "videos", { title: v.title, youtube: v.youtubeId, poster });
-    }
-    log(`videos: ${videos.length} created (PLACEHOLDER)`);
-  }
-}
-
-const pageMeta = (p: { meta: { title: Localized; description: Localized }; intro: Localized }) => ({
-  title: p.meta.title,
-  description: p.meta.description,
-  intro: p.intro,
-});
-
-async function seedGlobals(payload: Payload) {
-  const settings = await payload.findGlobal({ slug: "site-settings", depth: 0 });
-  if (!settings.phone) {
-    await updateGlobalBilingual(payload, "site-settings", {
-      address: contact.address,
-      phone: contact.phone,
-      email: contact.email,
-      notificationEmail: contact.email,
-      boxOffice: contact.boxOffice.map((r) => ({ days: r.days, hours: typeof r.hours === "string" ? loc(r.hours, r.hours) : r.hours })),
-      boxOfficeNote: contact.boxOfficeNote,
-      social: contact.social.map((s) => ({ network: s.network, url: s.url })),
-      map: contact.map,
-      ticketsUrl: site.ticketsUrl,
-      showNotice: site.showPlaceholderNotice,
-      noticeText: loc(dictKa.placeholderNotice, dictEn.placeholderNotice),
-      courierFee: shopSettings.courierFee,
-      freeCourierFrom: shopSettings.freeCourierFrom,
-      maxQuantityPerItem: shopSettings.maxQuantityPerItem,
-      pickupInfo: shopSettings.pickupInfo,
-      courierInfo: shopSettings.courierInfo,
-      bank: { recipient: shopSettings.bankTransfer.recipient, bankName: shopSettings.bankTransfer.bank, iban: shopSettings.bankTransfer.iban },
-    });
-    log("site settings: filled");
-  }
-
-  const seo = await payload.findGlobal({ slug: "seo", depth: 0 });
-  if (!seo.siteName) {
-    await updateGlobalBilingual(payload, "seo", {
-      siteName: site.fullName,
-      tagline: site.tagline,
-      siteDescription: site.description,
-      performances: pageMeta(performancesPage),
-      gallery: pageMeta(galleryPage),
-      contact: pageMeta(contactPage),
-      shop: pageMeta(shopPage),
-    });
-    log("SEO & page titles: filled");
-  }
-
-  const homeDoc = await payload.findGlobal({ slug: "home-page", depth: 0 });
-  if (!homeDoc.hero?.title) {
-    await updateGlobalBilingual(payload, "home-page", {
-      hero: home.hero,
-      sections: {
-        repertoireEyebrow: home.upcoming.eyebrow,
-        repertoireTitle: home.upcoming.title,
-        principlesLabel: home.quote.author,
-        principlesText: home.quote.text,
-        stats: home.stats,
-      },
-      bottom: {
-        schoolEyebrow: home.school.eyebrow,
-        schoolTitle: home.school.title,
-        schoolText: home.school.text,
-        schoolCta: home.school.cta,
-        ctaTitle: home.cta.title,
-        ctaText: home.cta.text,
-        ctaPrimary: home.cta.primary,
-        ctaSecondary: home.cta.secondary,
-      },
-      seo: home.meta,
-    });
-    log("home page: filled");
-  }
-
-  const about = await payload.findGlobal({ slug: "about-page", depth: 0 });
-  if (!about.intro) {
-    await updateGlobalBilingual(payload, "about-page", {
-      intro: aboutPage.intro,
-      history: loc(aboutPage.history.ka.join("\n\n"), aboutPage.history.en.join("\n\n")),
-      milestones: aboutPage.milestones,
-      mission: aboutPage.mission,
-      seo: aboutPage.meta,
-    });
-    log("about page: filled");
-  }
-
-  const school = await payload.findGlobal({ slug: "school-page", depth: 0 });
-  if (!school.intro) {
-    await updateGlobalBilingual(payload, "school-page", { intro: schoolPage.intro, seo: schoolPage.meta });
-    log("school page: filled");
-  }
-}
-
-async function main() {
-  const payload = await getPayload({ config });
-  await ensureAdmin(payload);
-  await seedPerformances(payload);
-  await seedEvents(payload);
-  await seedTeam(payload);
-  await seedCourses(payload);
-  await seedProducts(payload);
-  await seedGallery(payload);
-  await seedGlobals(payload);
-  log("done ✓");
-  process.exit(0);
-}
-
-// Top-level await: `payload run` exits as soon as the import resolves.
+const payload = await getPayload({ config });
+// The admin user comes first, so a content problem can never block logging in.
+await ensureAdmin(payload).catch((err) => console.error(`[admin] ERROR ${err instanceof Error ? err.message : err}`));
 try {
-  await main();
+  await main(payload);
 } catch (err) {
-  console.error(err);
-  process.exit(1);
+  log.error("seed", err);
 }
+console.log(
+  `[seed] summary: ${log.created} created, ${log.updated} updated, ${log.unchanged} unchanged, ${log.kept} kept (edited in the admin), ${log.errors.length} error(s)`,
+);
+if (log.errors.length) {
+  console.error(`\n[seed] ✗✗✗ ${log.errors.length} ERROR(S) — the site may be missing content ✗✗✗`);
+  for (const e of log.errors) console.error(`[seed]   - ${e}`);
+} else {
+  console.log("[seed] done ✓");
+}
+process.exit(0);

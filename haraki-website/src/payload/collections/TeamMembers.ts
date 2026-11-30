@@ -1,5 +1,5 @@
 import type { CollectionConfig } from "payload";
-import { anyone, contentHooks, groups, l, loggedIn, sortableNote } from "../shared";
+import { anyone, contentHooks, groups, l, loggedIn, seedField, sortableNote } from "../shared";
 
 export const TeamMembers: CollectionConfig = {
   slug: "team-members",
@@ -22,16 +22,19 @@ export const TeamMembers: CollectionConfig = {
       type: "select",
       label: l("ჯგუფი", "Group"),
       required: true,
-      defaultValue: "ensemble",
-      admin: { position: "sidebar", description: l("რომელ სექციაში გამოჩნდეს.", "Which section to show in.") },
+      hasMany: true,
+      defaultValue: ["ensemble"],
+      admin: { position: "sidebar", description: l("რომელ სექციებში გამოჩნდეს (შეიძლება რამდენიმე).", "Which sections to show in (can be several).") },
       options: [
         { value: "founders", label: l("დამფუძნებლები", "Founders") },
         { value: "ensemble", label: l("დასი", "Ensemble") },
         { value: "guest-directors", label: l("მოწვეული რეჟისორები", "Guest directors") },
+        { value: "creative", label: l("შემოქმედებითი გუნდი", "Creative team") },
         { value: "teachers", label: l("პედაგოგები", "Teachers") },
       ],
     },
     { name: "photo", type: "upload", relationTo: "media", label: l("ფოტო", "Photo") },
     { name: "bio", type: "textarea", label: l("ბიოგრაფია (არასავალდებულო)", "Bio (optional)"), localized: true },
+    seedField,
   ],
 };

@@ -42,3 +42,8 @@ export function formatIntermissions(n: number, dict: Dictionary) {
 export function interpolate(template: string, values: Record<string, string | number>) {
   return template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ""));
 }
+
+/** "10 September" / "10 სექტემბერი" — date without the year. */
+export function formatDayMonth(iso: string, locale: Locale) {
+  return new Intl.DateTimeFormat(localeTags[locale].intl, { day: "numeric", month: "long", timeZone: TZ }).format(new Date(iso));
+}

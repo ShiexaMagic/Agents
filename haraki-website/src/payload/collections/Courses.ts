@@ -1,5 +1,5 @@
 import type { CollectionConfig } from "payload";
-import { anyone, contentHooks, groups, l, loggedIn, slugField, sortableNote } from "../shared";
+import { anyone, contentHooks, groups, l, loggedIn, seedField, slugField, sortableNote } from "../shared";
 
 export const Courses: CollectionConfig = {
   slug: "courses",
@@ -46,5 +46,6 @@ export const Courses: CollectionConfig = {
       defaultValue: true,
       admin: { position: "sidebar", description: l("გამორთვისას კურსი არ ჩანს სარეგისტრაციო ფორმაში.", "When off, the course is not offered in the enrollment form.") },
     },
+    seedField,
   ],
 };

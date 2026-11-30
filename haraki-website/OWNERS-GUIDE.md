@@ -42,6 +42,13 @@
 აირჩიეთ თარიღი და საათი (საჭიროების შემთხვევაში — ამ თარიღის ბილეთის ბმულიც) → **„შენახვა“**.
 თუ თარიღები არ არის, საიტზე ეწერება „თარიღები biletebi.ge-ზე“. ჩავლილი თარიღები თავისით ქრება.
 
+## 4ა. ღონისძიების დამატება (OPUS, კონცერტი, კინოკლუბი)
+
+**საიტის კონტენტი → ღონისძიებები → ახლის შექმნა**: სახელწოდება, აღწერა/პროგრამა, თარიღი და დრო,
+ფასი, ბილეთების ბმული და **ტიპი / სერია** (OPUS, Screen Sounds, Projection 24, კონცერტი…) → **„შენახვა“**.
+მომავალი ღონისძიებები თავად ჩნდება მთავარ გვერდზე და „ღონისძიებების“ გვერდზე, ჩავლილი — არქივში.
+სერიების აღწერა იცვლება: **საიტის კონტენტი → ღონისძიებების გვერდი**.
+
 ## 5. ფოტოების ატვირთვა
 
 - სპექტაკლის, პროდუქტის, გუნდის წევრის ან გალერეის ფორმაში: **„ახლის შექმნა“** ან ფაილის გადმოთრევა.
@@ -109,6 +116,9 @@ Everything on the website (texts, photos, shows, products, contact details) is e
 4. **Show dates:** in the performance → *Details & tickets* → *Show dates* → *Add* → date & time
    (optional ticket link) → Save. Without dates the site says "dates on biletebi.ge"; past dates
    disappear automatically.
+4b. **Events (OPUS, concerts, film club):** *Site content → Events → Create new* → title, programme,
+   date & time, price, ticket link and *Type / series* → Save. Upcoming events appear on the home and
+   Events pages automatically; past ones move to the archive. Series texts: *Site content → Events page*.
 5. **Photos:** upload from any form with *Create new* or drag & drop; always fill in the alt text.
    Gallery photos: *Site content → Gallery — photos*. Use JPG/WebP, at least ~1600 px wide.
 6. **Add a product:** **New product** → title, category, author/designer, images, description,

@@ -15,3 +15,20 @@ export function repertoireOf(all: Performance[], at = Date.now()) {
 export function archiveOf(all: Performance[]) {
   return all.filter((p) => p.status === "archive");
 }
+
+/** Past show dates grouped by year (newest year first), for the compact "past performances" list. */
+export function pastDatesByYear(p: Performance, at = Date.now()) {
+  const past = p.showDates.filter((d) => new Date(d.date).getTime() < at).sort((a, b) => b.date.localeCompare(a.date));
+  const years = new Map<string, typeof past>();
+  for (const d of past) {
+    const y = new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Asia/Tbilisi" }).format(new Date(d.date));
+    years.set(y, [...(years.get(y) ?? []), d]);
+  }
+  return [...years.entries()].map(([year, dates]) => ({ year, dates: dates.reverse() }));
+}
+
+/** Other parts of the same cycle (e.g. the Berserkers cycle), in admin order. */
+export function cycleSiblings(all: Performance[], p: Performance) {
+  if (!p.cycle) return [];
+  return all.filter((x) => x.id !== p.id && x.cycle?.en === p.cycle?.en);
+}

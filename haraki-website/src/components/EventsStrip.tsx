@@ -1,21 +1,27 @@
 import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
 import type { VenueEvent } from "@/lib/cms-types";
-import { Container } from "./Section";
+import { ButtonLink } from "./Button";
+import { EventItem } from "./EventItem";
+import { ArrowIcon } from "./Icons";
+import { Container, SectionHeading } from "./Section";
 
-/** "Also at Haraki" — a list of other recurring events at the venue (no dates). */
-export function EventsStrip({ events, locale, title }: { events: VenueEvent[]; locale: Locale; title: string }) {
+/** Next upcoming events (concerts, OPUS, film club…) with a link to the Events page. Hidden when none. */
+export function EventsStrip({ events, locale, dict, limit = 3 }: { events: VenueEvent[]; locale: Locale; dict: Dictionary; limit?: number }) {
   if (!events.length) return null;
   return (
-    <section aria-labelledby="venue-events" className="border-t border-line py-14 sm:py-20">
+    <section aria-labelledby="venue-events" className="border-t border-line py-16 sm:py-24">
       <Container>
-        <h2 id="venue-events" className="eyebrow mb-6">
-          {title}
-        </h2>
-        <ul className="grid pt-px pl-px sm:grid-cols-2 lg:grid-cols-3">
-          {events.map((e) => (
-            <li key={e.id} className="-mt-px -ml-px border border-line p-5 sm:p-6">
-              <p className="font-display text-xl font-bold">{e.title[locale]}</p>
-              {e.text && <p className="mt-1 text-sm text-muted">{e.text[locale]}</p>}
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <SectionHeading id="venue-events" eyebrow={dict.performances.alsoAtHaraki} title={dict.events.upcoming} />
+          <ButtonLink href={`/${locale}/events`} variant="ghost" className="mb-10 sm:mb-14">
+            {dict.events.allEvents} <ArrowIcon />
+          </ButtonLink>
+        </div>
+        <ul className="border-t border-line">
+          {events.slice(0, limit).map((e) => (
+            <li key={e.id}>
+              <EventItem event={e} locale={locale} dict={dict} compact />
             </li>
           ))}
         </ul>

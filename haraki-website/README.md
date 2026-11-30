@@ -31,10 +31,10 @@ its URL in `DATABASE_URI`.
 | `npm run lint` · `npm test` | ESLint · unit test of the Bank of Georgia signature check |
 | `npm run migrate` | apply pending database migrations (`src/migrations`) |
 | `npm run migrate:create <name>` | create a new migration after changing collections/fields |
-| `npm run seed` | fill an empty database with the current content (idempotent) |
+| `npm run seed` | import/refresh the site content (upgrade-safe, see “Content import”) |
 | `npm run create-admin` | create an admin user from `ADMIN_EMAIL` / `ADMIN_PASSWORD` |
 | `npm run generate:types` / `generate:importmap` | regenerate `src/payload-types.ts` / the admin import map |
-| `npm run build` | migrations → seed (fills only empty data, creates the first admin) → `next build`. Vercel uses this by default. `npm run ci` is an alias; `npm run build:next` builds without touching the database |
+| `npm run build` | migrations → content import (creates the first admin, adds/refreshes imported content) → `next build`. Vercel uses this by default. `npm run ci` is an alias; `npm run build:next` builds without touching the database |
 
 **The production build reads content from the database**, so `DATABASE_URI` must be reachable
 during `npm run build` (on Vercel the same env vars are available at build time).
@@ -63,8 +63,30 @@ colors in `src/app/globals.css`, fonts in `src/fonts/`, logo in `public/logo.svg
   (`src/payload/shared.ts → revalidateSite`) that revalidate all pages in both languages plus the
   sitemap, so edits appear on the next page load without a rebuild. New performances/products get
   their pages on demand.
-- **Seed data:** the original content files live in `src/seed/data/` and placeholder images in
-  `src/seed/images/` (`npm run placeholders` regenerates them). They are only used by `npm run seed`.
+- **Imported content:** `src/seed/data/` holds the content imported into the database — facts
+  from the theatre's Instagram (`instagram-overview.md`: repertoire with all dates and credits,
+  events, school, team, shop, about texts) plus placeholders (photos, phone, hours, shop delivery
+  settings). Placeholder images live in `src/seed/images/` (`npm run placeholders` regenerates them).
+
+### Content import (`npm run seed`, runs on every deploy)
+
+The importer is **upgrade-safe**, so it can run on every build against the live database:
+
+- every imported item carries a hidden `seed` marker (key + hash of the imported content + hash of
+  the document right after importing);
+- missing items are created; an item **deleted** in the admin is remembered (hidden global
+  `seed-state`) and not re-created;
+- an imported item is **refreshed** when `src/seed/data` changes, but **only if nobody edited it in
+  the admin** since the last import (its current content hash still matches) — otherwise it is kept;
+- items created by people (no marker) are never touched; globals follow the same rules;
+- the first admin user (`ADMIN_EMAIL` / `ADMIN_PASSWORD`, min. 10 characters) is created first;
+- one failing item or image never stops the rest: look for `[seed] ERROR …` lines and the
+  `[seed] summary …` line in the build log. The build does not fail because of content errors.
+- if image storage is unavailable (on Vercel without a valid `BLOB_READ_WRITE_TOKEN`), documents are
+  imported **without images** and marked incomplete; the next deploy with working storage adds them.
+
+> Shop stock for the imported products starts at **10** — the theatre must set the real stock in
+> the admin (მაღაზია → პროდუქტები).
 - **Admin UI:** Georgian is the default admin language (custom translation in
   `src/payload/i18n/ka.ts`; rare developer-only strings fall back to English). Branding, the
   quick-actions dashboard and the "N new" banners are in `src/payload/components/` and
@@ -154,17 +176,20 @@ performances (when dates exist) and products. Set `SITE_URL` to the real domain.
 
 1. **Database:** create a Postgres database (Neon via Vercel Marketplace, Supabase or Vercel
    Postgres). Copy the pooled connection string → `DATABASE_URI`.
-2. **Photos:** in Vercel → Storage, create a **Blob** store and connect it to the project
-   (adds `BLOB_READ_WRITE_TOKEN`).
+2. **Photos:** in Vercel → Storage, create a **Blob** store and connect it to the project. Payload's
+   Blob adapter needs the classic read/write token: check that the project has
+   `BLOB_READ_WRITE_TOKEN` = `vercel_blob_rw_…` (Storage → Blob store → `.env.local` tab / Settings).
+   If the store only exposes `BLOB_STORE_ID`/OIDC variables, copy its read/write token into
+   `BLOB_READ_WRITE_TOKEN` manually. Without it, images are skipped by the importer and uploads in
+   the admin would land on the (non-persistent) serverless disk.
 3. **Import the repo in Vercel** (framework: Next.js; root directory `haraki-website` if it is in a
    monorepo). The default build command (`npm run build`) runs migrations and the seed, then builds — no override needed.
 4. **Environment variables** (Production + Preview): `DATABASE_URI` (not needed if the Neon integration is connected in Vercel Storage — its `DATABASE_URL` is used automatically), `PAYLOAD_SECRET`
    (`openssl rand -hex 32`), `SITE_URL` and `NEXT_PUBLIC_SITE_URL` (`https://your-domain`),
    `BLOB_READ_WRITE_TOKEN`; optional `RESEND_API_KEY`, `EMAIL_FROM_ADDRESS`, BOG variables.
-5. **First deploy, then fill the database once** from your computer with the production
-   `DATABASE_URI`, `BLOB_READ_WRITE_TOKEN`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env.local`:
-   `npm run migrate && npm run seed` (or only `npm run create-admin` if you start empty).
-   Then redeploy (or edit anything in the admin) so the pages pick up the content.
+5. **Deploy.** The build runs the migrations and the content import against the live database and
+   creates the first admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD` (set both in Vercel; the password
+   needs at least 10 characters). Check the build log for `[admin] …` and `[seed] summary …`.
 6. Log in at `https://your-domain/admin`, change the admin password, add the theatre's users
    (პარამეტრები → მომხმარებლები), replace PLACEHOLDER content and turn off the notice bar.
 7. Connect the domain; set up BOG payments (above) when the merchant account is ready.

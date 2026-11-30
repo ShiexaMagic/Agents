@@ -17,7 +17,7 @@ import { Performances } from "./payload/collections/Performances";
 import { Products } from "./payload/collections/Products";
 import { TeamMembers } from "./payload/collections/TeamMembers";
 import { Users } from "./payload/collections/Users";
-import { AboutPage, HomePage, SchoolPage, Seo } from "./payload/globals/Pages";
+import { AboutPage, EventsPage, HomePage, SchoolPage, SeedState, Seo } from "./payload/globals/Pages";
 import { SiteSettings } from "./payload/globals/SiteSettings";
 import { ka } from "./payload/i18n/ka";
 import { lexicalEditorWithGeorgian } from "./payload/i18n/lexical-ka";
@@ -25,6 +25,12 @@ import { migrations } from "./migrations";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
+
+const blobToken = process.env.BLOB_READ_WRITE_TOKEN || "";
+const blobTokenValid = /^vercel_blob_rw_[a-z\d]+_[a-z\d]+$/i.test(blobToken);
+if (blobToken && !blobTokenValid) {
+  console.error("[payload] BLOB_READ_WRITE_TOKEN has an unexpected format — Vercel Blob storage is DISABLED.");
+}
 
 /** Never run a production server with a guessable secret. A fixed fallback is used only for local dev/builds. */
 function payloadSecret() {
@@ -60,7 +66,7 @@ export default buildConfig({
     },
   },
   collections: [Performances, Events, TeamMembers, Courses, GalleryPhotos, Videos, Media, Products, Orders, EnrollmentRequests, ContactMessages, Users],
-  globals: [HomePage, AboutPage, SchoolPage, SiteSettings, Seo],
+  globals: [HomePage, AboutPage, SchoolPage, EventsPage, SiteSettings, Seo, SeedState],
   localization: {
     locales: [
       { code: "ka", label: "ქართული" },
@@ -88,12 +94,14 @@ export default buildConfig({
   }),
   sharp,
   plugins: [
-    // Production media storage. Without the token, files are stored on local disk (./media).
+    // Production media storage (Vercel Blob). The adapter only works with a classic read/write token
+    // ("vercel_blob_rw_<store>_<secret>", env BLOB_READ_WRITE_TOKEN). Without a valid token files go to
+    // local disk (./media) — fine locally, but NOT persistent on Vercel (see README → Deployment).
     vercelBlobStorage({
-      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      enabled: blobTokenValid,
       // Files are public: serve them straight from the Blob CDN instead of through the CMS API.
       collections: { media: { disablePayloadAccessControl: true } },
-      token: process.env.BLOB_READ_WRITE_TOKEN || "",
+      token: blobTokenValid ? blobToken : "",
     }),
   ],
   // Email is optional: only configured when RESEND_API_KEY exists, otherwise sending is skipped.

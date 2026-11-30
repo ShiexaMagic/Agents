@@ -23,6 +23,8 @@ export default async function SchoolPage({ params }: PageProps<"/[lang]/school">
   const dict = getDictionary(lang);
   const [cms, courses, contact] = await Promise.all([getSchoolPage(), getCourses(), getSiteSettings()]);
   const schoolPage = { meta: cms.seo, intro: cms.intro };
+  const openCourses = courses.filter((c) => c.enrollmentOpen);
+  const applicationsOpen = cms.applicationsOpen && openCourses.length > 0;
 
   return (
     <>
@@ -31,7 +33,7 @@ export default async function SchoolPage({ params }: PageProps<"/[lang]/school">
       <section aria-labelledby="courses" className="py-16 sm:py-24">
         <Container>
           <SectionHeading id="courses" title={dict.school.courses} />
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className={`grid gap-6 sm:grid-cols-2 ${courses.length > 2 ? "lg:grid-cols-4" : ""}`}>
             {courses.map((c, i) => (
               <Reveal as="li" key={c.slug} delay={(i % 4) * 100}>
                 <CourseCard course={c} locale={lang} dict={dict} />
@@ -45,7 +47,7 @@ export default async function SchoolPage({ params }: PageProps<"/[lang]/school">
         <Container className="grid gap-12 lg:grid-cols-[1fr_2fr]">
           <div>
             <SectionHeading id="enroll-title" title={dict.school.enrollTitle}>
-              {dict.school.enrollIntro}
+              {applicationsOpen ? dict.school.enrollIntro : null}
             </SectionHeading>
             <p className="text-sm text-muted">
               {dict.contact.phone}:{" "}
@@ -54,10 +56,20 @@ export default async function SchoolPage({ params }: PageProps<"/[lang]/school">
               </a>
             </p>
           </div>
-          <EnrollmentForm
-            dict={dict}
-            courses={courses.filter((c) => c.enrollmentOpen).map((c) => ({ slug: c.slug, name: c.name[lang], ageGroup: c.ageGroup[lang] }))}
-          />
+          {applicationsOpen ? (
+            <EnrollmentForm dict={dict} courses={openCourses.map((c) => ({ slug: c.slug, name: c.name[lang], ageGroup: c.ageGroup[lang] }))} />
+          ) : (
+            <div className="border-2 border-fg p-6 sm:p-8">
+              <p className="font-display text-2xl font-bold">{dict.school.applicationsClosed}</p>
+              {cms.applicationsNote && <p className="mt-4 whitespace-pre-line text-lg">{cms.applicationsNote[lang]}</p>}
+              <p className="mt-6">
+                {dict.contact.email}:{" "}
+                <a className="font-semibold underline underline-offset-4" href={`mailto:${contact.email}`}>
+                  {contact.email}
+                </a>
+              </p>
+            </div>
+          )}
         </Container>
       </section>
     </>

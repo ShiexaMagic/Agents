@@ -54,12 +54,6 @@ ${title ? `<text x="${Math.round(w * 0.06)}" y="${Math.round(h - h * 0.08 - fs *
 </svg>`;
 }
 
-function silhouette(w, h, seed) {
-  const r = rng(seed);
-  const cx = w / 2 + (r() - 0.5) * w * 0.1;
-  return `<g fill="#3a3a3a"><circle cx="${cx}" cy="${h * 0.38}" r="${w * 0.17}"/><path d="M${cx - w * 0.36},${h} C${cx - w * 0.34},${h * 0.66} ${cx - w * 0.16},${h * 0.58} ${cx},${h * 0.58} C${cx + w * 0.16},${h * 0.58} ${cx + w * 0.34},${h * 0.66} ${cx + w * 0.36},${h} Z"/></g>`;
-}
-
 function write(rel, svg) {
   const file = path.join(root, rel);
   mkdirSync(path.dirname(file), { recursive: true });
@@ -68,23 +62,23 @@ function write(rel, svg) {
 
 // Performances
 for (const [slug, title] of [
+  ["chat", "CHAT"],
+  ["pathetic-monologues", "Monologues"],
   ["jocasta-raw-material", "Jocasta"],
   ["persephone", "Persephone"],
+  ["berserkers-harlequins-testament", "Harlequin"],
+  ["berserkers-philoctetes", "Philoctetes"],
+  ["berserkers-mission-remembering-a-myth", "Mission"],
   ["hamlet", "Hamlet"],
-  ["berserkers-at-home", "Berserkers"],
-  ["berserkers-mission", "Berserkers"],
   ["ha", "HA"],
-  ["pathetic-monologues", "Monologues"],
+  ["berserkers-i-mission", "Berserkers I"],
+  ["berserkers-at-home", "At Home"],
+  ["quartet", "Quartet"],
+  ["life-x3", "Life x3"],
   ["three-sisters", "Three Sisters"],
+  ["the-tenant", "The Tenant"],
+  ["brunteti-the-return", "Brunteti"],
 ]) write(`performances/${slug}.svg`, frame({ w: 1200, h: 800, seed: slug, title, sub: "PLACEHOLDER IMAGE", strokes: 4 }));
-
-// Courses
-for (const [slug, title] of [["little-actors", "Little Actors"], ["teen-studio", "Teen Studio"], ["acting-intensive", "Acting Intensive"], ["adult-workshop", "Adult Workshop"]])
-  write(`courses/${slug}.svg`, frame({ w: 800, h: 600, seed: slug, title, sub: "PLACEHOLDER · CLASS PHOTO", strokes: 3 }));
-
-// Team portraits
-for (const name of ["director", "founder-2", "actor-1", "actor-2", "actor-3", "actor-4", "actor-5", "actor-6", "actor-7", "guest-1", "guest-2", "guest-3", "teacher-1", "teacher-2"])
-  write(`team/${name}.svg`, frame({ w: 800, h: 1000, seed: name, strokes: 1, sub: "PLACEHOLDER · PORTRAIT", extra: silhouette(800, 1000, name) }));
 
 // Gallery
 const portraitGallery = new Set([2, 5, 9]);
@@ -96,14 +90,9 @@ for (let i = 1; i <= 2; i++) write(`gallery/video-${i}.svg`, frame({ w: 1280, h:
 
 // Shop — books (light covers) and posters (dark)
 for (const [file, title, dark] of [
-  ["book-1", "BOOK 1", false],
-  ["book-1-inside", "", false],
-  ["book-2", "BOOK 2", false],
-  ["book-3", "BOOK 3", false],
-  ["poster-1", "POSTER 1", true],
-  ["poster-2", "POSTER 2", true],
-  ["poster-3", "POSTER 3", true],
-  ["poster-4", "POSTER 4", true],
+  ["book-1", "De:nostalgia", false],
+  ["book-2", "BOOK", false],
+  ["book-3", "THREE SISTERS", false],
 ]) write(`shop/${file}.svg`, frame({ w: 800, h: 1000, seed: file, dark, title, strokes: file.startsWith("poster") ? 5 : 2, sub: file.startsWith("poster") ? "PLACEHOLDER · POSTER" : "PLACEHOLDER · BOOK" }));
 
 console.log("Placeholder images written to", root);

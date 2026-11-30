@@ -12,6 +12,7 @@ import type { HomePage as HomeCms } from "@/lib/cms-types";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildMetadata } from "@/lib/metadata";
+import { upcomingEvents } from "@/lib/events";
 import { repertoireOf } from "@/lib/performances";
 import { EventsStrip } from "@/components/EventsStrip";
 
@@ -80,7 +81,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </p>
             <div className="animate-fade-up mt-10 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "360ms" }}>
               <ButtonLink href={`/${lang}/performances`}>{home.hero.primaryCta[lang]}</ButtonLink>
-              <ButtonLink href={`/${lang}/school`} variant="outline">
+              <ButtonLink href={`/${lang}/events`} variant="outline">
                 {home.hero.secondaryCta[lang]}
               </ButtonLink>
             </div>
@@ -155,7 +156,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </Container>
       </section>
 
-      <EventsStrip events={venueEvents} locale={lang} title={dict.performances.alsoAtHaraki} />
+      <EventsStrip events={upcomingEvents(venueEvents)} locale={lang} dict={dict} />
 
       {/* CALL TO ACTION */}
       <section aria-labelledby="cta-title" className="border-t border-line">

@@ -1,4 +1,4 @@
-import type { Access, CollectionAfterChangeHook, CollectionAfterDeleteHook, FieldAccess, GlobalAfterChangeHook, TextField } from "payload";
+import type { Access, CollectionAfterChangeHook, CollectionAfterDeleteHook, Field, FieldAccess, GlobalAfterChangeHook, TextField } from "payload";
 
 /** Bilingual label helper for the admin UI (Georgian first). */
 export const l = (ka: string, en: string) => ({ ka, en });
@@ -104,3 +104,26 @@ export function slugField(from = "title"): TextField {
 
 /** "Order" sort key is managed by Payload's drag-and-drop (collection `orderable: true`). */
 export const sortableNote = l("რიგის შესაცვლელად სიაში გადაათრიეთ ჩანაწერები.", "Drag rows in the list to change the order.");
+
+/**
+ * Hidden bookkeeping for the automatic content import (src/seed). `key` identifies the seeded item,
+ * `sourceHash` the imported content and `contentHash` the document as it was right after importing.
+ * If an editor changes the document, its hash no longer matches and the import leaves it alone.
+ */
+export const seedField: Field = {
+  name: "seed",
+  type: "group",
+  admin: { hidden: true },
+  fields: [
+    { name: "key", type: "text", index: true },
+    { name: "sourceHash", type: "text" },
+    { name: "contentHash", type: "text" },
+  ],
+};
+
+/** Upload fields that editors must fill, but the automatic import may leave empty if an image upload fails. */
+export const requiredUnlessSeeding = (value: unknown, { req }: { req: { context?: Record<string, unknown> } }) => {
+  const empty = value == null || (Array.isArray(value) && value.length === 0);
+  if (!empty || req?.context?.seeding) return true;
+  return "ეს ველი სავალდებულოა. / This field is required.";
+};

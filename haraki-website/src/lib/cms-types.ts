@@ -14,6 +14,8 @@ export type Img = {
   height: number;
 };
 
+export type ShowDate = { date: string; ticketUrl?: string; note?: Localized; timeUnknown?: boolean };
+
 export type Performance = {
   id: number;
   slug: string;
@@ -32,7 +34,9 @@ export type Performance = {
   premiereYearOnly?: boolean;
   ticketUrl?: string;
   soldOut?: boolean;
-  showDates: { date: string; ticketUrl?: string }[];
+  showDates: ShowDate[];
+  cycle?: Localized;
+  supporters?: Localized;
   notes: Localized[];
   credits: { role: Localized; name: Localized }[];
   image: Img;
@@ -52,8 +56,8 @@ export type Course = {
   enrollmentOpen: boolean;
 };
 
-export type TeamGroup = "founders" | "ensemble" | "guest-directors" | "teachers";
-export type TeamMember = { id: number; name: Localized; role: Localized; group: TeamGroup; bio?: Localized; photo?: Img };
+export type TeamGroup = "founders" | "ensemble" | "guest-directors" | "creative" | "teachers";
+export type TeamMember = { id: number; name: Localized; role: Localized; groups: TeamGroup[]; bio?: Localized; photo?: Img };
 
 export type ProductCategory = "books" | "posters";
 export type Product = {
@@ -71,7 +75,27 @@ export type Product = {
 
 export type GalleryPhoto = { id: number; image: Img; caption: Localized };
 export type GalleryVideo = { id: number; youtubeId: string; title: Localized; poster?: string };
-export type VenueEvent = { id: number; title: Localized; text?: Localized };
+export type EventSeries = "opus" | "screen-sounds" | "projection-24" | "concert" | "reading" | "other";
+export type VenueEvent = {
+  id: number;
+  title: Localized;
+  text?: Localized;
+  series: EventSeries;
+  /** ISO date-time; absent when the exact date is unknown */
+  date?: string;
+  timeUnknown?: boolean;
+  dateNote?: Localized;
+  price?: Localized;
+  ticketUrl?: string;
+  link?: string;
+};
+
+export type EventsPage = {
+  title: Localized;
+  intro: Localized;
+  series: { key: EventSeries; title: Localized; text?: Localized; price?: Localized }[];
+  seo: { title: Localized; description: Localized };
+};
 
 export type SiteSettings = {
   address: Localized;
@@ -130,7 +154,14 @@ export type AboutPage = {
   history: Localized<string[]>;
   milestones: { year: string; text: Localized }[];
   mission: Localized;
+  tours: Localized[];
+  awards: Localized[];
   seo: { title: Localized; description: Localized };
 };
 
-export type SchoolPage = { intro: Localized; seo: { title: Localized; description: Localized } };
+export type SchoolPage = {
+  intro: Localized;
+  applicationsOpen: boolean;
+  applicationsNote?: Localized;
+  seo: { title: Localized; description: Localized };
+};

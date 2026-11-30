@@ -64,15 +64,19 @@ export interface Config {
     'home-page': HomePage;
     'about-page': AboutPage;
     'school-page': SchoolPage;
+    'events-page': EventsPage;
     'site-settings': SiteSetting;
     seo: Seo;
+    'seed-state': SeedState;
   };
   globalsSelect: {
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
     'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
     'school-page': SchoolPageSelect<false> | SchoolPageSelect<true>;
+    'events-page': EventsPageSelect<false> | EventsPageSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     seo: SeoSelect<false> | SeoSelect<true>;
+    'seed-state': SeedStateSelect<false> | SeedStateSelect<true>;
   };
   locale: 'ka' | 'en';
   widgets: {
@@ -134,7 +138,10 @@ export interface Performance {
     };
     [k: string]: unknown;
   } | null;
-  cover: number | Media;
+  /**
+   * Required.
+   */
+  cover?: (number | null) | Media;
   gallery?: (number | Media)[] | null;
   textBy?: string | null;
   director?: string | null;
@@ -150,9 +157,10 @@ export interface Performance {
   priceLabel?: string | null;
   premiereDate?: string | null;
   premiereYearOnly?: boolean | null;
+  supporters?: string | null;
   ticketUrl?: string | null;
   /**
-   * Optional. When present, the site shows these dates instead of “dates on biletebi.ge”. Past dates hide automatically.
+   * Optional. Upcoming dates are shown as upcoming; past dates are listed compactly as past performances.
    */
   showDates?:
     | {
@@ -162,6 +170,8 @@ export interface Performance {
          * Empty = the performance's ticket link.
          */
         ticketUrl?: string | null;
+        note?: string | null;
+        timeUnknown?: boolean | null;
         id?: string | null;
       }[]
     | null;
@@ -189,7 +199,16 @@ export interface Performance {
    * Part of the page address. Filled automatically from the title when empty.
    */
   slug?: string | null;
+  /**
+   * Give parts of the same cycle the same name, e.g. “Berserkers”.
+   */
+  cycle?: string | null;
   status: 'repertoire' | 'archive' | 'hidden';
+  seed?: {
+    key?: string | null;
+    sourceHash?: string | null;
+    contentHash?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -244,17 +263,35 @@ export interface Media {
   };
 }
 /**
- * The “Also at Haraki” strip. Drag rows in the list to change the order.
+ * Concerts, OPUS, Screen Sounds, film club, readings. Upcoming events appear on the home and Events pages automatically; past ones move to the archive.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events".
  */
 export interface Event {
   id: number;
-  _order?: string | null;
   title: string;
   text?: string | null;
+  /**
+   * Leave empty when the exact date is unknown.
+   */
+  date?: string | null;
+  date_tz?: SupportedTimezones;
+  timeUnknown?: boolean | null;
+  /**
+   * e.g. several dates, or “date TBA”.
+   */
+  dateNote?: string | null;
+  price?: string | null;
+  ticketUrl?: string | null;
+  link?: string | null;
+  series: 'opus' | 'screen-sounds' | 'projection-24' | 'concert' | 'reading' | 'other';
   active?: boolean | null;
+  seed?: {
+    key?: string | null;
+    sourceHash?: string | null;
+    contentHash?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -270,11 +307,16 @@ export interface TeamMember {
   name: string;
   role: string;
   /**
-   * Which section to show in.
+   * Which sections to show in (can be several).
    */
-  group: 'founders' | 'ensemble' | 'guest-directors' | 'teachers';
+  group: ('founders' | 'ensemble' | 'guest-directors' | 'creative' | 'teachers')[];
   photo?: (number | null) | Media;
   bio?: string | null;
+  seed?: {
+    key?: string | null;
+    sourceHash?: string | null;
+    contentHash?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -305,6 +347,11 @@ export interface Course {
    * When off, the course is not offered in the enrollment form.
    */
   enrollmentOpen?: boolean | null;
+  seed?: {
+    key?: string | null;
+    sourceHash?: string | null;
+    contentHash?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -319,6 +366,11 @@ export interface GalleryPhoto {
   _order?: string | null;
   image: number | Media;
   caption: string;
+  seed?: {
+    key?: string | null;
+    sourceHash?: string | null;
+    contentHash?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -340,6 +392,11 @@ export interface Video {
    * Shown before the video is played.
    */
   poster?: (number | null) | Media;
+  seed?: {
+    key?: string | null;
+    sourceHash?: string | null;
+    contentHash?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -358,7 +415,7 @@ export interface Product {
   /**
    * The first image is the main one (cover).
    */
-  images: (number | Media)[];
+  images?: (number | Media)[] | null;
   /**
    * Separate paragraphs with an empty line.
    */
@@ -377,6 +434,11 @@ export interface Product {
    */
   slug?: string | null;
   active?: boolean | null;
+  seed?: {
+    key?: string | null;
+    sourceHash?: string | null;
+    contentHash?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -653,6 +715,7 @@ export interface PerformancesSelect<T extends boolean = true> {
   priceLabel?: T;
   premiereDate?: T;
   premiereYearOnly?: T;
+  supporters?: T;
   ticketUrl?: T;
   showDates?:
     | T
@@ -660,6 +723,8 @@ export interface PerformancesSelect<T extends boolean = true> {
         date?: T;
         date_tz?: T;
         ticketUrl?: T;
+        note?: T;
+        timeUnknown?: T;
         id?: T;
       };
   soldOut?: T;
@@ -677,7 +742,15 @@ export interface PerformancesSelect<T extends boolean = true> {
         id?: T;
       };
   slug?: T;
+  cycle?: T;
   status?: T;
+  seed?:
+    | T
+    | {
+        key?: T;
+        sourceHash?: T;
+        contentHash?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -686,10 +759,24 @@ export interface PerformancesSelect<T extends boolean = true> {
  * via the `definition` "events_select".
  */
 export interface EventsSelect<T extends boolean = true> {
-  _order?: T;
   title?: T;
   text?: T;
+  date?: T;
+  date_tz?: T;
+  timeUnknown?: T;
+  dateNote?: T;
+  price?: T;
+  ticketUrl?: T;
+  link?: T;
+  series?: T;
   active?: T;
+  seed?:
+    | T
+    | {
+        key?: T;
+        sourceHash?: T;
+        contentHash?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -704,6 +791,13 @@ export interface TeamMembersSelect<T extends boolean = true> {
   group?: T;
   photo?: T;
   bio?: T;
+  seed?:
+    | T
+    | {
+        key?: T;
+        sourceHash?: T;
+        contentHash?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -722,6 +816,13 @@ export interface CoursesSelect<T extends boolean = true> {
   image?: T;
   slug?: T;
   enrollmentOpen?: T;
+  seed?:
+    | T
+    | {
+        key?: T;
+        sourceHash?: T;
+        contentHash?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -733,6 +834,13 @@ export interface GalleryPhotosSelect<T extends boolean = true> {
   _order?: T;
   image?: T;
   caption?: T;
+  seed?:
+    | T
+    | {
+        key?: T;
+        sourceHash?: T;
+        contentHash?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -745,6 +853,13 @@ export interface VideosSelect<T extends boolean = true> {
   title?: T;
   youtube?: T;
   poster?: T;
+  seed?:
+    | T
+    | {
+        key?: T;
+        sourceHash?: T;
+        contentHash?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -816,6 +931,13 @@ export interface ProductsSelect<T extends boolean = true> {
   stock?: T;
   slug?: T;
   active?: T;
+  seed?:
+    | T
+    | {
+        key?: T;
+        sourceHash?: T;
+        contentHash?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1014,6 +1136,11 @@ export interface HomePage {
     title?: string | null;
     description?: string | null;
   };
+  seed?: {
+    key?: string | null;
+    sourceHash?: string | null;
+    contentHash?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1038,12 +1165,29 @@ export interface AboutPage {
       }[]
     | null;
   mission?: string | null;
+  tours?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  awards?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Title and description for Google and social sharing.
    */
   seo?: {
     title?: string | null;
     description?: string | null;
+  };
+  seed?: {
+    key?: string | null;
+    sourceHash?: string | null;
+    contentHash?: string | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1057,12 +1201,53 @@ export interface AboutPage {
 export interface SchoolPage {
   id: number;
   intro?: string | null;
+  applicationsOpen?: boolean | null;
+  applicationsNote?: string | null;
   /**
    * Title and description for Google and social sharing.
    */
   seo?: {
     title?: string | null;
     description?: string | null;
+  };
+  seed?: {
+    key?: string | null;
+    sourceHash?: string | null;
+    contentHash?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Events themselves are managed in the Events list.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events-page".
+ */
+export interface EventsPage {
+  id: number;
+  title?: string | null;
+  intro?: string | null;
+  series?:
+    | {
+        key: 'opus' | 'screen-sounds' | 'projection-24' | 'concert' | 'reading' | 'other';
+        title: string;
+        text?: string | null;
+        price?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Title and description for Google and social sharing.
+   */
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+  };
+  seed?: {
+    key?: string | null;
+    sourceHash?: string | null;
+    contentHash?: string | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1124,6 +1309,11 @@ export interface SiteSetting {
     bankName?: string | null;
     iban?: string | null;
   };
+  seed?: {
+    key?: string | null;
+    sourceHash?: string | null;
+    contentHash?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1160,6 +1350,29 @@ export interface Seo {
     description?: string | null;
     intro?: string | null;
   };
+  seed?: {
+    key?: string | null;
+    sourceHash?: string | null;
+    contentHash?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seed-state".
+ */
+export interface SeedState {
+  id: number;
+  keys?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1210,6 +1423,13 @@ export interface HomePageSelect<T extends boolean = true> {
         title?: T;
         description?: T;
       };
+  seed?:
+    | T
+    | {
+        key?: T;
+        sourceHash?: T;
+        contentHash?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1229,11 +1449,30 @@ export interface AboutPageSelect<T extends boolean = true> {
         id?: T;
       };
   mission?: T;
+  tours?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  awards?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
   seo?:
     | T
     | {
         title?: T;
         description?: T;
+      };
+  seed?:
+    | T
+    | {
+        key?: T;
+        sourceHash?: T;
+        contentHash?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -1245,11 +1484,53 @@ export interface AboutPageSelect<T extends boolean = true> {
  */
 export interface SchoolPageSelect<T extends boolean = true> {
   intro?: T;
+  applicationsOpen?: T;
+  applicationsNote?: T;
   seo?:
     | T
     | {
         title?: T;
         description?: T;
+      };
+  seed?:
+    | T
+    | {
+        key?: T;
+        sourceHash?: T;
+        contentHash?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events-page_select".
+ */
+export interface EventsPageSelect<T extends boolean = true> {
+  title?: T;
+  intro?: T;
+  series?:
+    | T
+    | {
+        key?: T;
+        title?: T;
+        text?: T;
+        price?: T;
+        id?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
+  seed?:
+    | T
+    | {
+        key?: T;
+        sourceHash?: T;
+        contentHash?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -1301,6 +1582,13 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         bankName?: T;
         iban?: T;
       };
+  seed?:
+    | T
+    | {
+        key?: T;
+        sourceHash?: T;
+        contentHash?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1342,6 +1630,23 @@ export interface SeoSelect<T extends boolean = true> {
         description?: T;
         intro?: T;
       };
+  seed?:
+    | T
+    | {
+        key?: T;
+        sourceHash?: T;
+        contentHash?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seed-state_select".
+ */
+export interface SeedStateSelect<T extends boolean = true> {
+  keys?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

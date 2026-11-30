@@ -22,7 +22,7 @@ export function ShopGrid({ items, dict, locale }: { items: ShopItem[]; dict: Dic
   return (
     <>
       <div role="group" aria-label={dict.shop.filterLabel} className="mb-8 flex flex-wrap gap-2">
-        {filters.map((f) => (
+        {filters.filter((f) => f.id === "all" || items.some((i) => i.category === f.id)).map((f) => (
           <button
             key={f.id}
             type="button"

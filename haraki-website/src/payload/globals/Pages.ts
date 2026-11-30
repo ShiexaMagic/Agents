@@ -1,5 +1,6 @@
 import type { Field, GlobalConfig } from "payload";
-import { anyone, groups, l, loggedIn, revalidateGlobal } from "../shared";
+import { eventSeries } from "../collections/Events";
+import { anyone, groups, l, loggedIn, revalidateGlobal, seedField } from "../shared";
 
 const text = (name: string, ka: string, en: string, extra: Partial<Field> = {}): Field =>
   ({ name, type: "text", label: l(ka, en), localized: true, ...extra }) as Field;
@@ -68,6 +69,7 @@ export const HomePage: GlobalConfig = {
         { label: "SEO", fields: [seoGroup] },
       ],
     },
+    seedField,
   ],
 };
 
@@ -93,7 +95,20 @@ export const AboutPage: GlobalConfig = {
       fields: [{ type: "row", fields: [{ name: "year", type: "text", label: l("წელი", "Year"), required: true }, text("text", "ტექსტი", "Text", { required: true })] }],
     },
     area("mission", "მისია / პრინციპები", "Mission"),
+    {
+      name: "tours",
+      type: "array",
+      label: l("ტურები და ფესტივალები", "Tours & festivals"),
+      fields: [text("text", "ტექსტი", "Text", { required: true })],
+    },
+    {
+      name: "awards",
+      type: "array",
+      label: l("ჯილდოები და აღიარება", "Awards & recognition"),
+      fields: [text("text", "ტექსტი", "Text", { required: true })],
+    },
     seoGroup,
+    seedField,
   ],
 };
 
@@ -103,7 +118,57 @@ export const SchoolPage: GlobalConfig = {
   admin: { group: groups.content, description: l("კურსები იმართება „სკოლის კურსების“ სიიდან.", "Courses are managed in the School courses list.") },
   access,
   hooks,
-  fields: [area("intro", "შესავალი", "Intro"), seoGroup],
+  fields: [
+    area("intro", "შესავალი", "Intro"),
+    {
+      name: "applicationsOpen",
+      type: "checkbox",
+      label: l("მიღება ღიაა (ჩანს სარეგისტრაციო ფორმა)", "Applications open (show the enrollment form)"),
+      defaultValue: false,
+    },
+    {
+      name: "applicationsNote",
+      type: "textarea",
+      label: l("შეტყობინება, როცა მიღება დახურულია", "Message when applications are closed"),
+      localized: true,
+    },
+    seoGroup,
+    seedField,
+  ],
+};
+
+export const EventsPage: GlobalConfig = {
+  slug: "events-page",
+  label: l("ღონისძიებების გვერდი", "Events page"),
+  admin: { group: groups.content, description: l("თავად ღონისძიებები იმართება „ღონისძიებების“ სიიდან.", "Events themselves are managed in the Events list.") },
+  access,
+  hooks,
+  fields: [
+    text("title", "სათაური", "Title"),
+    area("intro", "შესავალი", "Intro"),
+    {
+      name: "series",
+      type: "array",
+      label: l("მუდმივი სერიები", "Regular series"),
+      fields: [
+        { name: "key", type: "select", label: l("სერია", "Series"), options: eventSeries, required: true },
+        text("title", "სახელწოდება", "Title", { required: true }),
+        area("text", "აღწერა", "Description"),
+        text("price", "ფასი", "Price"),
+      ],
+    },
+    seoGroup,
+    seedField,
+  ],
+};
+
+/** Internal: keys of everything the automatic import ever created (so deleted items are not re-created). */
+export const SeedState: GlobalConfig = {
+  slug: "seed-state",
+  label: l("იმპორტის მდგომარეობა", "Import state"),
+  admin: { hidden: true },
+  access: { read: loggedIn, update: () => false },
+  fields: [{ name: "keys", type: "json" }],
 };
 
 const pageMeta = (name: string, ka: string, en: string): Field => ({
@@ -134,5 +199,6 @@ export const Seo: GlobalConfig = {
     pageMeta("gallery", "გალერეის გვერდი", "Gallery page"),
     pageMeta("contact", "კონტაქტის გვერდი", "Contact page"),
     pageMeta("shop", "მაღაზიის გვერდი", "Shop page"),
+    seedField,
   ],
 };
