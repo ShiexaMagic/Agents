@@ -25,7 +25,7 @@ export function toShopItem(p: Product, locale: Locale, maxPerItem = 10): ShopIte
     price: p.price,
     stock: p.stock,
     maxQuantity: Math.max(0, Math.min(p.stock, maxPerItem)),
-    image: { src: first?.src ?? "/og-image.png", alt: first?.alt[locale] ?? p.title[locale] },
+    image: { src: first?.src ?? "/images/placeholder.svg", alt: first?.alt[locale] || p.title[locale] },
   };
 }
 

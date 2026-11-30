@@ -91,7 +91,7 @@ export function Header({ locale, brand, brandSub, items, labels, switchLabels, a
               <span className="font-display text-base font-bold tracking-[0.14em] sm:text-xl sm:tracking-[0.18em]">
                 {brand.toUpperCase()}
               </span>
-              <span className="font-accent mt-1 hidden text-[0.7rem] text-muted sm:block">{brandSub}</span>
+              <span className="font-accent mt-1 hidden text-[0.7rem] whitespace-nowrap text-muted sm:block xl:hidden 2xl:block">{brandSub}</span>
             </span>
           </Link>
 
@@ -102,7 +102,7 @@ export function Header({ locale, brand, brandSub, items, labels, switchLabels, a
                   <Link
                     href={item.href}
                     aria-current={isActive(item.href) ? "page" : undefined}
-                    className="font-accent relative inline-flex min-h-11 items-center px-3 text-sm text-muted transition-colors hover:text-fg aria-[current=page]:text-fg after:absolute after:inset-x-3 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:bg-fg after:transition-transform hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
+                    className="font-accent relative inline-flex min-h-11 items-center px-2 text-sm whitespace-nowrap text-muted 2xl:px-3 transition-colors hover:text-fg aria-[current=page]:text-fg after:absolute after:inset-x-2 2xl:after:inset-x-3 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:bg-fg after:transition-transform hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
                   >
                     {item.label}
                   </Link>

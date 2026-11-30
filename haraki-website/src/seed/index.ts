@@ -18,6 +18,7 @@ import { aboutPage, eventsPage, homePage, schoolPage, seo, siteSettings } from "
 import { performances } from "./data/performances";
 import { products } from "./data/products";
 import { team } from "./data/team";
+import { cleanupLegacy, cleanupLegacyMedia } from "./legacy";
 import { Images, Registry, SeedLog, richText, upsert, upsertGlobal } from "./lib";
 
 const log = new SeedLog();
@@ -35,7 +36,10 @@ async function main(payload: Payload) {
   const registry = new Registry();
   await registry.load(payload);
   const images = new Images(payload, log, registry);
-  const ctx = { payload, log, registry };
+  const ctx = { payload, log, registry, imagesEnabled: images.enabled };
+  // One-time: adopt or remove documents written by the first (pre-marker) importer.
+  await step("legacy", () => cleanupLegacy(ctx));
+
   const each = async <T,>(collection: string, items: T[], key: (x: T) => string, fn: (x: T) => Promise<void>) => {
     for (const item of items) {
       try {
@@ -168,6 +172,7 @@ async function main(payload: Payload) {
   await step("global school-page", () => upsertGlobal(ctx, "school-page", schoolPage));
   await step("global events-page", () => upsertGlobal(ctx, "events-page", eventsPage));
 
+  await step("legacy media", () => cleanupLegacyMedia(ctx));
   await step("registry", () => registry.save(payload));
 }
 

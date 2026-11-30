@@ -109,6 +109,13 @@ function contentOf(value: any): any {
 }
 export const contentHash = (doc: any) => hash(contentOf(doc));
 
+/** Created and last saved within this window = written by an importer only, never edited by a person. */
+const UNEDITED_MS = 60_000;
+export function neverEdited(doc: { createdAt?: string; updatedAt?: string }) {
+  if (!doc.createdAt || !doc.updatedAt) return false;
+  return Math.abs(new Date(doc.updatedAt).getTime() - new Date(doc.createdAt).getTime()) <= UNEDITED_MS;
+}
+
 // ---------------------------------------------------------------- registry (keys ever created)
 /** Stored in the hidden "seed-state" global: every key ever imported, and the media id of each imported image. */
 export class Registry {
@@ -224,7 +231,7 @@ const readDoc = (payload: Payload, collection: any, id: number) =>
  * `resolve` attaches images; when an image is missing the document is marked incomplete and retried next time.
  */
 export async function upsert(
-  ctx: { payload: Payload; log: SeedLog; registry: Registry },
+  ctx: { payload: Payload; log: SeedLog; registry: Registry; imagesEnabled?: boolean },
   collection: string,
   key: string,
   data: any,
@@ -240,21 +247,32 @@ export async function upsert(
     log.info(`skip ${fullKey} (deleted in the admin — not re-created)`);
     return;
   }
+  let stale: Record<string, null> = {};
   if (existing) {
-    const current = contentHash(await readDoc(payload, collection, existing.id));
+    const currentDoc = await readDoc(payload, collection, existing.id);
+    const current = contentHash(currentDoc);
     if (current !== existing.seed?.contentHash) {
       log.kept++;
       log.info(`keep ${fullKey} (edited in the admin)`);
       return;
     }
-    if (existing.seed?.sourceHash === sourceHash) {
+    // Imported without images earlier: retry only when image storage works now.
+    const incompleteOnly = existing.seed?.sourceHash === `incomplete:${sourceHash}` && ctx.imagesEnabled === false;
+    if (existing.seed?.sourceHash === sourceHash || incompleteOnly) {
       log.unchanged++;
       return;
     }
   }
 
   const images = resolve ? await resolve() : { fields: {}, complete: true };
-  const id = await writeBilingual(payload, collection, { ...data, ...images.fields }, existing?.id);
+  if (existing) {
+    // Fields the imported item no longer has are cleared, so a refreshed document equals its source.
+    const currentDoc = contentOf(await readDoc(payload, collection, existing.id));
+    stale = Object.fromEntries(Object.keys(currentDoc).filter((k) => !(k in data) && !(k in images.fields)).map((k) => [k, null]));
+  }
+  // `undefined` would be ignored by Payload — use null so that removed values are really cleared.
+  const explicit = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v === undefined ? null : v]));
+  const id = await writeBilingual(payload, collection, { ...stale, ...explicit, ...images.fields }, existing?.id);
   const after = contentHash(await readDoc(payload, collection, id));
   await payload.update({
     collection: collection as any,
@@ -288,9 +306,12 @@ export async function upsertGlobal(ctx: { payload: Payload; log: SeedLog }, slug
       return;
     }
   } else if (current?.updatedAt) {
-    log.kept++;
-    log.info(`keep global ${slug} (saved in the admin before the importer existed)`);
-    return;
+    if (!neverEdited(current)) {
+      log.kept++;
+      log.info(`keep global ${slug} (saved in the admin before the importer existed)`);
+      return;
+    }
+    log.info(`legacy: refreshing global ${slug} (written by the old importer, never edited)`);
   }
   const { ka, en } = splitLocales(data);
   const saved: any = await payload.updateGlobal({ slug: slug as any, data: ka, locale: "ka", context: SEED_CONTEXT, depth: 0 });

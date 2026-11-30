@@ -6,7 +6,7 @@ import { ArrowIcon } from "@/components/Icons";
 import { Container } from "@/components/Section";
 import { AddToCart } from "@/components/shop/AddToCart";
 import { StockBadge } from "@/components/shop/StockBadge";
-import { getProductBySlug, getProducts, getSiteSettings } from "@/lib/cms";
+import { getProductBySlug, getProducts, getSiteSettings, PLACEHOLDER_IMG } from "@/lib/cms";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildMetadata } from "@/lib/metadata";
@@ -37,11 +37,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/shop/[slug
 export default async function ProductPage({ params }: PageProps<"/[lang]/shop/[slug]">) {
   const { lang, slug } = await params;
   const p = await getProductBySlug(slug);
-  if (!hasLocale(lang) || !p || !p.images.length) notFound();
+  if (!hasLocale(lang) || !p) notFound();
   const dict = getDictionary(lang);
   const settings = await getSiteSettings();
   const item = toShopItem(p, lang, settings.shop.maxQuantityPerItem);
-  const [main, ...rest] = p.images;
+  const [main, ...rest] = p.images.length ? p.images : [{ ...PLACEHOLDER_IMG, alt: p.title }];
 
   const jsonLd = {
     "@context": "https://schema.org",

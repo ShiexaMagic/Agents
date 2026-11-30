@@ -49,7 +49,15 @@ const paragraphs = (v: any): Localized<string[]> => {
   return { ka: split(x.ka), en: split(x.en) };
 };
 
-const PLACEHOLDER_IMG: Img = { src: "/og-image.png", large: "/og-image.png", alt: { ka: "", en: "" }, width: 1200, height: 630 };
+/** Neutral image (logo on dark grey) used wherever a performance or product has no photo yet. */
+export const PLACEHOLDER_IMG: Img = { src: "/images/placeholder.svg", large: "/images/placeholder.svg", alt: { ka: "", en: "" }, width: 1200, height: 800 };
+
+/**
+ * On Vercel, files stored on the server's local disk (URL /cms-api/media/file/…) do not exist — they
+ * were written on a build machine or a short-lived function. Treat them as missing so the page shows
+ * the placeholder instead of a broken image. (Happens when no valid BLOB_READ_WRITE_TOKEN is set.)
+ */
+const localFilesUnavailable = Boolean(process.env.VERCEL);
 
 /** Payload returns absolute URLs for local files (http://site/cms-api/media/…); next/image needs them relative. */
 function mediaUrl(url: string) {
@@ -58,6 +66,7 @@ function mediaUrl(url: string) {
 
 export function img(media: any): Img | undefined {
   if (!media || typeof media !== "object" || !media.url) return undefined;
+  if (localFilesUnavailable && mediaUrl(media.url).startsWith("/cms-api/media/file/")) return undefined;
   const card = media.sizes?.card?.url ? media.sizes.card : null;
   const hero = media.sizes?.hero?.url ? media.sizes.hero : null;
   return {
