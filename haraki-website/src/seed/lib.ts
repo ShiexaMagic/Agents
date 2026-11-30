@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { list } from "@vercel/blob";
+import { list, put } from "@vercel/blob";
 import type { Payload } from "payload";
 import sharp from "sharp";
 import type { Localized } from "./data/types";
@@ -238,6 +238,7 @@ export class Images {
       if (state === "unknown") unknown++;
       if (state === "missing") missing.push(doc);
     });
+    this.log.info(`media: checked ${docs.length} file set(s) — ${missing.length} missing, ${unknown} unknown`);
     if (unknown) this.log.info(`media: could not check ${unknown} file(s) (storage not reachable) — left as they are`);
     let repaired = 0;
     for (const doc of missing.sort((a, b) => a.id - b.id)) {
@@ -249,6 +250,14 @@ export class Images {
       }
       try {
         const data = await loadSeedImage(file);
+        if (this.blob) {
+          // Write the files straight to the Blob paths the document already points at (original + each
+          // size), bypassing the storage plugin's update hooks, then check that they are really there.
+          await putMissingBlobFiles(doc, data);
+          if ((await fileState(doc, true)) !== "ok") throw new Error("files still missing after upload");
+          repaired++;
+          continue;
+        }
         await this.payload.update({
           collection: "media",
           id: doc.id,
@@ -334,6 +343,34 @@ async function seedImageIndex(): Promise<Map<string, string>> {
     else if (rel.endsWith(".svg")) out.set(`${rel.replace(/\.svg$/, "").replace(/[/\\]/g, "-")}.jpg`, rel);
   }
   return out;
+}
+
+/**
+ * Uploads a media document's original and its generated sizes directly to Vercel Blob at the exact
+ * paths its URLs use (the path after the store host), resizing the source image to each size's
+ * recorded width × height.
+ */
+async function putMissingBlobFiles(doc: any, data: Buffer): Promise<void> {
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  const targets: { url: string; width?: number; height?: number }[] = [{ url: doc.url }];
+  for (const s of Object.values(doc.sizes ?? {}) as any[]) {
+    if (s?.url && s?.filename) targets.push({ url: s.url, width: s.width, height: s.height });
+  }
+  for (const t of targets) {
+    if (typeof t.url !== "string" || !/^https?:\/\//.test(t.url)) continue;
+    const pathname = decodeURIComponent(new URL(t.url).pathname.replace(/^\/+/, ""));
+    const body =
+      t.width && t.height
+        ? await sharp(data).resize(t.width, t.height, { fit: "cover" }).jpeg({ quality: 82 }).toBuffer()
+        : data;
+    await put(pathname, body, {
+      access: "public",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: "image/jpeg",
+      token,
+    });
+  }
 }
 
 const mediaDir = path.resolve(process.cwd(), "media");
