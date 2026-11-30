@@ -103,10 +103,10 @@ export const homePage = {
     ctaSecondary: loc("დაგვიკავშირდით", "Contact us"),
   },
   seo: {
-    title: loc("ჰარაკი — დამოუკიდებელი თეატრი თბილისში", "Theatre Company Haraki — independent theatre in Tbilisi"),
+    title: loc("ჰარაკი (Haraki) — დამოუკიდებელი თეატრი თბილისში", "Haraki (ჰარაკი) — independent theatre company in Tbilisi"),
     description: loc(
-      "ჰარაკი — დამოუკიდებელი თეატრალური კომპანია ღვინის ქარხანა N1-ში. რეპერტუარი, ღონისძიებები და ჰარაკის სკოლა.",
-      "Haraki — an independent theatre company at Wine Factory N1, Tbilisi. Repertoire, events and Haraki School.",
+      "ჰარაკი (Haraki) — დამოუკიდებელი თეატრალური კომპანია თბილისში, ღვინის ქარხანა N1-ში. სპექტაკლები, ბილეთები, ღონისძიებები და ჰარაკის სკოლა.",
+      "Haraki (ჰარაკი) — an independent theatre company at Wine Factory N1, Tbilisi. Performances, tickets, events and Haraki School.",
     ),
   },
 };

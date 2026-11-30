@@ -67,6 +67,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     description: seo.siteDescription[locale],
     applicationName: seo.siteName[locale],
     formatDetection: { telephone: false },
+    // Google Search Console ownership check (Settings → Ownership verification → HTML tag → content value).
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
   };
 }
 
@@ -92,9 +94,54 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     { href: `/${lang}/contact`, label: dict.nav.contact },
   ];
 
+  // Structured data so search engines recognise the theatre under all its names (ჰარაკი / Haraki).
+  const names = ["Haraki", "ჰარაკი", "Theatre Company Haraki", "თეატრალური კომპანია ჰარაკი", "Haraki Theatre", "თეატრი ჰარაკი"];
+  const orgId = `${siteUrl}/#organization`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["TheaterGroup", "PerformingGroup"],
+        "@id": orgId,
+        name: lang === "ka" ? "ჰარაკი" : "Haraki",
+        alternateName: names,
+        url: `${siteUrl}/${lang}`,
+        logo: `${siteUrl}/logo.jpg`,
+        image: `${siteUrl}/og-image.png`,
+        description: seo.siteDescription[lang],
+        foundingDate: "2019-04-02",
+        foundingLocation: "Tbilisi, Georgia",
+        email: settings.email || undefined,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: settings.address?.[lang] || undefined,
+          addressLocality: lang === "ka" ? "თბილისი" : "Tbilisi",
+          addressCountry: "GE",
+        },
+        location: {
+          "@type": "PerformingArtsTheater",
+          name: lang === "ka" ? "თეატრი ჰარაკი, ღვინის ქარხანა N1" : "Haraki Theatre, Wine Factory N1",
+          address: { "@type": "PostalAddress", streetAddress: settings.address?.[lang] || undefined, addressLocality: "Tbilisi", addressCountry: "GE" },
+          geo: settings.map ? { "@type": "GeoCoordinates", latitude: settings.map.lat, longitude: settings.map.lng } : undefined,
+        },
+        sameAs: [...settings.social.map((s) => s.url), settings.ticketsUrl].filter(Boolean),
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        url: siteUrl,
+        name: lang === "ka" ? "ჰარაკი" : "Haraki",
+        alternateName: names,
+        inLanguage: localeTags[lang].html,
+        publisher: { "@id": orgId },
+      },
+    ],
+  };
+
   return (
     <html lang={localeTags[lang].html} className={`${anastasia.variable} ${dachi.variable} ${oswald.variable} ${notoSans.variable}`}>
       <body className="flex min-h-dvh flex-col">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <a
           href="#main"
           className="font-accent fixed top-2 left-2 z-50 -translate-y-24 bg-fg px-4 py-3 text-bg transition-transform focus:translate-y-0"
