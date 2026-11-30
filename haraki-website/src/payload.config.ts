@@ -40,8 +40,25 @@ function payloadSecret() {
   return "dev-only-insecure-secret-change-me";
 }
 
+/**
+ * Origins whose browser requests may use the admin login cookie (CSRF allow-list): the public site
+ * URL plus every address Vercel serves this project on (production alias, branch and deployment URLs),
+ * so the admin works whichever of the project's addresses it was opened on.
+ */
+const trustedOrigins = [
+  siteUrl,
+  ...["VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_BRANCH_URL", "VERCEL_URL"]
+    .map((name) => process.env[name])
+    .filter((host): host is string => Boolean(host))
+    .map((host) => `https://${host}`),
+  ...(process.env.NODE_ENV === "production" ? [] : ["http://localhost:3000"]),
+];
+
 export default buildConfig({
-  serverURL: siteUrl,
+  // No serverURL: the admin then calls the API on the address it was opened on (same origin), so the
+  // login cookie is always sent. Public absolute URLs come from siteUrl (src/lib/site-url.ts).
+  csrf: [...new Set(trustedOrigins)],
+  cors: [...new Set(trustedOrigins)],
   secret: payloadSecret(),
   routes: { admin: "/admin", api: "/cms-api", graphQL: "/graphql", graphQLPlayground: "/graphql-playground" },
   admin: {
