@@ -21,7 +21,7 @@ export const siteSettings = {
   social: [{ network: "instagram", url: "https://www.instagram.com/haraki___/" }],
   map: { lat: 41.7066, lng: 44.7846, zoom: 17 },
   ticketsUrl: "https://biletebi.ge/haraki-theatre",
-  showNotice: true,
+  showNotice: false,
   noticeText: loc(
     "წინასწარი ვერსია — ფოტოები, ტელეფონი და სალაროს საათები ჯერ დროებითია.",
     "Preview version — photos, phone number and box office hours are still placeholders.",
