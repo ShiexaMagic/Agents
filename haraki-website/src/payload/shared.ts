@@ -108,16 +108,28 @@ export const sortableNote = l("რიგის შესაცვლელად
 /**
  * Hidden bookkeeping for the automatic content import (src/seed). `key` identifies the seeded item,
  * `sourceHash` the imported content and `contentHash` the document as it was right after importing.
- * If an editor changes the document, its hash no longer matches and the import leaves it alone.
+ * `humanEdited` is set whenever a logged-in person saves the document (admin or API) — from then on
+ * the import leaves it alone. Saves by the importer itself (no user) never set it.
  */
 export const seedField: Field = {
   name: "seed",
   type: "group",
   admin: { hidden: true },
+  hooks: {
+    beforeChange: [
+      ({ value, originalDoc, operation, req }) => {
+        if (!req?.user || req.context?.seeding) return value;
+        // Created by a person (also "duplicate" in the admin): not an imported item, never matched by key.
+        if (operation === "create") return { humanEdited: true };
+        return { ...(originalDoc?.seed ?? {}), ...(value ?? {}), humanEdited: true };
+      },
+    ],
+  },
   fields: [
     { name: "key", type: "text", index: true },
     { name: "sourceHash", type: "text" },
     { name: "contentHash", type: "text" },
+    { name: "humanEdited", type: "checkbox" },
   ],
 };
 

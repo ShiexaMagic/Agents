@@ -73,11 +73,13 @@ colors in `src/app/globals.css`, fonts in `src/fonts/`, logo in `public/logo.svg
 The importer is **upgrade-safe**, so it can run on every build against the live database:
 
 - every imported item carries a hidden `seed` marker (key + hash of the imported content + hash of
-  the document right after importing);
+  the document right after importing + `humanEdited`, set by a field hook whenever a **logged-in
+  user** saves the document — admin or API; the importer itself never sets it);
 - missing items are created; an item **deleted** in the admin is remembered (hidden global
   `seed-state`) and not re-created;
 - an imported item is **refreshed** when `src/seed/data` changes, but **only if nobody edited it in
-  the admin** since the last import (its current content hash still matches) — otherwise it is kept;
+  the admin** (`humanEdited` not set) — otherwise it is kept. Documents imported before this flag
+  existed count as unedited;
 - items created by people (no marker) are never touched; globals follow the same rules;
 - the first admin user (`ADMIN_EMAIL` / `ADMIN_PASSWORD`, min. 10 characters) is created first;
 - one failing item or image never stops the rest: look for `[seed] ERROR …` lines and the
@@ -86,6 +88,10 @@ The importer is **upgrade-safe**, so it can run on every build against the live 
   imported **without images** and marked incomplete; the next deploy with working storage adds them.
   A token that has the right format but is rejected/unreachable is detected by a quick check at the
   start of the import (and uploads stop after 3 failures in a row), so it cannot stall the build.
+- every run checks that the files of the importer's images really exist in storage (Vercel Blob:
+  HEAD of the original and each size; locally `./media`). Missing files are uploaded again into the
+  **same** media document (id and references stay) — `[seed] media: re-uploaded N missing file(s)`.
+  Images uploaded by people are only reported (`WARNING media …`), never changed.
 - the database schema is the same with or without the token (the storage plugin always adds its hidden
   `prefix`/`_objectKey` media columns — `alwaysInsertFields`), so the committed migrations fit both.
 

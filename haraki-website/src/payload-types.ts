@@ -212,6 +212,7 @@ export interface Performance {
     key?: string | null;
     sourceHash?: string | null;
     contentHash?: string | null;
+    humanEdited?: boolean | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -306,6 +307,7 @@ export interface Event {
     key?: string | null;
     sourceHash?: string | null;
     contentHash?: string | null;
+    humanEdited?: boolean | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -331,6 +333,7 @@ export interface TeamMember {
     key?: string | null;
     sourceHash?: string | null;
     contentHash?: string | null;
+    humanEdited?: boolean | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -366,6 +369,7 @@ export interface Course {
     key?: string | null;
     sourceHash?: string | null;
     contentHash?: string | null;
+    humanEdited?: boolean | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -385,6 +389,7 @@ export interface GalleryPhoto {
     key?: string | null;
     sourceHash?: string | null;
     contentHash?: string | null;
+    humanEdited?: boolean | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -411,6 +416,7 @@ export interface Video {
     key?: string | null;
     sourceHash?: string | null;
     contentHash?: string | null;
+    humanEdited?: boolean | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -453,6 +459,7 @@ export interface Product {
     key?: string | null;
     sourceHash?: string | null;
     contentHash?: string | null;
+    humanEdited?: boolean | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -766,6 +773,7 @@ export interface PerformancesSelect<T extends boolean = true> {
         key?: T;
         sourceHash?: T;
         contentHash?: T;
+        humanEdited?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -794,6 +802,7 @@ export interface EventsSelect<T extends boolean = true> {
         key?: T;
         sourceHash?: T;
         contentHash?: T;
+        humanEdited?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -815,6 +824,7 @@ export interface TeamMembersSelect<T extends boolean = true> {
         key?: T;
         sourceHash?: T;
         contentHash?: T;
+        humanEdited?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -840,6 +850,7 @@ export interface CoursesSelect<T extends boolean = true> {
         key?: T;
         sourceHash?: T;
         contentHash?: T;
+        humanEdited?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -858,6 +869,7 @@ export interface GalleryPhotosSelect<T extends boolean = true> {
         key?: T;
         sourceHash?: T;
         contentHash?: T;
+        humanEdited?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -877,6 +889,7 @@ export interface VideosSelect<T extends boolean = true> {
         key?: T;
         sourceHash?: T;
         contentHash?: T;
+        humanEdited?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -958,6 +971,7 @@ export interface ProductsSelect<T extends boolean = true> {
         key?: T;
         sourceHash?: T;
         contentHash?: T;
+        humanEdited?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -1161,6 +1175,7 @@ export interface HomePage {
     key?: string | null;
     sourceHash?: string | null;
     contentHash?: string | null;
+    humanEdited?: boolean | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1209,6 +1224,7 @@ export interface AboutPage {
     key?: string | null;
     sourceHash?: string | null;
     contentHash?: string | null;
+    humanEdited?: boolean | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1235,6 +1251,7 @@ export interface SchoolPage {
     key?: string | null;
     sourceHash?: string | null;
     contentHash?: string | null;
+    humanEdited?: boolean | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1271,6 +1288,7 @@ export interface EventsPage {
     key?: string | null;
     sourceHash?: string | null;
     contentHash?: string | null;
+    humanEdited?: boolean | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1336,6 +1354,7 @@ export interface SiteSetting {
     key?: string | null;
     sourceHash?: string | null;
     contentHash?: string | null;
+    humanEdited?: boolean | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1377,6 +1396,7 @@ export interface Seo {
     key?: string | null;
     sourceHash?: string | null;
     contentHash?: string | null;
+    humanEdited?: boolean | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1452,6 +1472,7 @@ export interface HomePageSelect<T extends boolean = true> {
         key?: T;
         sourceHash?: T;
         contentHash?: T;
+        humanEdited?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -1496,6 +1517,7 @@ export interface AboutPageSelect<T extends boolean = true> {
         key?: T;
         sourceHash?: T;
         contentHash?: T;
+        humanEdited?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -1521,6 +1543,7 @@ export interface SchoolPageSelect<T extends boolean = true> {
         key?: T;
         sourceHash?: T;
         contentHash?: T;
+        humanEdited?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -1556,6 +1579,7 @@ export interface EventsPageSelect<T extends boolean = true> {
         key?: T;
         sourceHash?: T;
         contentHash?: T;
+        humanEdited?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -1613,6 +1637,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         key?: T;
         sourceHash?: T;
         contentHash?: T;
+        humanEdited?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -1661,6 +1686,7 @@ export interface SeoSelect<T extends boolean = true> {
         key?: T;
         sourceHash?: T;
         contentHash?: T;
+        humanEdited?: T;
       };
   updatedAt?: T;
   createdAt?: T;

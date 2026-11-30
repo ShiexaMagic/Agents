@@ -61,6 +61,8 @@ async function main(payload: Payload) {
   };
   // One-time: adopt or remove documents written by the first (pre-marker) importer.
   await step("legacy", () => cleanupLegacy(ctx));
+  // Media documents whose files are gone (e.g. created before Blob storage was connected) get their file back.
+  await step("media files", () => images.repairMissingFiles());
 
   const each = async <T,>(collection: string, items: T[], key: (x: T) => string, fn: (x: T) => Promise<void>) => {
     for (const item of items) {

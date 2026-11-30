@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- the importer works on loosely-typed document data */
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { list } from "@vercel/blob";
 import type { Payload } from "payload";
@@ -116,6 +116,13 @@ function contentOf(value: any): any {
 }
 export const contentHash = (doc: any) => hash(contentOf(doc));
 
+/**
+ * Edited by a person? Set by the `seed` field hook whenever a logged-in user saves the document.
+ * (Comparing content hashes gave false positives when schema changes or an interrupted import
+ * changed a document without a person touching it.)
+ */
+export const humanEdited = (doc: any) => doc?.seed?.humanEdited === true;
+
 /** Created and last saved within this window = written by an importer only, never edited by a person. */
 const UNEDITED_MS = 60_000;
 export function neverEdited(doc: { createdAt?: string; updatedAt?: string }) {
@@ -210,6 +217,55 @@ export class Images {
     }
   }
 
+  /**
+   * Makes sure every image file behind the importer's media documents really exists in storage
+   * (Vercel Blob: HEAD of the original and every size; local disk: the files in ./media). Media
+   * documents created while storage was elsewhere (e.g. local disk before Blob was connected) point at
+   * files that are missing — those are uploaded again INTO THE SAME document, so its id and every
+   * reference stay. Media uploaded by people is only reported, never touched.
+   */
+  async repairMissingFiles(): Promise<void> {
+    if (!this.enabled) return;
+    const sources = await seedImageIndex();
+    const managedName = new Map<number, string>();
+    for (const [name, id] of this.registry.media) managedName.set(id, name);
+    const res = await this.payload.find({ collection: "media", depth: 0, limit: 10000, pagination: false });
+    const docs = res.docs as any[];
+    const missing: any[] = [];
+    let unknown = 0;
+    await eachLimit(docs, 6, async (doc) => {
+      const state = await fileState(doc, this.blob);
+      if (state === "unknown") unknown++;
+      if (state === "missing") missing.push(doc);
+    });
+    if (unknown) this.log.info(`media: could not check ${unknown} file(s) (storage not reachable) — left as they are`);
+    let repaired = 0;
+    for (const doc of missing.sort((a, b) => a.id - b.id)) {
+      const name = managedName.get(doc.id) ?? (sources.has(doc.filename) ? doc.filename : undefined);
+      const file = name ? sources.get(name) : undefined;
+      if (!file) {
+        this.log.info(`WARNING media #${doc.id} "${doc.filename}": file is missing in storage (uploaded in the admin — please upload it again)`);
+        continue;
+      }
+      try {
+        const data = await loadSeedImage(file);
+        await this.payload.update({
+          collection: "media",
+          id: doc.id,
+          data: {},
+          file: { data, mimetype: "image/jpeg", name: doc.filename, size: data.length },
+          overwriteExistingFiles: true,
+          context: SEED_CONTEXT,
+          depth: 0,
+        });
+        repaired++;
+      } catch (err) {
+        this.log.error(`media re-upload ${doc.filename}`, err);
+      }
+    }
+    this.log.info(`media: re-uploaded ${repaired} missing file(s)${missing.length ? ` (${missing.length} missing)` : ""}`);
+  }
+
   /** Media names used in this run — anything else imported earlier and now unreferenced can go. */
   readonly used = new Set<string>();
 
@@ -236,8 +292,7 @@ export class Images {
       }
       // Without working storage only images imported earlier can be attached.
       if (!this.enabled) return undefined;
-      const raw = await readFile(path.join(imagesDir, file));
-      const data = isSvg ? await sharp(raw, { density: 144 }).jpeg({ quality: 82 }).toBuffer() : raw;
+      const data = await loadSeedImage(file);
       const meta = await sharp(data).metadata();
       const portrait = (meta.height ?? 0) > (meta.width ?? 0) * 1.1;
       const doc: any = await this.payload.create({
@@ -262,6 +317,60 @@ export class Images {
       return undefined;
     }
   }
+}
+
+/** Reads an image from src/seed/images; SVG placeholders are rasterised to JPEG. */
+async function loadSeedImage(file: string): Promise<Buffer> {
+  const raw = await readFile(path.join(imagesDir, file));
+  return file.endsWith(".svg") ? sharp(raw, { density: 144 }).jpeg({ quality: 82 }).toBuffer() : raw;
+}
+
+/** Media name (as `Images.get` stores it) → source file under src/seed/images. */
+async function seedImageIndex(): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const entries = await readdir(imagesDir, { recursive: true });
+  for (const rel of entries.map(String)) {
+    if (/\.(jpe?g)$/i.test(rel)) out.set(path.basename(rel), rel);
+    else if (rel.endsWith(".svg")) out.set(`${rel.replace(/\.svg$/, "").replace(/[/\\]/g, "-")}.jpg`, rel);
+  }
+  return out;
+}
+
+const mediaDir = path.resolve(process.cwd(), "media");
+/** "ok" when the original and all generated sizes exist, "missing" when any is gone, "unknown" if unreachable. */
+export async function fileState(doc: any, blob: boolean): Promise<"ok" | "missing" | "unknown"> {
+  const files = [
+    { filename: doc.filename, url: doc.url },
+    ...Object.values(doc.sizes ?? {}).map((s: any) => ({ filename: s?.filename, url: s?.url })),
+  ].filter((f) => f.filename);
+  for (const f of files) {
+    if (blob) {
+      if (typeof f.url !== "string" || !/^https?:\/\//.test(f.url)) return "unknown";
+      try {
+        const res = await fetch(f.url, { method: "HEAD", signal: AbortSignal.timeout(15_000) });
+        if (res.status === 404) return "missing";
+        if (!res.ok) return "unknown";
+      } catch {
+        return "unknown";
+      }
+    } else {
+      try {
+        await access(path.join(mediaDir, f.filename));
+      } catch {
+        return "missing";
+      }
+    }
+  }
+  return "ok";
+}
+
+/** Runs `fn` over `items` with at most `limit` calls at a time. */
+async function eachLimit<T>(items: T[], limit: number, fn: (item: T) => Promise<void>) {
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) await fn(items[next++]);
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
 }
 
 // ---------------------------------------------------------------- upsert logic
@@ -305,9 +414,7 @@ export async function upsert(
   }
   let stale: Record<string, null> = {};
   if (existing) {
-    const currentDoc = await readDoc(payload, collection, existing.id);
-    const current = contentHash(currentDoc);
-    if (current !== existing.seed?.contentHash) {
+    if (humanEdited(existing)) {
       log.kept++;
       log.info(`keep ${fullKey} (edited in the admin)`);
       return;
@@ -352,7 +459,7 @@ export async function upsertGlobal(ctx: { payload: Payload; log: SeedLog }, slug
   const current: any = await payload.findGlobal({ slug: slug as any, locale: "all" as any, depth: 0 });
   const sourceHash = hash(data);
   if (current?.seed?.key) {
-    if (contentHash(current) !== current.seed.contentHash) {
+    if (humanEdited(current)) {
       log.kept++;
       log.info(`keep global ${slug} (edited in the admin)`);
       return;
@@ -399,8 +506,7 @@ export async function prune(ctx: { payload: Payload; log: SeedLog }, collection:
   for (const doc of docs.docs as any[]) {
     const key = doc.seed?.key;
     if (!key || keep.has(key) || !key.startsWith(`${collection}:`)) continue;
-    const current = contentHash(await readDoc(payload, collection, doc.id));
-    if (current !== doc.seed.contentHash) {
+    if (humanEdited(doc)) {
       log.info(`keep ${key} (no longer imported, but edited in the admin)`);
       continue;
     }
