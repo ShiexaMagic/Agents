@@ -122,6 +122,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           "@type": "PerformingArtsTheater",
           name: lang === "ka" ? "თეატრი ჰარაკი, ღვინის ქარხანა N1" : "Haraki Theatre, Wine Factory N1",
           address: { "@type": "PostalAddress", streetAddress: settings.address?.[lang] || undefined, addressLocality: "Tbilisi", addressCountry: "GE" },
+          hasMap: "https://maps.app.goo.gl/E7fLRj4QSpqapVFE8",
           geo: settings.map ? { "@type": "GeoCoordinates", latitude: settings.map.lat, longitude: settings.map.lng } : undefined,
         },
         sameAs: [...settings.social.map((s) => s.url), settings.ticketsUrl].filter(Boolean),

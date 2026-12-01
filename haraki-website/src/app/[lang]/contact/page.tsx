@@ -15,16 +15,20 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/contact">)
   return buildMetadata({ locale: lang, path: "/contact", title: contactPage.meta.title[lang], description: contactPage.meta.description[lang] });
 }
 
+/** The theatre's Google Maps place ("Haraki Theater"). */
+const GOOGLE_MAPS_PLACE_URL = "https://maps.app.goo.gl/E7fLRj4QSpqapVFE8";
+
 export default async function ContactPage({ params }: PageProps<"/[lang]/contact">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = getDictionary(lang);
   const [contact, seo] = await Promise.all([getSiteSettings(), getSeo()]);
   const contactPage = pageTexts(seo.contact);
-  const { lat, lng, zoom } = contact.map;
+  const { lat, lng } = contact.map;
   const d = 0.004; // map viewport size around the pin
   const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - d}%2C${lat - d / 2}%2C${lng + d}%2C${lat + d / 2}&layer=mapnik&marker=${lat}%2C${lng}`;
-  const mapLink = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=${zoom}/${lat}/${lng}`;
+  // "Open map" goes to the theatre's own Google Maps place (directions, photos, reviews).
+  const mapLink = GOOGLE_MAPS_PLACE_URL;
 
   return (
     <>

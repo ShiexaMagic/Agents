@@ -19,7 +19,7 @@ export const siteSettings = {
   ],
   boxOfficeNote: loc("ბილეთები — biletebi.ge-ზე.", "Tickets are sold on biletebi.ge."),
   social: [{ network: "instagram", url: "https://www.instagram.com/haraki___/" }],
-  map: { lat: 41.7066, lng: 44.7846, zoom: 17 },
+  map: { lat: 41.7085983, lng: 44.7803588, zoom: 17 }, // Google Maps place "Haraki Theater"
   ticketsUrl: "https://biletebi.ge/haraki-theatre",
   showNotice: false,
   noticeText: loc(
