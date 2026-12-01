@@ -106,7 +106,7 @@ export const ka: Dictionary = {
     map: "რუკა",
     mapTitle: "თეატრის მდებარეობა რუკაზე",
     writeUs: "მოგვწერეთ",
-    openInMaps: "გახსნა OpenStreetMap-ზე",
+    openInMaps: "გახსნა Google Maps-ზე",
   },
   form: {
     studentName: "მოსწავლის სახელი და გვარი",

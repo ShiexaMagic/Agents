@@ -104,7 +104,7 @@ export const en = {
     map: "Map",
     mapTitle: "Map showing the theatre location",
     writeUs: "Write to us",
-    openInMaps: "Open in OpenStreetMap",
+    openInMaps: "Open in Google Maps",
   },
   form: {
     studentName: "Student's full name",
