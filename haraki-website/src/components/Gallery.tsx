@@ -110,9 +110,6 @@ export function Gallery({
                 style={item.position ? { objectPosition: item.position } : undefined}
                 className={`object-cover transition duration-700 group-hover:scale-105 ${layout === "mosaic" ? "grayscale group-hover:grayscale-0" : ""}`}
               />
-              <span className="absolute inset-x-0 bottom-0 translate-y-full bg-black/80 px-3 py-2 text-left text-sm text-white transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0">
-                {item.caption}
-              </span>
             </button>
           </li>
         ))}
@@ -164,10 +161,8 @@ export function Gallery({
                   className="animate-fade-up object-contain"
                 />
               </div>
-              <figcaption className="mt-4 text-center text-sm text-white/90">
-                {current.caption}
-                {current.credit && <span className="mt-1 block text-xs text-white/60">{current.credit}</span>}
-              </figcaption>
+              {/* Photo names stay only as accessible labels/alt text; just the photographer credit is shown. */}
+              {current.credit && <figcaption className="mt-4 text-center text-xs text-white/60">{current.credit}</figcaption>}
             </figure>
             <button
               type="button"
