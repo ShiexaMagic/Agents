@@ -1,11 +1,25 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, hasLocale } from "@/i18n/config";
+import { ADMIN_COOKIE, comingSoonEnabled, comingSoonHtml } from "@/lib/coming-soon";
 
 /**
- * Locale routing: every page lives under /ka/... or /en/...
- * Requests without a locale prefix (including "/") are redirected to the Georgian version.
+ * 1. "Coming soon" mode (src/lib/coming-soon.ts): visitors who are not logged in to the admin get
+ *    the holding page (HTTP 503, "temporarily unavailable") instead of any site page.
+ * 2. Locale routing: every page lives under /ka/... or /en/...
+ *    Requests without a locale prefix (including "/") are redirected to the Georgian version.
  */
 export function proxy(request: NextRequest) {
+  if (comingSoonEnabled() && !request.cookies.has(ADMIN_COOKIE)) {
+    return new NextResponse(comingSoonHtml(), {
+      status: 503,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Retry-After": "86400",
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+
   const { pathname } = request.nextUrl;
   const first = pathname.split("/")[1] ?? "";
   if (hasLocale(first)) return;
