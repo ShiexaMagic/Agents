@@ -13,6 +13,13 @@ export const comingSoonEnabled = () => (process.env.COMING_SOON ?? "true").toLow
 /** Payload's login cookie (cookiePrefix "payload"): its presence means an admin/editor is logged in. */
 export const ADMIN_COOKIE = "payload-token";
 
+/**
+ * Private preview link: https://www.haraki.space/?preview=<key> shows the real site and remembers the
+ * browser for 30 days (cookie). Override the key with the PREVIEW_KEY env var to revoke old links.
+ */
+export const PREVIEW_COOKIE = "haraki-preview";
+export const previewKey = () => process.env.PREVIEW_KEY || "4cc9a56c8434";
+
 const INSTAGRAM = "https://www.instagram.com/haraki___/";
 const TICKETS = "https://biletebi.ge/haraki-theatre";
 const EMAIL = "theatrecompanyharaki@gmail.com";
