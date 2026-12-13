@@ -12,7 +12,7 @@ type T = Record<Locale, string>;
 export const links = {
   instagram: 'https://www.instagram.com/mgi.production/',
   facebook: 'https://www.facebook.com/MGIadvertising',
-  youtube: 'https://youtube.com/@MGIadvertising',
+  youtube: 'https://www.youtube.com/@mgiproduction',
   // The profile shows no email or phone; enquiries go by Instagram DM for now.
   dm: 'https://ig.me/m/mgi.production',
 };

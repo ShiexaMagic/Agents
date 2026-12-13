@@ -19,7 +19,7 @@ export default async function Contact({ params }: PageProps<'/[lang]/contact'>) 
   const rows = [
     { label: 'Instagram', handle: '@mgi.production', href: links.instagram },
     { label: 'Facebook', handle: 'MGIadvertising', href: links.facebook },
-    { label: 'YouTube', handle: '@MGIadvertising', href: links.youtube },
+    { label: 'YouTube', handle: '@mgiproduction', href: links.youtube },
   ];
   return (
     <>
