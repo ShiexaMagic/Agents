@@ -68,6 +68,21 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
 
         <Marquee className="band-red" items={[...t.marquee, ...t.marquee]} separator={<Aperture className="sep-ap" />} />
 
+        {/* CLIENTS */}
+        <section className="clients-section section" aria-labelledby="clients">
+          <div className="wrap section-head">
+            <h2 id="clients" className="h2">{t.clients}</h2>
+            <p className="section-lead">{t.clientsLead}</p>
+          </div>
+          <ul className="sr-only">
+            {clients.map((c) => <li key={c}>{c}</li>)}
+          </ul>
+          <div aria-hidden="true">
+            <Marquee className="clients-marquee" items={clients.slice(0, half)} separator="✦" />
+            <Marquee className="clients-marquee" items={clients.slice(half)} separator="✦" reverse />
+          </div>
+        </section>
+
         {/* STATEMENT + numbers */}
         <section className="statement wrap section" aria-labelledby="approach">
           <p className="kicker" id="approach"><span className="kicker-dot" />{t.approach}</p>
@@ -156,21 +171,6 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
                 </li>
               ))}
             </ol>
-          </div>
-        </section>
-
-        {/* CLIENTS */}
-        <section className="clients-section section" aria-labelledby="clients">
-          <div className="wrap section-head">
-            <h2 id="clients" className="h2">{t.clients}</h2>
-            <p className="section-lead">{t.clientsLead}</p>
-          </div>
-          <ul className="sr-only">
-            {clients.map((c) => <li key={c}>{c}</li>)}
-          </ul>
-          <div aria-hidden="true">
-            <Marquee className="clients-marquee" items={clients.slice(0, half)} separator="✦" />
-            <Marquee className="clients-marquee" items={clients.slice(half)} separator="✦" reverse />
           </div>
         </section>
 
