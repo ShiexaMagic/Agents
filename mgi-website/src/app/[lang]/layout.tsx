@@ -3,6 +3,7 @@ import { Anton, Inter_Tight, JetBrains_Mono, Noto_Sans_Georgian } from 'next/fon
 import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
 import '../globals.css';
+import { ScrollTop } from '@/components/ScrollTop';
 import { isLocale, locales, ui } from '@/lib/content';
 
 // Latin display: Anton; Latin text: Inter Tight.
@@ -58,10 +59,11 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (
-    <html lang={lang} className={`${anton.variable} ${anastasia.variable} ${dachi.variable} ${georgian.variable} ${inter.variable} ${mono.variable}`}>
+    <html lang={lang} data-scroll-behavior="smooth" className={`${anton.variable} ${anastasia.variable} ${dachi.variable} ${georgian.variable} ${inter.variable} ${mono.variable}`}>
       <body>
         <a className="skip" href="#main">{ui[lang].skip}</a>
         {children}
+        <ScrollTop />
         <div className="grain" aria-hidden="true" />
       </body>
     </html>
