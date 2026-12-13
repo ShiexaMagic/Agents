@@ -95,7 +95,7 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
                   <YouTubeEmbed
                     key={id}
                     id={id}
-                    title={`${p.title[lang]} — ${t.reel} ${n + 1}`}
+                    title={`${p.title[lang]} · ${t.reel} ${n + 1}`}
                     label={`${t.reel} ${String(n + 1).padStart(2, '0')} / ${total}`}
                     linkText={t.watchOnYouTube}
                   />
@@ -116,7 +116,7 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
                       <iframe
                         className="yt-embed"
                         src={`https://www.facebook.com/plugins/video.php?show_text=false&href=${encodeURIComponent(href)}`}
-                        title={`${p.title[lang]} — Facebook`}
+                        title={`${p.title[lang]} · Facebook`}
                         loading="lazy"
                         allow="encrypted-media; picture-in-picture; fullscreen"
                         allowFullScreen
@@ -136,7 +136,7 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
                 <InstagramEmbed
                   key={code}
                   code={code}
-                  title={`${p.title[lang]} — ${t.reel} ${n + 1}`}
+                  title={`${p.title[lang]} · ${t.reel} ${n + 1}`}
                   label={`${t.reel} ${String(yt.length + fb.length + n + 1).padStart(2, '0')} / ${total}`}
                   href={instagramUrl(code)}
                   linkText={t.watchOnInstagram}

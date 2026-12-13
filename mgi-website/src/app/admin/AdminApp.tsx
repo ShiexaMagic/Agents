@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from 'react';
 import type { Category, Project } from '@/lib/content';
-import { categoryAction, lookupAction, removeAction, restoreAction, revertAction, saveAction, type Draft } from './actions';
+import { categoryAction, homeAction, lookupAction, removeAction, restoreAction, revertAction, saveAction, type Draft } from './actions';
 
 type Item = Project & { builtIn: boolean; edited: boolean };
 const cats: [Category, string][] = [['commercial', 'Commercial'], ['event', 'Event'], ['live', 'Live stream'], ['backstage', 'Backstage']];
@@ -109,7 +109,7 @@ function DraftForm({ draft, setDraft, busy, onSave, onCancel }: {
         <label>Client<input value={draft.client} onChange={(e) => set('client', e.target.value)} placeholder="e.g. Radisson RED Tbilisi" /></label>
         <label>Date<input value={draft.date} onChange={(e) => set('date', e.target.value)} placeholder="YYYY-MM-DD" /></label>
         <label className="wide">Image link (optional)<input value={draft.image.startsWith('data:') ? '(uploaded image)' : draft.image} readOnly={draft.image.startsWith('data:')} onChange={(e) => set('image', e.target.value)} placeholder="https://…" /></label>
-        <label className="check"><input type="checkbox" checked={draft.featured} onChange={(e) => set('featured', e.target.checked)} /> Show on the home page (selected work)</label>
+        <label className="check"><input type="checkbox" checked={draft.featured} onChange={(e) => set('featured', e.target.checked)} /> Favourite: show on the home page</label>
       </div>
 
       <div className="row end">
@@ -121,7 +121,7 @@ function DraftForm({ draft, setDraft, busy, onSave, onCancel }: {
   );
 }
 
-export function AdminApp({ list, hidden }: { list: Item[]; hidden: { slug: string; title: string }[] }) {
+export function AdminApp({ list, hidden, home }: { list: Item[]; hidden: { slug: string; title: string }[]; home: string[] }) {
   const [url, setUrl] = useState('');
   const [draft, setDraft] = useState<Draft | null>(null);
   const [edit, setEdit] = useState<Draft | null>(null);
@@ -167,6 +167,14 @@ export function AdminApp({ list, hidden }: { list: Item[]; hidden: { slug: strin
       (!q || `${p.title.en} ${p.title.ka} ${p.client}`.toLowerCase().includes(q.toLowerCase())),
   );
   const count = (c: Category) => list.filter((p) => p.category === c).length;
+  const favs = home.map((s) => list.find((p) => p.slug === s)!).filter(Boolean);
+  const setHome = (slugs: string[]) => start(async () => void (await homeAction(slugs)));
+  const move = (i: number, by: number) => {
+    const next = [...home];
+    [next[i], next[i + by]] = [next[i + by], next[i]];
+    setHome(next);
+  };
+  const toggleFav = (slug: string) => setHome(home.includes(slug) ? home.filter((s) => s !== slug) : [...home, slug]);
 
   return (
     <>
@@ -182,6 +190,28 @@ export function AdminApp({ list, hidden }: { list: Item[]; hidden: { slug: strin
           <DraftForm draft={draft} setDraft={setDraft} busy={busy} onCancel={() => setDraft(null)}
             onSave={() => save(draft, () => { setDraft(null); setUrl(''); })} />
         ) : null}
+      </section>
+
+      <section className="card">
+        <h2>Home page favourites ({favs.length})</h2>
+        <p className="hint">These are the projects in “Selected work” on the home page, in this order. The first one is shown big. Press ☆ next to any project below to add it. Six (or three, or nine) fills the grid best.</p>
+        <ol className="list favs">
+          {favs.map((p, i) => (
+            <li key={p.slug}>
+              {p.poster ? <img src={p.poster} alt="" /> : <span className="noimg" />}
+              <div>
+                <a href={`/en/work/${p.slug}`} target="_blank">{i + 1}. {p.title.en}</a>
+                <small>{p.client} · {catName[p.category]}{i === 0 ? ' · big card' : ''}</small>
+              </div>
+              <div className="actions">
+                <button className="ghost small" disabled={busy || i === 0} onClick={() => move(i, -1)} aria-label="Move up">↑</button>
+                <button className="ghost small" disabled={busy || i === favs.length - 1} onClick={() => move(i, 1)} aria-label="Move down">↓</button>
+                <button className="ghost small" disabled={busy} onClick={() => toggleFav(p.slug)}>Remove from home</button>
+              </div>
+            </li>
+          ))}
+          {!favs.length ? <li className="none">No favourites yet, so the home page shows no projects. Press ☆ next to a project below.</li> : null}
+        </ol>
       </section>
 
       <section className="card">
@@ -203,11 +233,15 @@ export function AdminApp({ list, hidden }: { list: Item[]; hidden: { slug: strin
                 <a href={`/en/work/${p.slug}`} target="_blank">{p.title.en}</a>
                 <small>
                   {p.client} · {p.date}
-                  {p.featured ? ' · ★ home page' : ''}
                   {p.builtIn ? (p.edited ? ' · edited here' : '') : ' · added here'}
                 </small>
               </div>
               <div className="actions">
+                <button type="button" className={home.includes(p.slug) ? 'star on' : 'star'} disabled={busy}
+                  title={home.includes(p.slug) ? 'On the home page. Press to remove.' : 'Add to the home page'}
+                  aria-pressed={home.includes(p.slug)} onClick={() => toggleFav(p.slug)}>
+                  {home.includes(p.slug) ? '★' : '☆'}
+                </button>
                 <select
                   aria-label="Type"
                   value={p.category}

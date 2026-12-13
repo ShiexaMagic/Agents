@@ -7,18 +7,15 @@ import { Marquee } from '@/components/Marquee';
 import { ProjectCard } from '@/components/ProjectCard';
 import { Timecode } from '@/components/Timecode';
 import { Corners, Rec } from '@/components/Viewfinder';
-import { featuredOrder, isLocale, links, services, ui } from '@/lib/content';
+import { isLocale, links, services, ui } from '@/lib/content';
 import { getSite } from '@/lib/site';
 
 export default async function Home({ params }: PageProps<'/[lang]'>) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = ui[lang];
-  const { projects, clients, stats } = await getSite();
-  // Projects marked "featured" in the admin come first (newest first), then the built-in picks.
-  const picked = projects.filter((p) => p.featured && !featuredOrder.includes(p.slug));
-  const chosen = featuredOrder.map((s) => projects.find((p) => p.slug === s)).filter((p) => p?.featured);
-  const featured = [...picked, ...chosen.map((p) => p!)].slice(0, 6);
+  // The favourites chosen in /admin, in their order.
+  const { favourites: featured, clients, stats } = await getSite();
   const half = Math.ceil(clients.length / 2);
 
   return (

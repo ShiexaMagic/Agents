@@ -27,33 +27,33 @@ export const ui = {
     heroKicker: 'სრული ვიდეო წარმოება',
     heroTop: 'დროა,',
     heroRest: 'გავაცოცხლოთ თქვენი ისტორია',
-    heroLead: 'სრული ვიდეო წარმოება — რეკლამიდან პირდაპირ ეთერამდე. ხარისხი, სისწრაფე და სრული კონტროლი პროცესზე.',
+    heroLead: 'სრული ვიდეო წარმოება: რეკლამიდან პირდაპირ ეთერამდე. ხარისხი, სისწრაფე და სრული კონტროლი პროცესზე.',
     location: 'თბილისი, საქართველო',
     ctaWrite: 'მოგვწერეთ',
     ctaWork: 'ნახეთ ნამუშევრები',
-    marquee: ['სტრიმინგი', 'გადაღება', 'ტრანსლაცია', 'ყოველი მომენტი — იდეალურად აღბეჭდილი'],
+    marquee: ['სტრიმინგი', 'გადაღება', 'ტრანსლაცია', 'ყოველი მომენტი იდეალურად აღბეჭდილი'],
     approach: 'ჩვენი მიდგომა',
     statement: ['ხარისხი,', 'სისწრაფე', 'და სრული კონტროლი', 'პროცესზე.'],
     statementText:
-      'ერთი გუნდი ფარავს ყველაფერს: რეჟისურას, გადაღებას, განათებას, მაკიაჟს, მონტაჟსა და პროდიუსირებას. თქვენ ერთ პარტნიორთან საუბრობთ — იდეიდან საბოლოო მონტაჟამდე.',
+      'ერთი გუნდი ფარავს ყველაფერს: რეჟისურას, გადაღებას, განათებას, მაკიაჟს, მონტაჟსა და პროდიუსირებას. თქვენ ერთ პარტნიორთან საუბრობთ, იდეიდან საბოლოო მონტაჟამდე.',
     stats: { projects: 'პროექტი საიტზე', clients: 'კლიენტი და პარტნიორი', since: 'წლიდან', posts: 'ვიდეო YouTube-ზე' },
     services: 'სერვისები',
-    servicesLead: 'რასაც ვაკეთებთ — ერთ ჭერქვეშ.',
+    servicesLead: 'ყველაფერი, რასაც ვაკეთებთ, ერთ ჭერქვეშ.',
     selectedWork: 'რჩეული ნამუშევრები',
     allWork: 'ყველა ნამუშევარი',
     liveKicker: 'MGI LIVE',
     liveTitle: 'პროფესიონალური პირდაპირი ეთერი',
     liveLine: 'სტრიმინგი • გადაღება • ტრანსლაცია',
     liveText:
-      'მრავალკამერიანი ტრანსლაცია ბრძოლების საღამოებიდან, ფესტივალებიდან და გამოსაშვები ცერემონიებიდან. ყოველი მომენტი — იდეალურად აღბეჭდილი.',
+      'მრავალკამერიანი ტრანსლაცია ბრძოლების საღამოებიდან, ფესტივალებიდან და გამოსაშვები ცერემონიებიდან. ყოველი მომენტი იდეალურად აღბეჭდილი.',
     liveCta: 'პირდაპირი ეთერები',
     clients: 'კლიენტები და პარტნიორები',
     clientsLead: 'ბრენდები, ფესტივალები, უნივერსიტეტები და სპორტული ლიგები, რომლებთანაც ვიმუშავეთ.',
-    ctaKicker: 'შემდეგი კადრი — თქვენი',
+    ctaKicker: 'შემდეგი კადრი თქვენია',
     ctaTitle: 'გაქვთ იდეა?',
     ctaText: 'მოგვწერეთ Instagram-ზე და ერთად ვაქციოთ ის ვიდეოდ.',
     workTitle: 'ნამუშევრები',
-    workLead: 'რეკლამები, ღონისძიებები, პირდაპირი ეთერები და ბექსთეიჯი — 2014 წლიდან დღემდე.',
+    workLead: 'რეკლამები, ღონისძიებები, პირდაპირი ეთერები და ბექსთეიჯი 2014 წლიდან დღემდე.',
     filterLabel: 'კატეგორიის მიხედვით',
     projectsCount: 'პროექტი',
     all: 'ყველა',
@@ -72,9 +72,9 @@ export const ui = {
     credits: 'გადამღები ჯგუფი',
     aboutKicker: 'თბილისი · 2014 წლიდან',
     aboutTitle: 'ჩვენ შესახებ',
-    aboutHeadline: 'ვიღებთ იმას, რაც ხდება — და იმას, რაც უნდა მოხდეს.',
+    aboutHeadline: 'ვიღებთ იმას, რაც ხდება, და იმას, რაც უნდა მოხდეს.',
     aboutLead:
-      'MGI Production არის თბილისური ვიდეო პროდაქშენი. ვიღებთ რეკლამებს, ღონისძიებებს და ვატარებთ პირდაპირ ეთერებს — იდეიდან საბოლოო მონტაჟამდე.',
+      'MGI Production არის თბილისური ვიდეო პროდაქშენი. ვიღებთ რეკლამებს, ღონისძიებებს და ვატარებთ პირდაპირ ეთერებს, იდეიდან საბოლოო მონტაჟამდე.',
     history: 'ისტორია',
     team: 'გუნდი',
     teamLead: 'ადამიანები, რომლებიც ჩვენს ტიტრებში არიან.',
@@ -180,7 +180,7 @@ export const services: { key: string; title: T; text: T }[] = [
     key: 'production',
     title: { ka: 'სრული ვიდეო წარმოება', en: 'Full video production' },
     text: {
-      ka: 'რეჟისურა, გადაღება, განათება, მაკიაჟი, მონტაჟი და პროდიუსირება — ერთ გუნდში.',
+      ka: 'რეჟისურა, გადაღება, განათება, მაკიაჟი, მონტაჟი და პროდიუსირება ერთ გუნდში.',
       en: 'Directing, camera, lighting, make-up, editing and producing, all in one crew.',
     },
   },
@@ -260,7 +260,7 @@ export type Project = {
 const projectList: Project[] = [
   {
     slug: 'caucasus-university-graduation-2026',
-    title: { ka: 'კავკასიის უნივერსიტეტი — გამოსაშვები 2026', en: 'Caucasus University Graduation 2026' },
+    title: { ka: 'კავკასიის უნივერსიტეტი: გამოსაშვები 2026', en: 'Caucasus University Graduation 2026' },
     client: 'Caucasus University',
     date: '2026-07-26',
     category: 'live',
@@ -281,7 +281,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'georgia-fashion-week-season-7',
-    title: { ka: 'Georgia Fashion Week — სეზონი 7', en: 'Georgia Fashion Week — Season 7' },
+    title: { ka: 'Georgia Fashion Week: სეზონი 7', en: 'Georgia Fashion Week: Season 7' },
     client: 'Georgia Fashion Week',
     date: '2026-06-23',
     category: 'event',
@@ -301,7 +301,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'gama-fighting-live',
-    title: { ka: 'GAMA — პირდაპირი ეთერი', en: 'GAMA — live stream' },
+    title: { ka: 'GAMA: პირდაპირი ეთერი', en: 'GAMA: live stream' },
     client: 'GAMA',
     date: '2025-08-26',
     category: 'live',
@@ -310,7 +310,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'x2-development-built-with-care',
-    title: { ka: 'X2 Development — „სახლი, ზრუნვით აშენებული!“', en: 'X2 Development — “A home built with care”' },
+    title: { ka: 'X2 Development: „სახლი, ზრუნვით აშენებული!“', en: 'X2 Development: “A home built with care”' },
     client: 'X2 Development',
     date: '2025-05-02',
     category: 'commercial',
@@ -329,7 +329,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'radisson-red-if-tbilisi-had-a-color',
-    title: { ka: 'Radisson RED — „If Tbilisi had a color, it would be Red“', en: 'Radisson RED — “If Tbilisi had a color, it would be Red”' },
+    title: { ka: 'Radisson RED: „If Tbilisi had a color, it would be Red“', en: 'Radisson RED: “If Tbilisi had a color, it would be Red”' },
     client: 'Radisson RED Tbilisi',
     date: '2025-04-15',
     category: 'commercial',
@@ -348,7 +348,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'x2-development-your-home-your-success',
-    title: { ka: 'X2 Development — „შენი სახლი, შენი წარმატება“', en: 'X2 Development — “Your home, your success”' },
+    title: { ka: 'X2 Development: „შენი სახლი, შენი წარმატება“', en: 'X2 Development: “Your home, your success”' },
     client: 'X2 Development',
     date: '2025-03-05',
     category: 'commercial',
@@ -379,7 +379,7 @@ const projectList: Project[] = [
     client: 'Fitpass Georgia',
     date: '2024-10-09',
     category: 'event',
-    summary: { ka: '„ბეეეევრი თამაში“ — სპორტული ღონისძიების ვიდეო.', en: 'Lots of games: the sports event on film.' },
+    summary: { ka: '„ბეეეევრი თამაში“: სპორტული ღონისძიების ვიდეო.', en: 'Lots of games: the sports event on film.' },
     posts: ['DA6Sq-vo9eb'],
   },
   {
@@ -396,7 +396,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'caucasus-university-energy-of-live',
-    title: { ka: 'კავკასიის უნივერსიტეტი — „The Energy Of Live“', en: 'Caucasus University — “The Energy Of Live”' },
+    title: { ka: 'კავკასიის უნივერსიტეტი: „The Energy Of Live“', en: 'Caucasus University: “The Energy Of Live”' },
     client: 'Caucasus University',
     date: '2024-08-20',
     category: 'commercial',
@@ -405,7 +405,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'radisson-red-summer-vibe-fest',
-    title: { ka: 'Radisson RED — Summer Vibe Fest', en: 'Radisson RED — Summer Vibe Fest' },
+    title: { ka: 'Radisson RED: Summer Vibe Fest', en: 'Radisson RED: Summer Vibe Fest' },
     client: 'Radisson RED Tbilisi',
     date: '2024-06-19',
     category: 'event',
@@ -419,7 +419,7 @@ const projectList: Project[] = [
     date: '2024-02-20',
     category: 'commercial',
     summary: {
-      ka: 'სარეკლამო რგოლები სავაჭრო ცენტრისთვის — 2021 და 2024.',
+      ka: 'სარეკლამო რგოლები სავაჭრო ცენტრისთვის, 2021 და 2024.',
       en: 'Commercials for the shopping mall, in 2021 and 2024.',
     },
     posts: ['C3k7OEusMsB', 'C3kmnxcoOpw', 'C3ke-k4omYp', 'CRG1FxBABbR'],
@@ -450,7 +450,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'brand-backstage-2025',
-    title: { ka: 'ბექსთეიჯი — GPC და ევროპის უნივერსიტეტი', en: 'Backstage — GPC and European University' },
+    title: { ka: 'ბექსთეიჯი: GPC და ევროპის უნივერსიტეტი', en: 'Backstage: GPC and European University' },
     client: 'GPC · European University',
     date: '2025-08-05',
     category: 'backstage',
@@ -459,7 +459,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'x2-development-build-your-future',
-    title: { ka: 'X2 Development — „ერთად ავაშენოთ შენი მომავალი!“', en: 'X2 Development — “Let’s build your future together”' },
+    title: { ka: 'X2 Development: „ერთად ავაშენოთ შენი მომავალი!“', en: 'X2 Development: “Let’s build your future together”' },
     client: 'X2 Development',
     date: '2025-12-30',
     category: 'commercial',
@@ -469,7 +469,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'fc-tbilisi-georgian-league-3',
-    title: { ka: 'FC Tbilisi — FC Margveti, მესამე ლიგა', en: 'FC Tbilisi vs FC Margveti, Georgian League 3' },
+    title: { ka: 'FC Tbilisi vs FC Margveti, მესამე ლიგა', en: 'FC Tbilisi vs FC Margveti, Georgian League 3' },
     client: 'FC Tbilisi',
     date: '2026-03-05',
     category: 'live',
@@ -489,7 +489,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'edbf-dragon-boat-euro-cup-batumi-2025',
-    title: { ka: 'ევროპის თასი დრაგონ ბოათში — ბათუმი 2025', en: 'EDBF Dragon Boat Euro Cup — Batumi 2025' },
+    title: { ka: 'ევროპის თასი დრაგონ ბოათში: ბათუმი 2025', en: 'EDBF Dragon Boat Euro Cup: Batumi 2025' },
     client: 'EDBF',
     date: '2025-06-07',
     featured: true,
@@ -500,7 +500,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'euroins-smile-day',
-    title: { ka: 'Euroins — #ღიმილისდღე', en: 'Euroins — #SmileDay' },
+    title: { ka: 'Euroins: #ღიმილისდღე', en: 'Euroins: #SmileDay' },
     client: 'Euroins',
     date: '2025-02-17',
     category: 'commercial',
@@ -510,7 +510,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'gpc-pharmacy',
-    title: { ka: 'ჯიპისი აფთიაქი — GPC', en: 'GPC Pharmacy' },
+    title: { ka: 'ჯიპისი აფთიაქი: GPC', en: 'GPC Pharmacy' },
     client: 'GPC',
     date: '2023',
     category: 'commercial',
@@ -530,7 +530,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'caucasus-university-graduation-2022',
-    title: { ka: 'კავკასიის უნივერსიტეტი — გამოსაშვები 2022', en: 'Caucasus University Graduation 2022' },
+    title: { ka: 'კავკასიის უნივერსიტეტი: გამოსაშვები 2022', en: 'Caucasus University Graduation 2022' },
     client: 'Caucasus University',
     date: '2022',
     category: 'event',
@@ -540,7 +540,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'vino-and-vino',
-    title: { ka: 'VINO & VINO — შენი მეგზური ღვინის სამყაროში', en: 'VINO & VINO — your guide to the world of wine' },
+    title: { ka: 'VINO & VINO: შენი მეგზური ღვინის სამყაროში', en: 'VINO & VINO: your guide to the world of wine' },
     client: 'VINO & VINO',
     date: '2023',
     category: 'commercial',
@@ -560,7 +560,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'allprint',
-    title: { ka: 'Allprint — ბეჭდვის სერვისი', en: 'Allprint — printing services' },
+    title: { ka: 'Allprint: ბეჭდვის სერვისი', en: 'Allprint: printing services' },
     client: 'Allprint',
     date: '2021',
     category: 'commercial',
@@ -570,7 +570,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'julius-meinl-pay-with-a-poem-2019',
-    title: { ka: 'Julius Meinl — #PayWithAPoem 2019', en: 'Julius Meinl — #PayWithAPoem 2019' },
+    title: { ka: 'Julius Meinl: #PayWithAPoem 2019', en: 'Julius Meinl: #PayWithAPoem 2019' },
     client: 'Julius Meinl',
     date: '2019',
     category: 'event',
@@ -580,7 +580,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'mazda-for-your-safety',
-    title: { ka: 'MAZDA — „თქვენი უსაფრთხოებისთვის!“', en: 'MAZDA — “For your safety!”' },
+    title: { ka: 'MAZDA: „თქვენი უსაფრთხოებისთვის!“', en: 'MAZDA: “For your safety!”' },
     client: 'Mazda',
     date: '2019',
     featured: true,
@@ -611,7 +611,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'coco-sko',
-    title: { ka: 'COCO SKO — Exclusive Footwear', en: 'COCO SKO — Exclusive Footwear' },
+    title: { ka: 'COCO SKO: Exclusive Footwear', en: 'COCO SKO: Exclusive Footwear' },
     client: 'COCO SKO',
     date: '2019',
     category: 'commercial',
@@ -621,7 +621,7 @@ const projectList: Project[] = [
   },
   {
     slug: 'tbc-insurance-dont-rush',
-    title: { ka: 'თიბისი დაზღვევა — #არიჩქარო', en: 'TBC Insurance — #DontRush' },
+    title: { ka: 'თიბისი დაზღვევა: #არიჩქარო', en: 'TBC Insurance: #DontRush' },
     client: 'TBC Insurance',
     date: '2018',
     category: 'commercial',
@@ -645,13 +645,13 @@ const projectList: Project[] = [
     client: 'Trophy Expedition',
     date: '2017',
     category: 'event',
-    summary: { ka: 'ოფროუდ ექსპედიციები რაჭასა და აჭარა-გურიაში.', en: 'Off-road expeditions in Racha and Adjara–Guria.' },
+    summary: { ka: 'ოფროუდ ექსპედიციები რაჭასა და აჭარა-გურიაში.', en: 'Off-road expeditions in Racha and Adjara-Guria.' },
     posts: [],
     youtube: ['boLchocNtOQ', 'crbRxifzMVQ', 'mvhWEKDSUoQ'],
   },
   {
     slug: 'evroraft-champ-2017',
-    title: { ka: '#EvroRaftChamp 2017 — ჯომარდელთა ევროპის თასი', en: '#EvroRaftChamp 2017 — European Rafting Cup' },
+    title: { ka: '#EvroRaftChamp 2017: ჯომარდელთა ევროპის თასი', en: '#EvroRaftChamp 2017: European Rafting Cup' },
     client: 'EvroRaft',
     date: '2017',
     category: 'event',
@@ -804,12 +804,12 @@ export const telHref = (phone: string) => `tel:${phone.replace(/\s+/g, '')}`;
 /** The Live production page: the PTZ camera truck and what it brings. */
 export const live = {
   kicker: { ka: 'ლაივ პროდაქშენი · PTZ კამერების მანქანა', en: 'Live production · PTZ camera truck' },
-  title: { ka: 'პირდაპირი ეთერი — ნებისმიერი ადგილიდან.', en: 'Live, from anywhere.' },
+  title: { ka: 'პირდაპირი ეთერი ნებისმიერი ადგილიდან.', en: 'Live, from anywhere.' },
   lead: {
-    ka: 'სრულად აღჭურვილი სატრანსლაციო მანქანა: 12 კამერა, რიპლეი, გრაფიკა, ხმა და სტრიმინგი ყველა პლატფორმაზე — სტადიონიდან მთის მწვერვალამდე.',
+    ka: 'სრულად აღჭურვილი სატრანსლაციო მანქანა: 12 კამერა, რიპლეი, გრაფიკა, ხმა და სტრიმინგი ყველა პლატფორმაზე, სტადიონიდან მთის მწვერვალამდე.',
     en: 'A fully equipped broadcast truck: 12 cameras, replay, graphics, sound and streaming to every platform, from a stadium to a mountain top.',
   },
-  scroll: { ka: 'ჩამოსქროლეთ — მანქანა ბრუნავს', en: 'Scroll to turn the truck' },
+  scroll: { ka: 'ჩამოსქროლეთ და მანქანა დატრიალდება', en: 'Scroll to turn the truck' },
   figures: [
     { value: '12', label: { ka: 'კამერა ეთერში', en: 'cameras live' } },
     { value: '8', label: { ka: 'კამერა რიპლეიზე', en: 'replay cameras' } },

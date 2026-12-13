@@ -5,7 +5,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Project } from './content';
 
-export type Stored = { projects: Project[]; hidden: string[] };
+// home: the projects on the home page, in order (unset = the built-in picks).
+export type Stored = { projects: Project[]; hidden: string[]; home?: string[] };
 const KEY = 'mgi:site';
 export const SITE_TAG = 'site';
 

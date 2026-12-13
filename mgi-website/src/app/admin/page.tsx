@@ -19,7 +19,7 @@ export default async function AdminPage() {
   if (!(await isAdmin())) return <Login />;
 
   const store = await readStoreFresh();
-  const { projects } = await getSite();
+  const { projects, favourites } = await getSite();
   const builtInSlugs = new Set(builtIn.map((p) => p.slug));
   const hidden = builtIn.filter((p) => store.hidden.includes(p.slug)).map((p) => ({ slug: p.slug, title: p.title.en }));
   const list = projects.map(({ no: _no, of: _of, ...p }) => ({
@@ -40,7 +40,7 @@ export default async function AdminPage() {
       {!hasRemoteStore && process.env.NODE_ENV === 'production' ? (
         <p className="warn">Storage is not connected, so saving won’t work. In Vercel open Storage → Create → Upstash for Redis, connect it to this project and redeploy.</p>
       ) : null}
-      <AdminApp list={list} hidden={hidden} />
+      <AdminApp list={list} hidden={hidden} home={favourites.map((p) => p.slug)} />
     </main>
   );
 }

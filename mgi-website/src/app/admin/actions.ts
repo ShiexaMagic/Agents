@@ -5,7 +5,8 @@ import { redirect } from 'next/navigation';
 import { isAdmin, logIn, logOut } from '@/lib/auth';
 import { featuredOrder, projects as builtIn, type Category, type Project } from '@/lib/content';
 import { grab, type Grabbed } from '@/lib/grab';
-import { deleteImage, readStoreFresh, saveImage, SITE_TAG, writeStore } from '@/lib/store';
+import { homeSlugs } from '@/lib/site';
+import { deleteImage, readStoreFresh, saveImage, SITE_TAG, writeStore, type Stored } from '@/lib/store';
 
 async function guard() {
   if (!(await isAdmin())) throw new Error('Not signed in');
@@ -115,11 +116,28 @@ export async function saveAction(d: Draft): Promise<{ ok: true; slug: string } |
         link: d.kind === 'link' ? d.url : undefined,
       };
   if (!project.poster?.startsWith('/media/')) await deleteImage(slug);
+  const home = homeSlugs(store, allProjects(store));
   store.projects = [...store.projects.filter((p) => p.slug !== slug), project];
   store.hidden = store.hidden.filter((s) => s !== slug);
+  store.home = d.featured ? (home.includes(slug) ? home : [...home, slug]) : home.filter((s) => s !== slug);
   await writeStore(store);
   refresh();
   return { ok: true, slug };
+}
+
+/** Every project on the site, as the admin's store sees it. */
+function allProjects(store: Stored) {
+  const own = new Set(store.projects.map((p) => p.slug));
+  return [...builtIn.filter((p) => !store.hidden.includes(p.slug) && !own.has(p.slug)), ...store.projects];
+}
+
+/** Sets the home-page favourites, in order. */
+export async function homeAction(slugs: string[]) {
+  await guard();
+  const store = await readStoreFresh();
+  store.home = [...new Set(slugs)];
+  await writeStore(store);
+  refresh();
 }
 
 /** Quick change of a project's type from the list. */
