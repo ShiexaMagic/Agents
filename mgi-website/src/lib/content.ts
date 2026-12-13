@@ -817,6 +817,11 @@ export const live = {
     { value: '60p', label: { ka: 'Full HD 1920×1080, 50p / 60p', en: 'Full HD 1920×1080, 50p / 60p' } },
   ],
   kitTitle: { ka: 'რა გვაქვს', en: 'What we bring' },
+  // The 3D van is built on a CC-BY 4.0 model, which asks for this credit.
+  modelCredit: {
+    ka: '3D მოდელი: „Ford Transit With Light Bar“, ავტორი circlegent (Sketchfab), CC BY 4.0. შეცვლილია MGI-ს ლივრეით.',
+    en: '3D model: “Ford Transit With Light Bar” by circlegent (Sketchfab), CC BY 4.0. Modified with the MGI livery.',
+  },
   kit: [
     {
       title: { ka: 'კამერები', en: 'Cameras' },

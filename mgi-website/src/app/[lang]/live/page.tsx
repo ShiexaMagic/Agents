@@ -29,6 +29,7 @@ export default async function Live({ params }: PageProps<'/[lang]/live'>) {
           hint={live.scroll[lang]}
           figures={live.figures.map((f) => ({ value: f.value, label: f.label[lang] }))}
         />
+        <p className="wrap model-credit">{live.modelCredit[lang]}</p>
 
         <section className="section wrap" aria-labelledby="kit">
           <div className="section-head">

@@ -85,23 +85,15 @@ export function TruckSpin({ figures, hint, poster }: { figures: Figure[]; hint: 
       // The model is meshopt-compressed (see public/live/README.md); the decoder unpacks it.
       const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/live/mgi-truck.glb');
       const model = gltf.scene;
-      // Realism: sharp textures at grazing angles, and a clear-coat over the paint so the
-      // studio lights slide across the body like on a real vehicle.
+      // The model carries its own materials (clear-coated black paint, glass, chrome, tyres):
+      // keep them, and only sharpen textures at grazing angles.
       const aniso = renderer.capabilities.getMaxAnisotropy();
       model.traverse((o) => {
         const mesh = o as InstanceType<typeof THREE.Mesh>;
         const m = mesh.material as InstanceType<typeof THREE.MeshStandardMaterial> | undefined;
         if (!mesh.isMesh || !m?.isMeshStandardMaterial) return;
         for (const t of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap]) if (t) t.anisotropy = aniso;
-        mesh.material = new THREE.MeshPhysicalMaterial({
-          color: m.color, map: m.map,
-          normalMap: m.normalMap, normalScale: m.normalScale,
-          roughness: m.roughness, roughnessMap: m.roughnessMap,
-          metalness: m.metalness, metalnessMap: m.metalnessMap,
-          aoMap: m.aoMap, emissive: m.emissive, emissiveMap: m.emissiveMap,
-          side: m.side, transparent: m.transparent, opacity: m.opacity,
-          clearcoat: 0.55, clearcoatRoughness: 0.22, envMapIntensity: 1.15,
-        });
+        m.envMapIntensity = 1.2;
       });
       const box = new THREE.Box3().setFromObject(model);
       const size = box.getSize(new THREE.Vector3());

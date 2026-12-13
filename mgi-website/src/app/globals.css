@@ -1450,3 +1450,4 @@ a:hover .logo-mark { transform: rotate(60deg); }
 .spin-hint { top: calc(var(--header-h) + 40px); }
 .spin-figs b { text-transform: none; }
 .spin-hint { text-align: center; width: max-content; max-width: 70vw; }
+.model-credit { margin-top: 14px; font-size: 12px; color: var(--muted, #8a8a8a); opacity: .7; }
