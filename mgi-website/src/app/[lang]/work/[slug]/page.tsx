@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CardArt } from '@/components/CardArt';
+import { Caps } from '@/components/Caps';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { InstagramEmbed } from '@/components/InstagramEmbed';
@@ -59,7 +60,7 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
                 <div className="slate-scene"><dt>№</dt><dd>{projectNumber(p)}</dd></div>
               </dl>
             </div>
-            <h1 className="project-title display">{p.title[lang]}</h1>
+            <h1 className="project-title display"><Caps>{p.title[lang]}</Caps></h1>
             <p className="lead project-lead">{p.summary[lang]}</p>
           </header>
 
@@ -117,7 +118,7 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
         <nav className="next-project" aria-label={t.nextProject}>
           <Link href={`/${lang}/work/${next.slug}`} className="wrap">
             <span className="kicker">{t.nextProject} <span aria-hidden="true">→</span></span>
-            <span className="next-title display">{next.title[lang]}</span>
+            <span className="next-title display"><Caps>{next.title[lang]}</Caps></span>
             <span className="meta">{categories[next.category][lang]} · {next.client}</span>
           </Link>
         </nav>

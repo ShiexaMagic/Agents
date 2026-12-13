@@ -9,10 +9,16 @@ export function CardArt({ project }: { project: Project }) {
   const b = seed(`${project.slug}:b`);
   const c = seed(`${project.slug}:c`);
   const word = project.client.split(/[·—]/)[0].trim().toUpperCase();
+  const words = word.split(/\s+/);
+  const longest = Math.max(...words.map((w) => w.length));
   const style = {
     '--a': a.toFixed(3),
     '--b': b.toFixed(3),
     '--c': c.toFixed(3),
+    // The client name is fitted to the frame width (see .art-word), so it reads as a title card, never a cropped fragment.
+    '--len': Math.max(longest, 5),
+    '--lines': words.length,
+    '--total': Math.max(word.length, 8),
   } as CSSProperties;
 
   if (project.video || project.poster) {
@@ -54,7 +60,7 @@ export function CardArt({ project }: { project: Project }) {
           <span className="beams" />
           <span className="spot" />
           <span className="haze" />
-          <span className="art-word">{word}</span>
+          <span className="art-word">{words.map((w, i) => <span key={i}>{w}</span>)}</span>
           <span className="crowd" />
         </div>
       );
@@ -76,7 +82,7 @@ export function CardArt({ project }: { project: Project }) {
     default:
       return (
         <div className={`art art-commercial v-${project.look ?? ['flare', 'sun', 'slit'][Math.floor(c * 3)]}`} style={style} aria-hidden="true">
-          <span className="art-word">{word}</span>
+          <span className="art-word">{words.map((w, i) => <span key={i}>{w}</span>)}</span>
           <span className="bloom" />
           <span className="flare" />
           <span className="sun" />

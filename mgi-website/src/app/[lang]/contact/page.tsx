@@ -32,7 +32,7 @@ export default async function Contact({ params }: PageProps<'/[lang]/contact'>) 
               <Rec />
               <Timecode className="tc" />
             </div>
-            <Aperture className="contact-iris" stroke="var(--red)" width={1.2} />
+            <Aperture className="contact-iris" variant="blades" stroke="var(--red)" width={0.5} />
             <p className="kicker"><span className="kicker-dot" />{t.contactKicker}</p>
             <h1 className="contact-title display">{t.contactHeadline}</h1>
             <p className="lead">{t.contactLead}</p>
@@ -60,7 +60,6 @@ export default async function Contact({ params }: PageProps<'/[lang]/contact'>) 
           <div className="based">
             <h2 className="kicker">{t.basedIn}</h2>
             <p className="based-city display">{t.location}</p>
-            <p className="meta">41.7151°N · 44.8271°E</p>
           </div>
         </section>
       </main>

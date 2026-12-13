@@ -35,7 +35,7 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
             <span className="letterbox-open" aria-hidden="true" />
             <Corners className="hero-corners" />
             <div className="hero-glow" aria-hidden="true" />
-            <Aperture className="hero-iris" stroke="var(--red)" width={1.2} />
+            <Aperture className="hero-iris" variant="blades" stroke="var(--red)" width={0.5} />
             <div className="hud hud-top">
               <Rec />
               <span className="hud-mid">{t.heroKicker}</span>
@@ -59,7 +59,7 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
               </div>
             </div>
             <div className="hud hud-bottom" aria-hidden="true">
-              <span>{t.location}<span className="hud-hide-sm"> · 41.7151°N 44.8271°E</span></span>
+              <span>{t.location}</span>
               <span className="hud-hide-sm">ZEISS · LUMIX</span>
               <span>EST. 2021</span>
             </div>
@@ -179,10 +179,10 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
           <div className="cta-frame">
             <Corners />
             <div className="hud hud-top" aria-hidden="true">
-              <span className="slate-mark">SCENE {stats.projects + 1} · TAKE 1</span>
+              <Rec label="STBY" />
               <Timecode className="tc" />
             </div>
-            <Aperture className="cta-iris" stroke="var(--red)" width={1.2} />
+            <Aperture className="cta-iris" variant="blades" stroke="var(--red)" width={0.5} />
             <p className="kicker">{t.ctaKicker}</p>
             <h2 id="cta-title" className="cta-title display">{t.ctaTitle}</h2>
             <p className="lead">{t.ctaText}</p>

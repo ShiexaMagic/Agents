@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { categories, projectsByDate, projectYear, stampDate, ui, type Locale, type Project } from '@/lib/content';
 import { CardArt } from './CardArt';
+import { Caps } from './Caps';
 import { Corners } from './Viewfinder';
 
 export function projectNumber(p: Project) {
@@ -40,7 +41,7 @@ export function ProjectCard({
           <span className="card-cat">{categories[project.category][lang]}</span>
           <span>{projectYear(project)}</span>
         </p>
-        <H className="card-title">{project.title[lang]}</H>
+        <H className="card-title"><Caps>{project.title[lang]}</Caps></H>
         <p className="card-client">{project.client}</p>
       </div>
     </Link>
