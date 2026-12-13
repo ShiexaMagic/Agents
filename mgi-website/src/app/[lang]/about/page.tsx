@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { Aperture } from '@/components/Aperture';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
-import { history, isLocale, services, stats, team, ui } from '@/lib/content';
+import { history, isLocale, services, team, ui } from '@/lib/content';
+import { getSite } from '@/lib/site';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/about'>): Promise<Metadata> {
   const { lang } = await params;
@@ -14,6 +15,7 @@ export default async function About({ params }: PageProps<'/[lang]/about'>) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = ui[lang];
+  const { stats } = await getSite();
   return (
     <>
       <Header lang={lang} path="/about" />

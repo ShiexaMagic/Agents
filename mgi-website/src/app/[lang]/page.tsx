@@ -7,22 +7,26 @@ import { Marquee } from '@/components/Marquee';
 import { ProjectCard } from '@/components/ProjectCard';
 import { Timecode } from '@/components/Timecode';
 import { Corners, Rec } from '@/components/Viewfinder';
-import { clients, isLocale, links, projects, services, stats, ui } from '@/lib/content';
+import { isLocale, links, services, ui } from '@/lib/content';
+import { getSite } from '@/lib/site';
 
 const featuredOrder = [
   'radisson-red-if-tbilisi-had-a-color',
   'georgia-fashion-week-season-7',
   'georgian-combat-league',
   'x2-development-built-with-care',
-  'zeg-storytelling-festival-2026',
-  'caucasus-university-graduation-2026',
+  'mazda-for-your-safety',
+  'edbf-dragon-boat-euro-cup-batumi-2025',
 ];
 
 export default async function Home({ params }: PageProps<'/[lang]'>) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = ui[lang];
-  const featured = featuredOrder.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean);
+  const { projects, clients, stats } = await getSite();
+  // Projects marked "featured" in the admin come first (newest first), then the built-in picks.
+  const picked = projects.filter((p) => p.featured && !featuredOrder.includes(p.slug));
+  const featured = [...picked, ...featuredOrder.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean)].slice(0, 6);
   const half = Math.ceil(clients.length / 2);
 
   return (

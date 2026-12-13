@@ -23,3 +23,14 @@ npm run dev
   To add media, put files in `public/media/` and set `poster` (still) and/or `video` (short muted loop)
   on the project in `src/lib/content.ts`; the card and project header switch to it automatically.
   `look` overrides the designed frame variant.
+
+## Admin panel (`/admin`)
+
+Paste a YouTube, Instagram or Facebook link (or any web page), press **Get info**, check the title, date, client and type, and press **Save to site**. The project appears on the site straight away. Projects can also be removed (built-in ones can be restored), and marked to show on the home page.
+
+One-time setup in Vercel (project → Settings / Storage):
+1. **Environment variable** `ADMIN_PASSWORD` = the password for /admin.
+2. **Storage → Create → Upstash for Redis** (free plan), connect it to this project. It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` automatically.
+3. Redeploy.
+
+Locally (`npm run dev`) the password is `admin` and data is saved in `.data/`.

@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { WorkGrid } from '@/components/WorkGrid';
-import { isLocale, projectsByDate, ui } from '@/lib/content';
+import { isLocale, ui } from '@/lib/content';
+import { getSite } from '@/lib/site';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/work'>): Promise<Metadata> {
   const { lang } = await params;
@@ -14,6 +15,7 @@ export default async function Work({ params }: PageProps<'/[lang]/work'>) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = ui[lang];
+  const { projects: projectsByDate } = await getSite();
   return (
     <>
       <Header lang={lang} path="/work" />

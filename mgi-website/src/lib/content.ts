@@ -232,6 +232,10 @@ export type Project = {
   posts: string[]; // Instagram shortcodes, first is the main one
   /** YouTube video ids (youtube.com/user/MGIstudio), shown before the Instagram reels. */
   youtube?: string[];
+  /** Facebook video/post URLs, embedded with Facebook's player. */
+  facebook?: string[];
+  /** Any other link (Vimeo, a news article…), shown as a button. */
+  link?: string;
   credits?: { role: T; names: string[] }[];
   /** Optional still for the card and project header, e.g. '/media/radisson-red.jpg'. Falls back to the designed frame. */
   poster?: string;

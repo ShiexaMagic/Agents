@@ -1,12 +1,8 @@
 import Link from 'next/link';
-import { categories, projectsByDate, projectYear, stampDate, ui, type Locale, type Project } from '@/lib/content';
+import { categories, projectYear, stampDate, ui, type Locale, type Project } from '@/lib/content';
 import { CardArt } from './CardArt';
 import { Caps } from './Caps';
 import { Corners } from './Viewfinder';
-
-export function projectNumber(p: Project) {
-  return String(projectsByDate.findIndex((x) => x.slug === p.slug) + 1).padStart(2, '0');
-}
 
 export function ProjectCard({
   project,
@@ -14,7 +10,7 @@ export function ProjectCard({
   headingLevel = 3,
   className = '',
 }: {
-  project: Project;
+  project: Project & { no?: string; of?: string };
   lang: Locale;
   headingLevel?: 2 | 3;
   className?: string;
@@ -27,7 +23,7 @@ export function ProjectCard({
         <Corners />
         <div className="card-hud" aria-hidden="true">
           <span>
-            <b>{projectNumber(project)}</b> / {String(projectsByDate.length).padStart(2, '0')}
+            <b>{project.no}</b> / {project.of}
           </span>
           <span>{stampDate(project.date)}</span>
         </div>

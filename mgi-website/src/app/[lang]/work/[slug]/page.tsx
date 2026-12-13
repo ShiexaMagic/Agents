@@ -7,7 +7,6 @@ import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { InstagramEmbed } from '@/components/InstagramEmbed';
 import { YouTubeEmbed } from '@/components/YouTubeEmbed';
-import { projectNumber } from '@/components/ProjectCard';
 import { Corners, Rec } from '@/components/Viewfinder';
 import {
   categories,
@@ -17,10 +16,10 @@ import {
   locales,
   projects,
   personName,
-  projectsByDate,
   stampDate,
   ui,
 } from '@/lib/content';
+import { getSite } from '@/lib/site';
 
 export function generateStaticParams() {
   return locales.flatMap((lang) => projects.map((p) => ({ lang, slug: p.slug })));
@@ -28,21 +27,23 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/work/[slug]'>): Promise<Metadata> {
   const { lang, slug } = await params;
-  const p = projects.find((x) => x.slug === slug);
+  const p = (await getSite()).projects.find((x) => x.slug === slug);
   return isLocale(lang) && p ? { title: p.title[lang], description: p.summary[lang] } : {};
 }
 
 export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[slug]'>) {
   const { lang, slug } = await params;
-  const p = projects.find((x) => x.slug === slug);
+  const { projects: projectsByDate } = await getSite();
+  const p = projectsByDate.find((x) => x.slug === slug);
   if (!isLocale(lang) || !p) notFound();
   const t = ui[lang];
   const i = projectsByDate.findIndex((x) => x.slug === p.slug);
   const next = projectsByDate[(i + 1) % projectsByDate.length];
   const yt = p.youtube ?? [];
-  const count = yt.length + p.posts.length;
+  const fb = p.facebook ?? [];
+  const count = yt.length + fb.length + p.posts.length;
   const total = String(count).padStart(2, '0');
-  const sources = [yt.length ? 'YouTube' : '', p.posts.length ? 'Instagram' : ''].filter(Boolean).join(' · ');
+  const sources = [yt.length ? 'YouTube' : '', fb.length ? 'Facebook' : '', p.posts.length ? 'Instagram' : ''].filter(Boolean).join(' · ');
 
   return (
     <>
@@ -61,7 +62,7 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
                 <div><dt>{t.category}</dt><dd>{categories[p.category][lang]}</dd></div>
                 <div><dt>{t.date}</dt><dd>{formatDate(p.date, lang)}</dd></div>
                 <div><dt>{t.reels}</dt><dd>{total}</dd></div>
-                <div className="slate-scene"><dt>№</dt><dd>{projectNumber(p)}</dd></div>
+                <div className="slate-scene"><dt>№</dt><dd>{p.no}</dd></div>
               </dl>
             </div>
             <h1 className="project-title display"><Caps>{p.title[lang]}</Caps></h1>
@@ -101,6 +102,34 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
                 ))}
               </div>
             ) : null}
+            {fb.length ? (
+              <div className={`reels-wide reels-wide-${Math.min(fb.length, 2)}`}>
+                {fb.map((href, n) => (
+                  <figure key={href} className="reel reel-wide">
+                    <figcaption className="reel-bar">
+                      <span className="rec-dot" aria-hidden="true" />
+                      <span>{`${t.reel} ${String(yt.length + n + 1).padStart(2, '0')} / ${total}`}</span>
+                      <span className="reel-code">Facebook</span>
+                    </figcaption>
+                    <div className="reel-screen reel-screen-wide">
+                      <Corners />
+                      <iframe
+                        className="yt-embed"
+                        src={`https://www.facebook.com/plugins/video.php?show_text=false&href=${encodeURIComponent(href)}`}
+                        title={`${p.title[lang]} — Facebook`}
+                        loading="lazy"
+                        allow="encrypted-media; picture-in-picture; fullscreen"
+                        allowFullScreen
+                      />
+                    </div>
+                    <a className="reel-link" href={href} target="_blank" rel="noreferrer">Facebook <span aria-hidden="true">↗</span></a>
+                  </figure>
+                ))}
+              </div>
+            ) : null}
+            {p.link ? (
+              <p><a className="reel-link" href={p.link} target="_blank" rel="noreferrer">{p.link.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)} <span aria-hidden="true">↗</span></a></p>
+            ) : null}
             {p.posts.length ? (
             <div className={`reels reels-${Math.min(p.posts.length, 3)}`}>
               {p.posts.map((code, n) => (
@@ -108,7 +137,7 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
                   key={code}
                   code={code}
                   title={`${p.title[lang]} — ${t.reel} ${n + 1}`}
-                  label={`${t.reel} ${String(yt.length + n + 1).padStart(2, '0')} / ${total}`}
+                  label={`${t.reel} ${String(yt.length + fb.length + n + 1).padStart(2, '0')} / ${total}`}
                   href={instagramUrl(code)}
                   linkText={t.watchOnInstagram}
                 />
