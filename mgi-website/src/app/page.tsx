@@ -25,8 +25,7 @@ export default function Home() {
       {posts.length === 0 ? (
         <section className="empty">
           <p>
-            No content yet. Collect MGI&apos;s Instagram with the extension in <code>instagram-collector/</code>, then run{' '}
-            <code>npm run import-instagram -- ~/Downloads/MGI-instagram</code>.
+            Content coming soon.
           </p>
         </section>
       ) : (
