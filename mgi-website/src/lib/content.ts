@@ -19,69 +19,145 @@ export const links = {
 export const ui = {
   ka: {
     nav: { home: 'მთავარი', work: 'ნამუშევრები', about: 'ჩვენ შესახებ', contact: 'კონტაქტი' },
-    heroTop: "IT'S TIME",
-    heroRest: 'TO BRING YOUR STORY TO LIFE',
+    skip: 'კონტენტზე გადასვლა',
+    menu: 'მენიუ',
+    close: 'დახურვა',
+    langName: 'English',
+    heroKicker: 'სრული ვიდეო წარმოება',
+    heroTop: 'დროა,',
+    heroRest: 'გავაცოცხლოთ თქვენი ისტორია',
     heroLead: 'სრული ვიდეო წარმოება — რეკლამიდან პირდაპირ ეთერამდე. ხარისხი, სისწრაფე და სრული კონტროლი პროცესზე.',
+    location: 'თბილისი, საქართველო',
     ctaWrite: 'მოგვწერეთ',
     ctaWork: 'ნახეთ ნამუშევრები',
+    marquee: ['სტრიმინგი', 'გადაღება', 'ტრანსლაცია', 'ყოველი მომენტი — იდეალურად აღბეჭდილი'],
+    approach: 'ჩვენი მიდგომა',
+    statement: ['ხარისხი,', 'სისწრაფე', 'და სრული კონტროლი', 'პროცესზე.'],
+    statementText:
+      'ერთი გუნდი ფარავს ყველაფერს: რეჟისურას, გადაღებას, განათებას, მაკიაჟს, მონტაჟსა და პროდიუსირებას. თქვენ ერთ პარტნიორთან საუბრობთ — იდეიდან საბოლოო მონტაჟამდე.',
+    stats: { projects: 'პროექტი საიტზე', clients: 'კლიენტი და პარტნიორი', since: 'წლიდან', posts: 'პოსტი Instagram-ზე' },
     services: 'სერვისები',
+    servicesLead: 'რასაც ვაკეთებთ — ერთ ჭერქვეშ.',
     selectedWork: 'რჩეული ნამუშევრები',
     allWork: 'ყველა ნამუშევარი',
+    liveKicker: 'MGI LIVE',
+    liveTitle: 'პროფესიონალური პირდაპირი ეთერი',
+    liveLine: 'სტრიმინგი • გადაღება • ტრანსლაცია',
+    liveText:
+      'მრავალკამერიანი ტრანსლაცია ბრძოლების საღამოებიდან, ფესტივალებიდან და გამოსაშვები ცერემონიებიდან. ყოველი მომენტი — იდეალურად აღბეჭდილი.',
+    liveCta: 'პირდაპირი ეთერები',
     clients: 'კლიენტები და პარტნიორები',
-    liveBand: 'Professional Live Production · STREAMING • FILMING • BROADCASTING',
+    clientsLead: 'ბრენდები, ფესტივალები, უნივერსიტეტები და სპორტული ლიგები, რომლებთანაც ვიმუშავეთ.',
+    ctaKicker: 'შემდეგი კადრი — თქვენი',
     ctaTitle: 'გაქვთ იდეა?',
     ctaText: 'მოგვწერეთ Instagram-ზე და ერთად ვაქციოთ ის ვიდეოდ.',
     workTitle: 'ნამუშევრები',
     workLead: 'რეკლამები, ღონისძიებები, პირდაპირი ეთერები და ბექსთეიჯი — 2021 წლიდან დღემდე.',
+    filterLabel: 'კატეგორიის მიხედვით',
+    projectsCount: 'პროექტი',
     all: 'ყველა',
     client: 'კლიენტი',
     year: 'წელი',
+    date: 'თარიღი',
+    category: 'კატეგორია',
+    production: 'პროდაქშენი',
+    reels: 'რილი',
+    reel: 'რილი',
+    play: 'ნახვა',
     watchOnInstagram: 'ნახეთ Instagram-ზე',
-    backToWork: '← ყველა ნამუშევარი',
+    backToWork: 'ყველა ნამუშევარი',
+    nextProject: 'შემდეგი პროექტი',
     credits: 'გადამღები ჯგუფი',
+    aboutKicker: 'თბილისი · 2021 წლიდან',
     aboutTitle: 'ჩვენ შესახებ',
+    aboutHeadline: 'ვიღებთ იმას, რაც ხდება — და იმას, რაც უნდა მოხდეს.',
     aboutLead:
       'MGI Production არის თბილისური ვიდეო პროდაქშენი. ვიღებთ რეკლამებს, ღონისძიებებს და ვატარებთ პირდაპირ ეთერებს — იდეიდან საბოლოო მონტაჟამდე.',
     history: 'ისტორია',
     team: 'გუნდი',
     teamLead: 'ადამიანები, რომლებიც ჩვენს ტიტრებში არიან.',
+    gear: 'ტექნიკა',
+    contactKicker: 'კონტაქტი',
     contactTitle: 'კონტაქტი',
-    contactLead: 'უფრო მეტი ინფორმაციისთვის მოგვწერეთ Instagram-ზე.',
+    contactHeadline: 'მოდი, გადავიღოთ.',
+    contactLead: 'უფრო მეტი ინფორმაციისთვის მოგვწერეთ Instagram-ზე — პასუხს პირად შეტყობინებაში მიიღებთ.',
     writeDm: 'მოგვწერეთ Instagram-ზე',
+    elsewhere: 'სოციალური ქსელები',
+    basedIn: 'ბაზა',
     footer: 'სრული ვიდეო წარმოება · თბილისი',
+    toTop: 'ზემოთ',
+    follow: 'გამოგვყევით Instagram-ზე',
   },
   en: {
     nav: { home: 'Home', work: 'Work', about: 'About', contact: 'Contact' },
+    skip: 'Skip to content',
+    menu: 'Menu',
+    close: 'Close',
+    langName: 'ქართული',
+    heroKicker: 'Full video production service',
     heroTop: "IT'S TIME",
     heroRest: 'TO BRING YOUR STORY TO LIFE',
     heroLead: 'Full video production, from commercials to live broadcasts. Quality, speed and full control of the process.',
+    location: 'Tbilisi, Georgia',
     ctaWrite: 'Get in touch',
     ctaWork: 'See our work',
+    marquee: ['Streaming', 'Filming', 'Broadcasting', 'Every moment. Perfectly captured.'],
+    approach: 'Our approach',
+    statement: ['Quality,', 'speed', 'and full control', 'of the process.'],
+    statementText:
+      'One crew covers it all: directing, camera, lighting, make-up, editing and producing. You talk to one partner, from the first idea to the final cut.',
+    stats: { projects: 'Projects on this site', clients: 'Clients and partners', since: 'Since', posts: 'Instagram posts' },
     services: 'Services',
+    servicesLead: 'Everything we do, under one roof.',
     selectedWork: 'Selected work',
     allWork: 'All work',
+    liveKicker: 'MGI LIVE',
+    liveTitle: 'Professional Live Production',
+    liveLine: 'Streaming • Filming • Broadcasting',
+    liveText:
+      'Multi-camera streams from fight nights, festivals and graduation ceremonies. Every moment, perfectly captured.',
+    liveCta: 'Live work',
     clients: 'Clients and partners',
-    liveBand: 'Professional Live Production · STREAMING • FILMING • BROADCASTING',
+    clientsLead: 'Brands, festivals, universities and fight leagues we have worked with.',
+    ctaKicker: 'Next scene: yours',
     ctaTitle: 'Have an idea?',
     ctaText: "Message us on Instagram and let's turn it into a film.",
     workTitle: 'Work',
     workLead: 'Commercials, events, live streams and backstage, from 2021 to today.',
+    filterLabel: 'Filter by category',
+    projectsCount: 'projects',
     all: 'All',
     client: 'Client',
     year: 'Year',
+    date: 'Date',
+    category: 'Category',
+    production: 'Production',
+    reels: 'Reels',
+    reel: 'Reel',
+    play: 'Play',
     watchOnInstagram: 'Watch on Instagram',
-    backToWork: '← All work',
+    backToWork: 'All work',
+    nextProject: 'Next project',
     credits: 'Credits',
+    aboutKicker: 'Tbilisi · since 2021',
     aboutTitle: 'About',
+    aboutHeadline: 'We film what happens, and what should happen.',
     aboutLead:
       'MGI Production is a video production company in Tbilisi. We make commercials, film events and run live broadcasts, from the first idea to the final cut.',
     history: 'History',
     team: 'Team',
     teamLead: 'The people in our credits.',
+    gear: 'Gear',
+    contactKicker: 'Contact',
     contactTitle: 'Contact',
-    contactLead: 'For more information, send us a message on Instagram.',
+    contactHeadline: "Let's shoot.",
+    contactLead: 'For more information, send us a message on Instagram. We reply by direct message.',
     writeDm: 'Message us on Instagram',
+    elsewhere: 'Elsewhere',
+    basedIn: 'Based in',
     footer: 'Full video production · Tbilisi',
+    toTop: 'Back to top',
+    follow: 'Follow us on Instagram',
   },
 } satisfies Record<Locale, unknown>;
 
@@ -152,6 +228,12 @@ export type Project = {
   summary: T;
   posts: string[]; // Instagram shortcodes, first is the main one
   credits?: { role: T; names: string[] }[];
+  /** Optional still for the card and project header, e.g. '/media/radisson-red.jpg'. Falls back to the designed frame. */
+  poster?: string;
+  /** Optional short muted loop (mp4/webm) shown on the card on hover and in the project header. */
+  video?: string;
+  /** Optional override for the designed frame: commercial 'flare' | 'sun' | 'slit', event 'beams' | 'spot'. */
+  look?: 'flare' | 'sun' | 'slit' | 'beams' | 'spot';
 };
 
 export const projects: Project[] = [
@@ -232,6 +314,7 @@ export const projects: Project[] = [
     date: '2025-04-15',
     category: 'commercial',
     featured: true,
+    look: 'sun',
     summary: { ka: 'სასტუმროს სარეკლამო ფილმი.', en: 'A brand film for the hotel.' },
     posts: ['DIdw1udoMmm', 'DOjP9eADb6g', 'DNXpldCNzVM'],
     credits: [
@@ -426,3 +509,34 @@ export const team: { name: T; role: T; instagram?: string }[] = [
 
 export const projectYear = (p: Project) => p.date.slice(0, 4);
 export const instagramUrl = (code: string) => `https://www.instagram.com/p/${code}/`;
+
+const monthsKa = ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'];
+const monthsEn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** "15 April 2025" / "15 აპრილი, 2025" */
+export const formatDate = (iso: string, lang: Locale) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return lang === 'ka' ? `${d} ${monthsKa[m - 1]}, ${y}` : `${d} ${monthsEn[m - 1]} ${y}`;
+};
+/** Slate-style stamp: 2025.04.15 */
+export const stampDate = (iso: string) => iso.replaceAll('-', '.');
+/** Projects newest first; the order used for numbering across the site. */
+export const projectsByDate = [...projects].sort((a, b) => b.date.localeCompare(a.date));
+/** Small stable hash, used to vary the designed card art per project. */
+export const seed = (s: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0) / 4294967295;
+};
+export const stats = { projects: projects.length, clients: clients.length, since: 2021, posts: 52 };
+
+// Latin spellings for names that appear in Georgian in the credits.
+const latinNames: Record<string, string> = {
+  'გიორგი ჭუმბურიძე': 'Giorgi Chumburidze',
+  'პაპუნა პეტარიძე': 'Papuna Petaridze',
+  'ლაშა მარკოზაშვილი': 'Lasha Markozashvili',
+  'თაკო ასიტაშვილი': 'Tako Asitashvili',
+  'გიორგი პიტიურიშვილი': 'Giorgi Pitiurishvili',
+};
+/** A credited name in the page language. */
+export const personName = (ka: string, lang: Locale) =>
+  lang === 'ka' ? ka : (team.find((m) => m.name.ka === ka)?.name.en ?? latinNames[ka] ?? ka);
