@@ -5,7 +5,7 @@ import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { Timecode } from '@/components/Timecode';
 import { Corners, Rec } from '@/components/Viewfinder';
-import { isLocale, links, ui } from '@/lib/content';
+import { contacts, isLocale, links, telHref, ui } from '@/lib/content';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/contact'>): Promise<Metadata> {
   const { lang } = await params;
@@ -40,6 +40,20 @@ export default async function Contact({ params }: PageProps<'/[lang]/contact'>) 
               {t.writeDm} <span aria-hidden="true">↗</span>
             </a>
           </div>
+        </section>
+
+        <section className="wrap section-tight" aria-labelledby="people">
+          <h2 id="people" className="kicker">{t.callOrWrite}</h2>
+          <ul className="people">
+            {contacts.map((c) => (
+              <li key={c.email}>
+                <p className="person-name display">{c.name[lang]}</p>
+                <p className="person-role">{c.role[lang]}</p>
+                <a className="person-line" href={telHref(c.phone)}>{c.phone}</a>
+                <a className="person-line" href={`mailto:${c.email}`}>{c.email}</a>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="wrap section-tight contact-grid" aria-labelledby="elsewhere">

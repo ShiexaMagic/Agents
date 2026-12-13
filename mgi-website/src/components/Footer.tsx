@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { links, ui, type Locale } from '@/lib/content';
+import { contacts, links, telHref, ui, type Locale } from '@/lib/content';
 import { Aperture } from './Aperture';
 
 export function Footer({ lang }: { lang: Locale }) {
@@ -24,6 +24,15 @@ export function Footer({ lang }: { lang: Locale }) {
             <li><a href={links.instagram} target="_blank" rel="noreferrer">Instagram</a></li>
             <li><a href={links.facebook} target="_blank" rel="noreferrer">Facebook</a></li>
             <li><a href={links.youtube} target="_blank" rel="noreferrer">YouTube</a></li>
+          </ul>
+          <ul className="footer-people">
+            {contacts.map((c) => (
+              <li key={c.email}>
+                <span>{c.name[lang]}</span>
+                <a href={telHref(c.phone)}>{c.phone}</a>
+                <a href={`mailto:${c.email}`}>{c.email}</a>
+              </li>
+            ))}
           </ul>
         </nav>
       </div>

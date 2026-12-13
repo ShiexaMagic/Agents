@@ -82,7 +82,8 @@ export const ui = {
     contactKicker: 'კონტაქტი',
     contactTitle: 'კონტაქტი',
     contactHeadline: 'მოდი, გადავიღოთ.',
-    contactLead: 'უფრო მეტი ინფორმაციისთვის მოგვწერეთ Instagram-ზე — პასუხს პირად შეტყობინებაში მიიღებთ.',
+    contactLead: 'დაგვირეკეთ, მოგვწერეთ ელფოსტაზე ან Instagram-ზე.',
+    callOrWrite: 'დაგვირეკეთ ან მოგვწერეთ',
     writeDm: 'მოგვწერეთ Instagram-ზე',
     elsewhere: 'სოციალური ქსელები',
     basedIn: 'ბაზა',
@@ -154,7 +155,8 @@ export const ui = {
     contactKicker: 'Contact',
     contactTitle: 'Contact',
     contactHeadline: 'Let’s shoot.',
-    contactLead: 'For more information, send us a message on Instagram. We reply by direct message.',
+    contactLead: 'Call us, email us or send a message on Instagram.',
+    callOrWrite: 'Call or write',
     writeDm: 'Message us on Instagram',
     elsewhere: 'Elsewhere',
     basedIn: 'Based in',
@@ -791,6 +793,13 @@ export const team: { name: T; role: T; instagram?: string }[] = [
   { name: { ka: 'ანზორ ბერიაშვილი', en: 'Anzor Beriashvili' }, role: { ka: 'სეტ დიზაინერი', en: 'Set designer' } },
   { name: { ka: 'მიხეილ პიტიურიშვილი', en: 'Mikheil Pitiurishvili' }, role: { ka: 'ფოტოგრაფი', en: 'Photographer' } },
 ];
+
+/** People to call or email (Contact page and footer). */
+export const contacts = [
+  { name: { ka: 'ილია სამურგანიდი', en: 'Ilia Samurganidi' }, role: { ka: 'რეჟისორი', en: 'Director' }, email: 'ilia@mgi.ge', phone: '+995 591 88 21 22' },
+  { name: { ka: 'ნინო ქორიძე', en: 'Nino Koridze' }, role: { ka: 'პროდიუსერი', en: 'Producer' }, email: 'nino@mgi.ge', phone: '+995 599 98 64 44' },
+];
+export const telHref = (phone: string) => `tel:${phone.replace(/\s+/g, '')}`;
 
 export const projectYear = (p: Project) => p.date.slice(0, 4);
 export const instagramUrl = (code: string) => `https://www.instagram.com/p/${code}/`;

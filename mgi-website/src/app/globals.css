@@ -1362,3 +1362,22 @@ a:hover .logo-mark { transform: rotate(60deg); }
 .reel-screen-wide { position: relative; aspect-ratio: 16 / 9; }
 .yt-embed { position: absolute; inset: 10px; z-index: 1; width: calc(100% - 20px); height: calc(100% - 20px); border-radius: 4px; border: 0; background: #000 center / cover no-repeat; }
 @media (max-width: 900px) { .reels-wide-2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* Contact people (contact page + footer) */
+.people { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gutter); border-top: 1px solid var(--line); margin-top: 18px; }
+.people li { display: grid; gap: 6px; align-content: start; padding: 28px 0; }
+.person-name { font-size: clamp(34px, 4vw, 64px); line-height: 1; margin-bottom: 6px; }
+:lang(ka) .person-name { line-height: 1.12; }
+.person-role { color: var(--mute); margin-bottom: 14px; }
+.person-line { font-size: clamp(20px, 1.9vw, 28px); width: fit-content; border-bottom: 1px solid transparent; transition: color 0.2s, border-color 0.2s; }
+.person-line:hover { color: var(--red-text); border-color: currentColor; }
+.footer-cols .footer-people { gap: 18px; }
+.footer-people li { display: grid; gap: 0; }
+.footer-people span { color: var(--white); }
+.footer-people a { padding: 2px 0; }
+@media (max-width: 720px) {
+  .people { grid-template-columns: 1fr; gap: 0; }
+  .people li + li { border-top: 1px solid var(--line); }
+  .footer-cols { flex-wrap: wrap; row-gap: 32px; }
+  .footer-cols .footer-people { flex-basis: 100%; }
+}
