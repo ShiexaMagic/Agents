@@ -221,6 +221,16 @@ export const services: { key: string; title: T; text: T }[] = [
   },
 ];
 
+/** The six projects shown on the home page unless changed in /admin. */
+export const featuredOrder = [
+  'radisson-red-if-tbilisi-had-a-color',
+  'georgia-fashion-week-season-7',
+  'georgian-combat-league',
+  'x2-development-built-with-care',
+  'mazda-for-your-safety',
+  'edbf-dragon-boat-euro-cup-batumi-2025',
+];
+
 export type Project = {
   slug: string;
   title: T;

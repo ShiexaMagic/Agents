@@ -22,9 +22,10 @@ export default async function AdminPage() {
   const { projects } = await getSite();
   const builtInSlugs = new Set(builtIn.map((p) => p.slug));
   const hidden = builtIn.filter((p) => store.hidden.includes(p.slug)).map((p) => ({ slug: p.slug, title: p.title.en }));
-  const list = projects.map((p) => ({
-    slug: p.slug, title: p.title.en, titleKa: p.title.ka, date: p.date, client: p.client, poster: p.poster ?? '',
-    builtIn: builtInSlugs.has(p.slug) && !store.projects.some((x) => x.slug === p.slug),
+  const list = projects.map(({ no: _no, of: _of, ...p }) => ({
+    ...p,
+    builtIn: builtInSlugs.has(p.slug),
+    edited: builtInSlugs.has(p.slug) && store.projects.some((x) => x.slug === p.slug),
   }));
 
   return (

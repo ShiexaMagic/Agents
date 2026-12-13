@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // Thumbnails uploaded in /admin go through a server action.
+  experimental: { serverActions: { bodySizeLimit: '5mb' } },
   // The site lives under /ka (default) and /en.
   async redirects() {
     return [

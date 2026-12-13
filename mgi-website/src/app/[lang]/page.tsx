@@ -7,17 +7,8 @@ import { Marquee } from '@/components/Marquee';
 import { ProjectCard } from '@/components/ProjectCard';
 import { Timecode } from '@/components/Timecode';
 import { Corners, Rec } from '@/components/Viewfinder';
-import { isLocale, links, services, ui } from '@/lib/content';
+import { featuredOrder, isLocale, links, services, ui } from '@/lib/content';
 import { getSite } from '@/lib/site';
-
-const featuredOrder = [
-  'radisson-red-if-tbilisi-had-a-color',
-  'georgia-fashion-week-season-7',
-  'georgian-combat-league',
-  'x2-development-built-with-care',
-  'mazda-for-your-safety',
-  'edbf-dragon-boat-euro-cup-batumi-2025',
-];
 
 export default async function Home({ params }: PageProps<'/[lang]'>) {
   const { lang } = await params;
@@ -26,7 +17,8 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
   const { projects, clients, stats } = await getSite();
   // Projects marked "featured" in the admin come first (newest first), then the built-in picks.
   const picked = projects.filter((p) => p.featured && !featuredOrder.includes(p.slug));
-  const featured = [...picked, ...featuredOrder.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean)].slice(0, 6);
+  const chosen = featuredOrder.map((s) => projects.find((p) => p.slug === s)).filter((p) => p?.featured);
+  const featured = [...picked, ...chosen.map((p) => p!)].slice(0, 6);
   const half = Math.ceil(clients.length / 2);
 
   return (
