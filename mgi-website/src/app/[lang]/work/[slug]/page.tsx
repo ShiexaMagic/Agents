@@ -6,6 +6,7 @@ import { Caps } from '@/components/Caps';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { InstagramEmbed } from '@/components/InstagramEmbed';
+import { YouTubeEmbed } from '@/components/YouTubeEmbed';
 import { projectNumber } from '@/components/ProjectCard';
 import { Corners, Rec } from '@/components/Viewfinder';
 import {
@@ -38,7 +39,10 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
   const t = ui[lang];
   const i = projectsByDate.findIndex((x) => x.slug === p.slug);
   const next = projectsByDate[(i + 1) % projectsByDate.length];
-  const total = String(p.posts.length).padStart(2, '0');
+  const yt = p.youtube ?? [];
+  const count = yt.length + p.posts.length;
+  const total = String(count).padStart(2, '0');
+  const sources = [yt.length ? 'YouTube' : '', p.posts.length ? 'Instagram' : ''].filter(Boolean).join(' · ');
 
   return (
     <>
@@ -82,20 +86,35 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/work/[s
           <section className="wrap section-tight" aria-labelledby="reels">
             <div className="section-head">
               <h2 id="reels" className="h2">{t.reels}</h2>
-              <p className="meta">{total} · Instagram</p>
+              <p className="meta">{total} · {sources}</p>
             </div>
+            {yt.length ? (
+              <div className={`reels-wide reels-wide-${Math.min(yt.length, 2)}`}>
+                {yt.map((id, n) => (
+                  <YouTubeEmbed
+                    key={id}
+                    id={id}
+                    title={`${p.title[lang]} — ${t.reel} ${n + 1}`}
+                    label={`${t.reel} ${String(n + 1).padStart(2, '0')} / ${total}`}
+                    linkText={t.watchOnYouTube}
+                  />
+                ))}
+              </div>
+            ) : null}
+            {p.posts.length ? (
             <div className={`reels reels-${Math.min(p.posts.length, 3)}`}>
               {p.posts.map((code, n) => (
                 <InstagramEmbed
                   key={code}
                   code={code}
                   title={`${p.title[lang]} — ${t.reel} ${n + 1}`}
-                  label={`${t.reel} ${String(n + 1).padStart(2, '0')} / ${total}`}
+                  label={`${t.reel} ${String(yt.length + n + 1).padStart(2, '0')} / ${total}`}
                   href={instagramUrl(code)}
                   linkText={t.watchOnInstagram}
                 />
               ))}
             </div>
+            ) : null}
           </section>
 
           {p.credits ? (

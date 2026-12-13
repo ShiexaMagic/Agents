@@ -19,7 +19,7 @@ export default async function Work({ params }: PageProps<'/[lang]/work'>) {
       <Header lang={lang} path="/work" />
       <main id="main">
         <section className="page-head wrap page-head-split">
-          <p className="kicker"><span className="kicker-dot" />2021 — 2026</p>
+          <p className="kicker"><span className="kicker-dot" />2014 — 2026</p>
           <div className="split">
             <h1 className="page-title display">
               {t.workTitle}

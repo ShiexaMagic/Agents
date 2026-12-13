@@ -61,7 +61,7 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
             <div className="hud hud-bottom" aria-hidden="true">
               <span>{t.location}</span>
               <span className="hud-hide-sm">ZEISS · LUMIX</span>
-              <span>EST. 2021</span>
+              <span>SINCE 2014</span>
             </div>
           </div>
         </section>

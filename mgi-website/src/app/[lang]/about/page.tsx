@@ -34,7 +34,7 @@ export default async function About({ params }: PageProps<'/[lang]/about'>) {
         <section className="section history-section" aria-labelledby="history">
           <div className="wrap section-head">
             <h2 id="history" className="h2">{t.history}</h2>
-            <p className="meta">2021 → 2026</p>
+            <p className="meta">2014 → 2026</p>
           </div>
           <ol className="filmstrip wrap">
             {history.map((h, i) => (
