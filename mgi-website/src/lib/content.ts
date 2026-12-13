@@ -1,3 +1,4 @@
+import media from './media.generated.json';
 // All site content, taken from content/instagram-overview.md
 // (the Claude Doc "MGI (@mgi.production) – Instagram posts overview", 13 Dec 2026).
 // Every project links to its source Instagram posts.
@@ -236,7 +237,7 @@ export type Project = {
   look?: 'flare' | 'sun' | 'slit' | 'beams' | 'spot';
 };
 
-export const projects: Project[] = [
+const projectList: Project[] = [
   {
     slug: 'caucasus-university-graduation-2026',
     title: { ka: 'კავკასიის უნივერსიტეტი — გამოსაშვები 2026', en: 'Caucasus University Graduation 2026' },
@@ -520,6 +521,10 @@ export const formatDate = (iso: string, lang: Locale) => {
 /** Slate-style stamp: 2025.04.15 */
 export const stampDate = (iso: string) => iso.replaceAll('-', '.');
 /** Projects newest first; the order used for numbering across the site. */
+// Thumbnails dropped into public/work/<slug>.jpg are picked up automatically (scripts/scan-media.mjs).
+const found = media as Record<string, { poster?: string; video?: string }>;
+export const projects: Project[] = projectList.map((p) => ({ ...found[p.slug], ...p }));
+
 export const projectsByDate = [...projects].sort((a, b) => b.date.localeCompare(a.date));
 /** Small stable hash, used to vary the designed card art per project. */
 export const seed = (s: string) => {
