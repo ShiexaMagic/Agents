@@ -15,6 +15,7 @@ export function Header({ lang, path = '' }: { lang: Locale; path?: string }) {
   const toggle = useRef<HTMLButtonElement>(null);
   const items = [
     ['/work', t.nav.work],
+    ['/live', t.nav.live],
     ['/about', t.nav.about],
     ['/contact', t.nav.contact],
   ] as const;

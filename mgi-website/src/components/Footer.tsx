@@ -17,6 +17,7 @@ export function Footer({ lang }: { lang: Locale }) {
           <ul>
             <li><Link href={`/${lang}`}>{t.nav.home}</Link></li>
             <li><Link href={`/${lang}/work`}>{t.nav.work}</Link></li>
+            <li><Link href={`/${lang}/live`}>{t.nav.live}</Link></li>
             <li><Link href={`/${lang}/about`}>{t.nav.about}</Link></li>
             <li><Link href={`/${lang}/contact`}>{t.nav.contact}</Link></li>
           </ul>

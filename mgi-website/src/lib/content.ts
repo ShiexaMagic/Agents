@@ -19,7 +19,7 @@ export const links = {
 
 export const ui = {
   ka: {
-    nav: { home: 'მთავარი', work: 'ნამუშევრები', about: 'ჩვენ შესახებ', contact: 'კონტაქტი' },
+    nav: { home: 'მთავარი', work: 'ნამუშევრები', live: 'ლაივ პროდაქშენი', about: 'ჩვენ შესახებ', contact: 'კონტაქტი' },
     skip: 'კონტენტზე გადასვლა',
     menu: 'მენიუ',
     close: 'დახურვა',
@@ -92,7 +92,7 @@ export const ui = {
     follow: 'გამოგვყევით Instagram-ზე',
   },
   en: {
-    nav: { home: 'Home', work: 'Work', about: 'About', contact: 'Contact' },
+    nav: { home: 'Home', work: 'Work', live: 'Live production', about: 'About', contact: 'Contact' },
     skip: 'Skip to content',
     menu: 'Menu',
     close: 'Close',
@@ -800,6 +800,76 @@ export const contacts = [
   { name: { ka: 'ნინო ქორიძე', en: 'Nino Koridze' }, role: { ka: 'პროდიუსერი', en: 'Producer' }, email: 'nino@mgi.ge', phone: '+995 599 98 64 44' },
 ];
 export const telHref = (phone: string) => `tel:${phone.replace(/\s+/g, '')}`;
+
+/** The Live production page: the PTZ camera truck and what it brings. */
+export const live = {
+  kicker: { ka: 'ლაივ პროდაქშენი · PTZ კამერების მანქანა', en: 'Live production · PTZ camera truck' },
+  title: { ka: 'პირდაპირი ეთერი — ნებისმიერი ადგილიდან.', en: 'Live, from anywhere.' },
+  lead: {
+    ka: 'სრულად აღჭურვილი სატრანსლაციო მანქანა: 12 კამერა, რიპლეი, გრაფიკა, ხმა და სტრიმინგი ყველა პლატფორმაზე — სტადიონიდან მთის მწვერვალამდე.',
+    en: 'A fully equipped broadcast truck: 12 cameras, replay, graphics, sound and streaming to every platform, from a stadium to a mountain top.',
+  },
+  scroll: { ka: 'ჩამოსქროლეთ — მანქანა ბრუნავს', en: 'Scroll to turn the truck' },
+  figures: [
+    { value: '12', label: { ka: 'კამერა ეთერში', en: 'cameras live' } },
+    { value: '8', label: { ka: 'კამერა რიპლეიზე', en: 'replay cameras' } },
+    { value: '5', label: { ka: 'ცალკეული სტრიმი ერთდროულად', en: 'separate streams at once' } },
+    { value: '60p', label: { ka: 'Full HD 1920×1080, 50p / 60p', en: 'Full HD 1920×1080, 50p / 60p' } },
+  ],
+  kitTitle: { ka: 'რა გვაქვს', en: 'What we bring' },
+  kit: [
+    {
+      title: { ka: 'კამერები', en: 'Cameras' },
+      items: [
+        { ka: '12-კამერიანი პირდაპირი ტრანსლაცია', en: '12-camera live streaming' },
+        { ka: '8-კამერიანი რიპლეი', en: '8-camera replay' },
+        { ka: 'HD 1920×1080, 50p / 60p', en: 'HD 1920×1080, 50p / 60p' },
+        { ka: 'Sony FX6 და FX3', en: 'Sony FX6 and FX3' },
+        { ka: 'PTZ კამერები და ტრეკინგი', en: 'PTZ cameras and camera tracking' },
+        { ka: '360° დრონი', en: '360° drone' },
+        { ka: 'კრანი', en: 'Crane' },
+      ],
+    },
+    {
+      title: { ka: 'რეჟისურა და ინჟინერია', en: 'Control room' },
+      items: [
+        { ka: 'ონლაინ გრაფიკა', en: 'Online graphics' },
+        { ka: 'ხმის ინჟინერია', en: 'Sound engineering' },
+        { ka: 'ვიდეო ინჟინერია', en: 'Video engineering' },
+        { ka: 'მონიტორები', en: 'Monitors' },
+        { ka: 'რეჟისურა სხვა ქვეყნიდან', en: 'Directing from another country' },
+      ],
+    },
+    {
+      title: { ka: 'სტრიმინგი', en: 'Streaming' },
+      items: [
+        { ka: 'ყველა პლატფორმაზე', en: 'To every platform' },
+        { ka: 'Starlink-ით, ინტერნეტის გარეშეც', en: 'Over Starlink, even with no internet on site' },
+        { ka: '5 ცალკეული სტრიმი ერთდროულად', en: '5 separate streams at once' },
+      ],
+    },
+    {
+      title: { ka: 'ადგილზე', en: 'On location' },
+      items: [
+        { ka: 'საველე სამუშაო', en: 'Field work' },
+        { ka: 'EcoFlow კვება და გენერატორი', en: 'EcoFlow power and a generator' },
+        { ka: 'გრიპი', en: 'Grip' },
+        { ka: 'განათება და სცენა', en: 'Lighting and stage' },
+      ],
+    },
+  ],
+  fieldsTitle: { ka: 'სად ვმუშაობთ', en: 'Where we work' },
+  fields: [
+    { ka: 'სპორტი', en: 'Sports' },
+    { ka: 'კონცერტები და შოუები', en: 'Live performances' },
+    { ka: 'სემინარები', en: 'Seminars' },
+    { ka: 'ექსტრემალური სპორტი', en: 'Action sports' },
+    { ka: 'კორპორატიული ღონისძიებები', en: 'Corporate events' },
+    { ka: 'ბექსთეიჯის ტრანსლაციები', en: 'Backstage streams' },
+    { ka: 'პირდაპირი რეჟისურა სხვა ქვეყნიდან', en: 'Live directing from another country' },
+  ],
+  ctaTitle: { ka: 'დაგეგმეთ ტრანსლაცია', en: 'Plan your broadcast' },
+} satisfies Record<string, unknown>;
 
 export const projectYear = (p: Project) => p.date.slice(0, 4);
 export const instagramUrl = (code: string) => `https://www.instagram.com/p/${code}/`;
