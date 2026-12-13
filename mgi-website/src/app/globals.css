@@ -18,9 +18,9 @@
   --red-deep: #9e1410;
   --red-text: #ff4a3d;
 
-  --f-display: var(--font-anton), var(--font-georgian), 'Arial Narrow', Impact, sans-serif;
-  --f-body: var(--font-inter), var(--font-georgian), system-ui, sans-serif;
-  --f-mono: var(--font-mono), var(--font-georgian), ui-monospace, monospace;
+  --f-display: var(--font-anton), var(--font-ka-display), var(--font-georgian), 'Arial Narrow', Impact, sans-serif;
+  --f-body: var(--font-inter), var(--font-ka-body), var(--font-georgian), system-ui, sans-serif;
+  --f-mono: var(--font-mono), var(--font-ka-body), var(--font-georgian), ui-monospace, monospace;
 
   --margin: clamp(18px, 4vw, 64px);
   --gutter: clamp(16px, 2vw, 28px);
