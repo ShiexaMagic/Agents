@@ -23,6 +23,8 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/[person]'>
   return {
     title: { absolute: `${c.name[lang]} · ${site.company}` },
     description: `${c.role[lang]}, ${site.company}. ${c.phone} · ${c.email}`,
+    // Shared by link only: keep it out of search engines.
+    robots: { index: false, follow: false },
   };
 }
 
