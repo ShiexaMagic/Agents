@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import QRCode from 'qrcode';
 import { Aperture } from '@/components/Aperture';
+import { BankDetails, type BankRow } from '@/components/BankDetails';
 import { Logo } from '@/components/Logo';
 import { Timecode } from '@/components/Timecode';
 import { Corners, Rec } from '@/components/Viewfinder';
@@ -37,6 +38,13 @@ export default async function PersonCard({ params }: PageProps<'/[lang]/[person]
   const qr = await QRCode.toString(url, { type: 'svg', margin: 0, errorCorrectionLevel: 'H', color: { dark: '#0a0a0a', light: '#ffffff' } });
   const initials = c.name.en.split(' ').map((w) => w[0]).join('');
   const whatsapp = `https://wa.me/${c.phone.replace(/\D/g, '')}`;
+  const bankRows: BankRow[] = c.bank
+    ? [
+        ...c.bank.banks.map((b) => ({ key: b.iban, badge: b.bank, label: card[b.bank][lang], value: b.iban })),
+        { key: 'name', badge: 'person' as const, label: card.recipient[lang], value: c.name[lang] },
+        ...(c.bank.id ? [{ key: 'id', label: card.id[lang], value: c.bank.id }] : []),
+      ]
+    : [];
 
   return (
     <main id="main" className="pcard">
@@ -62,6 +70,7 @@ export default async function PersonCard({ params }: PageProps<'/[lang]/[person]
         <a className="btn btn-red pcard-save" href={`/vcard/${c.slug}.vcf`} download>
           {card.save[lang]} <span aria-hidden="true">↓</span>
         </a>
+        {bankRows.length ? <BankDetails title={card.bank[lang]} rows={bankRows} hint={card.tapCopy[lang]} copiedText={card.copied[lang]} /> : null}
 
         <ul className="pcard-rows">
           <li><a href={telHref(c.phone)}><span>{card.phone[lang]}</span><b>{c.phone}</b></a></li>
