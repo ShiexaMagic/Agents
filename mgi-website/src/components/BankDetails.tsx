@@ -24,8 +24,13 @@ async function copy(text: string) {
 }
 
 function Badge({ bank }: { bank?: BankRow['badge'] }) {
-  if (bank === 'bog') return <span className="bank-badge bog" aria-hidden="true">BOG</span>;
-  if (bank === 'tbc') return <span className="bank-badge tbc" aria-hidden="true">TBC</span>;
+  if (bank === 'bog' || bank === 'tbc')
+    return (
+      <span className={`bank-badge ${bank}`} aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/banks/${bank}.png`} alt="" width={44} height={44} />
+      </span>
+    );
   if (bank === 'person')
     return (
       <span className="bank-badge id" aria-hidden="true">
