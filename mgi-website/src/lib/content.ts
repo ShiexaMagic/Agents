@@ -800,7 +800,7 @@ export const contacts: {
   slug: string; name: { ka: string; en: string }; role: { ka: string; en: string };
   email: string; phone: string; photo?: string; card?: boolean;
 }[] = [
-  { slug: 'ilia', name: { ka: 'ილია სამურგანიდი', en: 'Ilia Samurganidi' }, role: { ka: 'რეჟისორი', en: 'Director' }, email: 'ilia@mgi.ge', phone: '+995 591 88 21 22', card: true },
+  { slug: 'ilia', name: { ka: 'ილია სამურგანიდი', en: 'Ilia Samurganidi' }, role: { ka: 'რეჟისორი', en: 'Director' }, email: 'ilia@mgi.ge', phone: '+995 591 88 21 22', photo: 'people/ilia.jpg', card: true },
   { slug: 'nino', name: { ka: 'ნინო ქორიძე', en: 'Nino Koridze' }, role: { ka: 'პროდიუსერი', en: 'Producer' }, email: 'nino@mgi.ge', phone: '+995 599 98 64 44' },
 ];
 export const site = { url: 'https://mgi.ge', host: 'mgi.ge', company: 'MGI Production' };
