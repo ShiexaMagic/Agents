@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
       { source: '/', destination: '/ka', permanent: false },
       // The admin lives at /admin; forward /ka/admin and /en/admin there too.
       { source: '/:lang(ka|en)/admin', destination: '/admin', permanent: false },
+      // Personal contact cards: mgi.ge/ilia opens the Georgian card.
+      { source: '/:person(ilia)', destination: '/ka/:person', permanent: false },
     ];
   },
 };

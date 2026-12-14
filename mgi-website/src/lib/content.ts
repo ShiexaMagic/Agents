@@ -795,10 +795,26 @@ export const team: { name: T; role: T; instagram?: string }[] = [
 ];
 
 /** People to call or email (Contact page and footer). */
-export const contacts = [
-  { name: { ka: 'ილია სამურგანიდი', en: 'Ilia Samurganidi' }, role: { ka: 'რეჟისორი', en: 'Director' }, email: 'ilia@mgi.ge', phone: '+995 591 88 21 22' },
-  { name: { ka: 'ნინო ქორიძე', en: 'Nino Koridze' }, role: { ka: 'პროდიუსერი', en: 'Producer' }, email: 'nino@mgi.ge', phone: '+995 599 98 64 44' },
+// slug: the person's card page, mgi.ge/<slug>. photo: a file in public/people/ (empty = initials).
+export const contacts: {
+  slug: string; name: { ka: string; en: string }; role: { ka: string; en: string };
+  email: string; phone: string; photo?: string; card?: boolean;
+}[] = [
+  { slug: 'ilia', name: { ka: 'ილია სამურგანიდი', en: 'Ilia Samurganidi' }, role: { ka: 'რეჟისორი', en: 'Director' }, email: 'ilia@mgi.ge', phone: '+995 591 88 21 22', card: true },
+  { slug: 'nino', name: { ka: 'ნინო ქორიძე', en: 'Nino Koridze' }, role: { ka: 'პროდიუსერი', en: 'Producer' }, email: 'nino@mgi.ge', phone: '+995 599 98 64 44' },
 ];
+export const site = { url: 'https://mgi.ge', host: 'mgi.ge', company: 'MGI Production' };
+
+/** Text on the personal contact card pages (mgi.ge/ilia). */
+export const card = {
+  save: { ka: 'კონტაქტის შენახვა', en: 'Save contact' },
+  call: { ka: 'დარეკვა', en: 'Call' },
+  email: { ka: 'ელფოსტა', en: 'Email' },
+  phone: { ka: 'ტელეფონი', en: 'Phone' },
+  website: { ka: 'ვებსაიტი', en: 'Website' },
+  scan: { ka: 'დაასკანერეთ და გახსენით ეს გვერდი', en: 'Scan to open this card' },
+  qrDownload: { ka: 'QR კოდის ჩამოტვირთვა', en: 'Download QR code' },
+};
 export const telHref = (phone: string) => `tel:${phone.replace(/\s+/g, '')}`;
 
 /** The Live production page: the PTZ camera truck and what it brings. */
