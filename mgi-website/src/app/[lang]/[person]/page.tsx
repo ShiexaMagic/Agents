@@ -40,7 +40,7 @@ export default async function PersonCard({ params }: PageProps<'/[lang]/[person]
   const whatsapp = `https://wa.me/${c.phone.replace(/\D/g, '')}`;
   const bankRows: BankRow[] = c.bank
     ? [
-        ...c.bank.banks.map((b) => ({ key: b.iban, badge: b.bank, label: card[b.bank][lang], value: b.iban })),
+        ...c.bank.banks.map((b) => ({ key: b.iban, badge: b.bank, label: b.ie ? `${b.bank.toUpperCase()} · ${card.ie[lang]}` : card[b.bank][lang], value: b.iban })),
         { key: 'name', badge: 'person' as const, label: card.recipient[lang], value: c.name[lang] },
         ...(c.bank.id ? [{ key: 'id', label: card.id[lang], value: c.bank.id }] : []),
       ]

@@ -800,10 +800,10 @@ export const contacts: {
   slug: string; name: { ka: string; en: string }; role: { ka: string; en: string };
   email: string; phone: string; photo?: string; card?: boolean;
   // Shown under "Bank details" on the card page; each row copies on tap.
-  bank?: { banks: { bank: 'bog' | 'tbc'; iban: string }[]; id?: string };
+  bank?: { banks: { bank: 'bog' | 'tbc'; iban: string; ie?: boolean }[]; id?: string };
 }[] = [
   { slug: 'ilia', name: { ka: 'ილია სამურგანიდი', en: 'Ilia Samurganidi' }, role: { ka: 'რეჟისორი', en: 'Director' }, email: 'ilia@mgi.ge', phone: '+995 591 88 21 22', photo: 'people/ilia.jpg', card: true,
-    bank: { banks: [{ bank: 'bog', iban: 'GE82BG0000000160912149' }, { bank: 'tbc', iban: 'GE13TB7736545061100005' }], id: '01021009335' } },
+    bank: { banks: [{ bank: 'bog', iban: 'GE82BG0000000160912149' }, { bank: 'tbc', iban: 'GE13TB7736545061100005' }, { bank: 'bog', iban: 'GE57BG0000000525235190', ie: true }], id: '01021009335' } },
   { slug: 'nino', name: { ka: 'ნინო ქორიძე', en: 'Nino Koridze' }, role: { ka: 'პროდიუსერი', en: 'Producer' }, email: 'nino@mgi.ge', phone: '+995 599 98 64 44' },
 ];
 export const site = { url: 'https://mgi.ge', host: 'mgi.ge', company: 'MGI Production' };
@@ -824,6 +824,7 @@ export const card = {
   id: { ka: 'პირადი ნომერი', en: 'ID number' },
   tapCopy: { ka: 'შეეხეთ დასაკოპირებლად', en: 'Tap to copy' },
   copied: { ka: 'დაკოპირდა', en: 'Copied' },
+  ie: { ka: 'ინდ. მეწარმე', en: 'Sole proprietor' },
 };
 export const telHref = (phone: string) => `tel:${phone.replace(/\s+/g, '')}`;
 
